@@ -6,3 +6,5 @@ work/
 *.user
 settings.json
 native/
+
+**/.mono/
