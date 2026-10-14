@@ -2,6 +2,18 @@ using Microsoft.UI.Xaml;
 namespace Dragonet.App;
 public partial class App : Application {
     private Window? window;
-    public App(){InitializeComponent();}
-    protected override void OnLaunched(LaunchActivatedEventArgs args){window=new MainWindow();window.Activate();}
+    public App(){
+        AppDomain.CurrentDomain.UnhandledException+=(_,e)=>LogStartupError(e.ExceptionObject.ToString()??"Unknown exception");
+        UnhandledException+=(_,e)=>LogStartupError(e.Exception.ToString());
+        try{InitializeComponent();}catch(Exception e){LogStartupError(e.ToString());throw;}
+    }
+    protected override void OnLaunched(LaunchActivatedEventArgs args){
+        try{window=new MainWindow();window.Activate();}catch(Exception e){LogStartupError(e.ToString());throw;}
+    }
+    private static void LogStartupError(string text){
+        try{
+            var root=Environment.GetEnvironmentVariable("DRAGONET_DIAGNOSTICS_DIRECTORY")??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Dragonet");
+            Directory.CreateDirectory(root);File.AppendAllText(Path.Combine(root,"startup-error.log"),DateTimeOffset.Now.ToString("O")+Environment.NewLine+text+Environment.NewLine);
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+    }
 }

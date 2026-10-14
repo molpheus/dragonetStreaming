@@ -6,6 +6,8 @@ Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
 New-Item -ItemType Directory -Force $ResultDirectory | Out-Null
 $process=$null
+$started=Get-Date
+$env:DRAGONET_DIAGNOSTICS_DIRECTORY=(Resolve-Path $ResultDirectory).Path
 function Find-Control([string]$Id) {
     $condition=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty,$Id)
     return $script:window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$condition)
@@ -52,7 +54,10 @@ try {
     if(-not $process.WaitForExit(15000)){throw "Window did not close cleanly"}
     if($process.ExitCode -ne 0){throw "Window closed with error $($process.ExitCode)"}
 } catch {
-    @{passed=$false;error=$_.ToString()} | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $ResultDirectory "failure.json")
+    $failure=$_
+    Get-WinEvent -FilterHashtable @{LogName="Application";StartTime=$started} -ErrorAction SilentlyContinue | Where-Object {$_.Message -match 'Dragonet|Microsoft.UI.Xaml'} | Select-Object TimeCreated,ProviderName,Id,Message | Format-List | Out-File (Join-Path $ResultDirectory "application-events.log")
+    if(Test-Path (Join-Path $ResultDirectory "startup-error.log")){Get-Content (Join-Path $ResultDirectory "startup-error.log") | Write-Host}
+    @{passed=$false;error=$failure.ToString()} | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $ResultDirectory "failure.json")
     throw
 } finally {
     if($process -and -not $process.HasExited){Stop-Process -Id $process.Id -Force}
