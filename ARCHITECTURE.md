@@ -11,10 +11,10 @@ flowchart LR
   Reassembly --> Encoded[容量3 圧縮フレームキュー]
   Encoded --> Recovery[Frame ID gap検査 / キーフレーム待機]
   Recovery --> Decoder[Codec DLL decode]
-  Decoder --> Output[Output DLL / WPF CPU preview]
+  Decoder --> Output[Output DLL / WinUI 3 CPU preview]
 ```
 
-`Dragonet.Sdk`は純粋な.NET契約・バッファ・統計。`Dragonet.Core`はSDKのみを参照し、FFmpeg、UDP実装、WPFに依存しません。ホストはCoreとSDKを参照し、プラグイン型はロード後の契約で操作します。プラグイン追加時の本体再コンパイルは不要です。
+`Dragonet.Sdk`は純粋な.NET契約・バッファ・統計。`Dragonet.Core`はSDKのみを参照し、FFmpeg、UDP実装、WinUI 3に依存しません。ホストはCoreとSDKを参照し、プラグイン型はロード後の契約で操作します。プラグイン追加時の本体再コンパイルは不要です。
 
 |プロジェクト|責務|
 |---|---|
@@ -24,8 +24,8 @@ flowchart LR
 |Dragonet.Input.Test|再利用する背景＋移動矩形、CPU BGRA|
 |Dragonet.Codec.FFmpeg|libavcodec/libswscale、Annex B parser、FFmpeg.AutoGen隔離|
 |Dragonet.Codec.Native|Media Foundationランタイム初期化と利用不可Codecの明示|
-|Dragonet.Output.Wpf|Dispatcher上でWriteableBitmapへ1回CPUコピー|
-|Dragonet.App|WPF設定・独立開始停止・500ms統計更新|
+|Dragonet.Output.WinUI|Dispatcher上でWinUI WriteableBitmapへCPUコピー|
+|Dragonet.App|WinUI 3設定・独立開始停止・500ms統計更新|
 |Dragonet.Headless|同じCoreで実映像UDP往復と画像チェックサム|
 |Dragonet.NetworkLab|ロス・重複・ジッター・帯域上限を模擬する有限UDPプロキシ|
 
@@ -43,8 +43,8 @@ Rawキューは容量1で古い入力をDispose。圧縮済み入力は送信速
 
 受信完了からデコード後まで100ms超（再構築期限が大きければその2倍）のフレームは表示せず、デコーダーをリセットします。ネットワーク上の送信時刻はこの判定に使いません。CPUが足りない場合は多数破棄される可能性があります。
 
-WPFのPresentAsyncはDispatcher操作の終了まで待機し、その間フレームの借用を維持します。複数の描画Dispatcher操作を積み続けません。UI統計は500ms周期、動画の各段階はバックグラウンド処理です。CPUコピーやWPF合成の追加遅延があるため、GPUゼロコピーとは表示しません。
+WinUI 3のPresentAsyncはDispatcherQueue操作の終了まで待機し、その間フレームの借用を維持します。複数の描画DispatcherQueue操作を積み続けません。UI統計は500ms周期、動画の各段階はバックグラウンド処理です。CPUコピーやWinUI 3合成の追加遅延があるため、GPUゼロコピーとは表示しません。
 
 ## 実装フェーズ
 
-Phase 1/2は実装と自動検証済み。Phase 3/4はCPUのH.264/H.265往復とWPF向けビルドまで実装・検証。Windows GUI起動とGPU実機は未検証。Phase 5はNative初期化・切り替え基盤まで。Phase 6は短時間CPU測定・背景再利用・ペーシング改善までで、GPU最適化と60fps維持は未完了です。
+Phase 1/2は実装と自動検証済み。Phase 3/4はCPUのH.264/H.265往復とWinUI 3向けビルドまで実装・検証。Windows GUI起動とGPU実機は未検証。Phase 5はNative初期化・切り替え基盤まで。Phase 6は短時間CPU測定・背景再利用・ペーシング改善までで、GPU最適化と60fps維持は未完了です。

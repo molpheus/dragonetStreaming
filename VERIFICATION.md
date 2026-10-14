@@ -1,10 +1,16 @@
-# 最終検証と実装状況
+# WinUI 3移行の検証
 
-2026-10-14。新規リポジトリ`dragonetStreaming`へ.NET 10ソリューション、SDK、4種のプラグイン契約と各DLL、WPFアプリ、CLI検証器を実装しました。
+GUIと出力をWinUI 3へ移行し、FFmpeg不要のBGRA診断とワンクリックのループバック操作を追加しました。Windowsのビルド・実画面操作はGitHub ActionsのWindows runnerで検証します。CIが失敗または未実行の場合、起動済みとして扱いません。操作手順・合格条件はWINUI_TESTING.mdに記載しています。
+
+以下は移行前のCPU伝送・FFmpeg検証の記録です。docs/verification/final-*のログは旧WPF版で採取したものです。WinUIの成功証拠と混同しません。
+
+# 移行前の共通伝送検証記録
+
+2026-10-14。新規リポジトリ`dragonetStreaming`へ.NET 10ソリューション、SDK、4種のプラグイン契約と各DLL、WinUI 3アプリ、CLI検証器を実装しました。
 
 ## 成功した検証
 
-- WPFを含む全ソリューションのReleaseビルド: エラー0、警告0。
+- 旧WPFを含む全ソリューションのReleaseビルド: エラー0、警告0。
 - SDK/Core/UDP自動テスト: **20件成功**。ALCロードとアンロード、API不一致、不正DLL、設定保存、キュー所有権、UDP異常系/実ソケット/Plugin停止、圧縮入力バイパス、キーフレーム復旧。
 - FFmpeg実映像テスト: **5件成功**。H.264/H.265のフレーム画像比較、Annex B parserのEOFとアクセスユニット保存、不正encoderエラー。
 - H.264/H.265同一プロセスの映像UDP往復成功。640x360/30で表示88/90フレームの短時間試験。
@@ -17,12 +23,12 @@
 
 Media Foundationは初期化/停止とNative Codecの交換基盤まで。MFTの列挙、フォーマット交渉、encode/decode、Direct NVENC/QSV/AMFは未実装で、Native選択時には明示エラーを返します。FFmpegプラグイン内のNVENC/QSV/AMFとD3D11VAの経路は実装あり・実機未検証です。
 
-カメラ・HDMI・OBSライブ取得、GPUからWPFへの直接D3D11描画、GPU使用率、RTT、時刻同期、再送/FECは未実装。ソフトウェア経路の4K/60fps維持とglass-to-glass 100ms以下は達成していません。
+カメラ・HDMI・OBSライブ取得、GPUからWinUI 3への直接D3D11描画、GPU使用率、RTT、時刻同期、再送/FECは未実装。ソフトウェア経路の4K/60fps維持とglass-to-glass 100ms以下は達成していません。
 
 ## 既知の制約
 
 - FFmpeg 7.1 shared nativeライブラリを別途用意する必要がある。bindingはFFmpeg.AutoGen 7.1.1固定、native ABI mismatchは拒否する。
-- Decoder表示はCPU BGRA。D3D11VAもCPU転送後にWPFへコピーする。ゼロコピーとは表示しない。
+- Decoder表示はCPU BGRA。D3D11VAもCPU転送後にWinUI 3へコピーする。ゼロコピーとは表示しない。
 - v1 Codecは1入力/最大1出力。Bフレーム/先読みは0固定。圧縮入力はAnnex B、dimensions/FPSを手動指定、1アクセスユニット単位。
 - CPU不足時は古いRaw/圧縮フレームを破棄する。依存欠落やstaleで次のキーフレームまで表示が止まる。低速CPUではGOP復旧待ちが長い。
 - 1ポート1ストリーム。送信再開のStream ID交換は旧送信が1秒間停止してから受理。UDPの物理切断通知はない。
@@ -31,8 +37,8 @@ Media Foundationは初期化/停止とNative Codecの交換基盤まで。MFTの
 
 ## 次に必要な作業
 
-1. Windows 11実機でWPF起動、FFmpeg DLL配置、同時送受信、NIC・GPUの動作確認。
-2. D3D11 texture所有権/fenceとWPF interopを実装し、GPU decodeから直接表示する。
+1. Windows 11実機でWinUI 3起動、FFmpeg DLL配置、同時送受信、NIC・GPUの動作確認。
+2. D3D11 texture所有権/fenceとWinUI 3 interopを実装し、GPU decodeから直接表示する。
 3. Media Foundation MFTの列挙・交渉・ProcessInput/Outputを実装しFFmpegと比較する。
 4. Windows capture/HDMI/OBS live Inputを追加し、実入力のglass-to-glass測定を行う。
 5. 長時間・実LAN・障害試験で4K/60fpsと遅延目標を検証し、GPU/CPU/NICの結果に基づいて最適化する。

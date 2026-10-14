@@ -1,0 +1,23 @@
+  Determining projects to restore...
+  Restored /workspace/dragonetStreaming/src/Dragonet.Codec.Raw/Dragonet.Codec.Raw.csproj (in 178 ms).
+  Restored /workspace/dragonetStreaming/tests/Dragonet.Tests/Dragonet.Tests.csproj (in 183 ms).
+  11 of 13 projects are up-to-date for restore.
+  Dragonet.Sdk -> /workspace/dragonetStreaming/src/Dragonet.Sdk/bin/Release/net10.0/Dragonet.Sdk.dll
+  Dragonet.NetworkLab -> /workspace/dragonetStreaming/src/Dragonet.NetworkLab/bin/Release/net10.0/Dragonet.NetworkLab.dll
+  Dragonet.IncompatiblePlugin -> /workspace/dragonetStreaming/tests/Dragonet.IncompatiblePlugin/bin/Release/net10.0/Dragonet.IncompatiblePlugin.dll
+  Dragonet.SampleInput -> /workspace/dragonetStreaming/samples/Dragonet.SampleInput/bin/Release/net10.0/Dragonet.SampleInput.dll
+  Dragonet.Codec.Raw -> /workspace/dragonetStreaming/src/Dragonet.Codec.Raw/bin/Release/net10.0/Dragonet.Codec.Raw.dll
+  Dragonet.Codec.FFmpeg -> /workspace/dragonetStreaming/src/Dragonet.Codec.FFmpeg/bin/Release/net10.0/Dragonet.Codec.FFmpeg.dll
+  Dragonet.Codec.Native -> /workspace/dragonetStreaming/src/Dragonet.Codec.Native/bin/Release/net10.0/Dragonet.Codec.Native.dll
+  Dragonet.Input.Test -> /workspace/dragonetStreaming/src/Dragonet.Input.Test/bin/Release/net10.0/Dragonet.Input.Test.dll
+  Dragonet.Transport.Udp -> /workspace/dragonetStreaming/src/Dragonet.Transport.Udp/bin/Release/net10.0/Dragonet.Transport.Udp.dll
+  Dragonet.Core -> /workspace/dragonetStreaming/src/Dragonet.Core/bin/Release/net10.0/Dragonet.Core.dll
+  Dragonet.Headless -> /workspace/dragonetStreaming/src/Dragonet.Headless/bin/Release/net10.0/Dragonet.Headless.dll
+  Dragonet.MediaTests -> /workspace/dragonetStreaming/tests/Dragonet.MediaTests/bin/Release/net10.0/Dragonet.MediaTests.dll
+  Dragonet.Tests -> /workspace/dragonetStreaming/tests/Dragonet.Tests/bin/Release/net10.0/Dragonet.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.00

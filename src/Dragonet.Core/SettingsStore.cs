@@ -10,7 +10,7 @@ public record AppSettings {
     public string InputId {get;init;}="input.test";public string CodecId {get;init;}="codec.ffmpeg";
     public string ReceiveCodecId {get;init;}="codec.ffmpeg"; public string TransportId {get;init;}="transport.udp";
     public string ReceiveTransportId {get;init;}="transport.udp";public string Device {get;init;}="Moving test pattern";
-    public string OutputId {get;init;}="output.wpf";public string SourcePath {get;init;}="";
+    public string OutputId {get;init;}="output.winui";public string SourcePath {get;init;}="";
     public string NativePath {get;init;}="";
 }
 public static class SettingsStore {

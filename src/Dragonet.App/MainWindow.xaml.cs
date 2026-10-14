@@ -1,73 +1,116 @@
-using System.ComponentModel;
-using System.IO;
 using System.Diagnostics;
+using System.Reflection;
 using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Threading;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Windowing;
+using Windows.Storage.Pickers;
 using Dragonet.Core;
 using Dragonet.Sdk;
 namespace Dragonet.App;
 public partial class MainWindow : Window {
-    private readonly PluginCatalog catalog=new();private SenderSession? sender;private ReceiverSession? receiver;
+    private readonly PluginCatalog catalog=new([typeof(Window).Assembly,Assembly.Load("WinRT.Runtime")]);
+    private SenderSession? sender;private ReceiverSession? receiver;
     private readonly string dataDirectory=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Dragonet");
     private readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromMilliseconds(500)};
     private readonly Dictionary<MetricBook,(double Time,Dictionary<string,long> Counts)> previous=[];
-    private TimeSpan lastCpu=Process.GetCurrentProcess().TotalProcessorTime;private long lastTick=Stopwatch.GetTimestamp();private bool closed;
-    public MainWindow(){InitializeComponent();timer.Tick+=(_,_)=>UpdateStats();}
+    private TimeSpan lastCpu=Process.GetCurrentProcess().TotalProcessorTime;private long lastTick=Stopwatch.GetTimestamp();
+    private bool closed,closing,busy,loaded,applying;private Task? loading;
+    public MainWindow() {
+        InitializeComponent();AppWindow.Resize(new Windows.Graphics.SizeInt32(1380,1000));
+        AppWindow.Closing+=OnClosing;timer.Tick+=(_,_)=>{UpdateStats();UpdateButtons();};
+    }
+    private static AppSettings DiagnosticSettings()=>new(){Width=320,Height=180,Fps=15,Codec="Bgra",CodecId="codec.raw",ReceiveCodecId="codec.raw",OutputId="output.winui",JitterMs=100,PacingBps=150_000_000};
     private async void OnLoaded(object sender,RoutedEventArgs e) {
+        if(loading!=null)return;loading=LoadAsync();await loading;
+    }
+    private async Task LoadAsync() {
         try {
             await catalog.LoadAsync(Path.Combine(AppContext.BaseDirectory,"plugins"));
-            SetChoices(InputChoice,catalog.Entries.Where(e=>e.Is<IInputPlugin>()));SetChoices(SendCodecChoice,catalog.Entries.Where(e=>e.Is<ICodecPlugin>()));SetChoices(ReceiveCodecChoice,catalog.Entries.Where(e=>e.Is<ICodecPlugin>()));
-            SetChoices(SendTransportChoice,catalog.Entries.Where(e=>e.Is<ITransportPlugin>()));SetChoices(ReceiveTransportChoice,catalog.Entries.Where(e=>e.Is<ITransportPlugin>()));SetChoices(OutputChoice,catalog.Entries.Where(e=>e.Is<IOutputPlugin>()));
-            var s=await SettingsStore.LoadAsync(Path.Combine(dataDirectory,"settings.json"));
-            SelectPlugin(InputChoice,s.InputId);SelectPlugin(SendCodecChoice,s.CodecId);SelectPlugin(ReceiveCodecChoice,s.ReceiveCodecId);SelectPlugin(SendTransportChoice,s.TransportId);SelectPlugin(ReceiveTransportChoice,s.ReceiveTransportId);SelectPlugin(OutputChoice,s.OutputId);
-            DeviceChoice.SelectedItem=s.Device;SelectText(CodecChoice,s.Codec);SelectText(ResolutionChoice,$"{s.Width}x{s.Height}");SelectText(FpsChoice,s.Fps.ToString());SelectTag(EncoderChoice,s.Encoder);SelectTag(DecoderChoice,s.Decoder);
-            Pacing.Text=s.PacingBps.ToString();Bitrate.Text=s.Bitrate.ToString();Destination.Text=s.Destination;SendPort.Text=s.SendPort.ToString();ReceivePort.Text=s.ReceivePort.ToString();Jitter.Text=s.JitterMs.ToString();NativePath.Text=s.NativePath;SourcePath.Text=s.SourcePath;
-            CapabilityText.Text=string.Join("\n",catalog.Entries.SelectMany(e=>e.Capabilities.Select(c=>$"{e.Info.Id} / {c.Name}: {(c.Available?"実装済・依存条件あり":"利用不可")} — {c.Detail}")));
-            Message.Text=catalog.Errors.Count==0?$"{catalog.Entries.Count}個の外部プラグインを読み込みました。":string.Join("\n",catalog.Errors);timer.Start();
+            applying=true;
+            SetChoices(InputChoice,catalog.Entries.Where(e=>e.Is<IInputPlugin>()));
+            SetChoices(SendCodecChoice,catalog.Entries.Where(e=>e.Is<ICodecPlugin>()));SetChoices(ReceiveCodecChoice,catalog.Entries.Where(e=>e.Is<ICodecPlugin>()));
+            SetChoices(SendTransportChoice,catalog.Entries.Where(e=>e.Is<ITransportPlugin>()));SetChoices(ReceiveTransportChoice,catalog.Entries.Where(e=>e.Is<ITransportPlugin>()));
+            SetChoices(OutputChoice,catalog.Entries.Where(e=>e.Is<IOutputPlugin>()));
+            string path=Path.Combine(dataDirectory,"winui-settings.json");var settings=File.Exists(path)?await SettingsStore.LoadAsync(path):DiagnosticSettings();
+            ApplySettings(settings);await UpdateDevicesAsync();DeviceChoice.SelectedItem=settings.Device;
+            CapabilityText.Text=string.Join("\n",catalog.Entries.SelectMany(e=>e.Capabilities.Select(c=>$"{e.Info.Name} / {c.Name}: {(c.Available?"実装済・依存条件あり":"利用不可")} — {c.Detail}")));
+            loaded=catalog.Entries.Any(e=>e.Info.Id=="output.winui") && catalog.Entries.Any(e=>e.Info.Id=="codec.raw") && catalog.Entries.Any(e=>e.Info.Id=="transport.udp");
+            Message.Text=catalog.Errors.Count==0?$"{catalog.Entries.Count}個のプラグインを読み込みました。":string.Join("\n",catalog.Errors);
+            LoopbackStatus.Text=loaded?"準備完了 — テスト映像で画面を確認できます":"プラグイン不足 — scripts/build.ps1を実行してください";
+            timer.Start();
         }catch(Exception ex){Report(ex);}
+        finally{applying=false;UpdateButtons();}
     }
     private static void SetChoices(ComboBox box,IEnumerable<PluginEntry> entries){box.ItemsSource=entries.ToArray();box.SelectedIndex=0;}
     private static void SelectPlugin(ComboBox box,string id){var item=box.Items.Cast<PluginEntry>().FirstOrDefault(e=>e.Info.Id==id);if(item!=null)box.SelectedItem=item;}
     private static void SelectText(ComboBox box,string text){box.SelectedItem=box.Items.Cast<ComboBoxItem>().FirstOrDefault(i=>Equals(i.Content,text));if(box.SelectedItem==null)box.SelectedIndex=0;}
     private static void SelectTag(ComboBox box,string text){box.SelectedItem=box.Items.Cast<ComboBoxItem>().FirstOrDefault(i=>Equals(i.Tag,text));if(box.SelectedItem==null)box.SelectedIndex=0;}
-    private static PluginEntry Entry(ComboBox box)=>(PluginEntry)(box.SelectedItem??throw new InvalidOperationException("Required plugin unavailable."));
-    private static string Text(ComboBox box)=>((ComboBoxItem)box.SelectedItem).Content.ToString()!;
+    private static PluginEntry Entry(ComboBox box)=>(PluginEntry)(box.SelectedItem??throw new InvalidOperationException("プラグインが配置されていません。scripts/build.ps1を実行してください。"));
+    private static string SelectedText(ComboBox box)=>((ComboBoxItem)box.SelectedItem).Content.ToString()!;
     private static string SelectedTag(ComboBox box)=>((ComboBoxItem)box.SelectedItem).Tag.ToString()!;
-    private void InputChanged(object sender,SelectionChangedEventArgs e) {
-        if(InputChoice.SelectedItem is not PluginEntry entry || DeviceChoice==null)return;
-        // Plugin constructors are lightweight; dispose temporary discovery instances.
-        _=UpdateDevices(entry);
+    private void ApplySettings(AppSettings s) {
+        SelectPlugin(InputChoice,s.InputId);SelectPlugin(SendCodecChoice,s.CodecId);SelectPlugin(ReceiveCodecChoice,s.ReceiveCodecId);
+        SelectPlugin(SendTransportChoice,s.TransportId);SelectPlugin(ReceiveTransportChoice,s.ReceiveTransportId);SelectPlugin(OutputChoice,"output.winui");
+        SelectText(CodecChoice,s.Codec);SelectText(ResolutionChoice,$"{s.Width}x{s.Height}");SelectText(FpsChoice,s.Fps.ToString());SelectTag(EncoderChoice,s.Encoder);SelectTag(DecoderChoice,s.Decoder);
+        Bitrate.Text=s.Bitrate.ToString();Pacing.Text=s.PacingBps.ToString();Destination.Text=s.Destination;SendPort.Text=s.SendPort.ToString();ReceivePort.Text=s.ReceivePort.ToString();Jitter.Text=s.JitterMs.ToString();NativePath.Text=s.NativePath;SourcePath.Text=s.SourcePath;
     }
-    private async Task UpdateDevices(PluginEntry entry){await using var p=entry.Create();DeviceChoice.ItemsSource=((IInputPlugin)p).Devices;DeviceChoice.SelectedIndex=0;}
+    private async void InputChanged(object sender,SelectionChangedEventArgs e){if(!loaded || applying)return;try{await UpdateDevicesAsync();}catch(Exception ex){Report(ex);}}
+    private async Task UpdateDevicesAsync(){if(InputChoice.SelectedItem is not PluginEntry entry)return;await using var p=entry.Create();DeviceChoice.ItemsSource=((IInputPlugin)p).Devices;DeviceChoice.SelectedIndex=0;}
+    private void CodecChanged(object sender,SelectionChangedEventArgs e) {
+        if(!loaded || applying)return;
+        applying=true;
+        try {string codec=SelectedText(CodecChoice);SelectPlugin(SendCodecChoice,codec=="Bgra"?"codec.raw":"codec.ffmpeg");SelectPlugin(ReceiveCodecChoice,codec=="Bgra"?"codec.raw":"codec.ffmpeg");if(codec!="Bgra")SelectTag(EncoderChoice,codec=="H265"?"libx265":"libx264");}
+        finally{applying=false;}
+    }
     private AppSettings ReadSettings() {
-        string[] size=Text(ResolutionChoice).Split('x');return new(){Width=int.Parse(size[0]),Height=int.Parse(size[1]),Fps=int.Parse(Text(FpsChoice)),Bitrate=int.Parse(Bitrate.Text),PacingBps=int.Parse(Pacing.Text),Destination=Destination.Text.Trim(),SendPort=int.Parse(SendPort.Text),ReceivePort=int.Parse(ReceivePort.Text),JitterMs=int.Parse(Jitter.Text),Codec=Text(CodecChoice),Encoder=SelectedTag(EncoderChoice),Decoder=SelectedTag(DecoderChoice),InputId=Entry(InputChoice).Info.Id,CodecId=Entry(SendCodecChoice).Info.Id,ReceiveCodecId=Entry(ReceiveCodecChoice).Info.Id,TransportId=Entry(SendTransportChoice).Info.Id,ReceiveTransportId=Entry(ReceiveTransportChoice).Info.Id,Device=DeviceChoice.SelectedItem?.ToString()??"",OutputId=Entry(OutputChoice).Info.Id,NativePath=NativePath.Text.Trim(),SourcePath=SourcePath.Text.Trim()};
+        string[] size=SelectedText(ResolutionChoice).Split('x');return new(){Width=int.Parse(size[0]),Height=int.Parse(size[1]),Fps=int.Parse(SelectedText(FpsChoice)),Bitrate=int.Parse(Bitrate.Text),PacingBps=int.Parse(Pacing.Text),Destination=Destination.Text.Trim(),SendPort=int.Parse(SendPort.Text),ReceivePort=int.Parse(ReceivePort.Text),JitterMs=int.Parse(Jitter.Text),Codec=SelectedText(CodecChoice),Encoder=SelectedTag(EncoderChoice),Decoder=SelectedTag(DecoderChoice),InputId=Entry(InputChoice).Info.Id,CodecId=Entry(SendCodecChoice).Info.Id,ReceiveCodecId=Entry(ReceiveCodecChoice).Info.Id,TransportId=Entry(SendTransportChoice).Info.Id,ReceiveTransportId=Entry(ReceiveTransportChoice).Info.Id,Device=DeviceChoice.SelectedItem?.ToString()??"",OutputId=Entry(OutputChoice).Info.Id,NativePath=NativePath.Text.Trim(),SourcePath=SourcePath.Text.Trim()};
     }
-    private async void StartSend(object sender,RoutedEventArgs e) {
-        SendStart.IsEnabled=false;
-        try {
-            this.sender=new((IInputPlugin)Entry(InputChoice).Create(),(ICodecPlugin)Entry(SendCodecChoice).Create(),(ITransportPlugin)Entry(SendTransportChoice).Create());
-            this.sender.Faulted+=message=>Dispatcher.BeginInvoke(()=>{SendStatus.Text="エラー: "+message;Message.Text=message;SendStop.IsEnabled=true;});
-            await this.sender.StartAsync(ReadSettings());SendStop.IsEnabled=true;SendStatus.Text="送信中 / "+(this.sender.IsCompressed?"再エンコードなし":SelectedTag(EncoderChoice));Message.Text="";
-        }catch(Exception ex){if(this.sender!=null){await this.sender.DisposeAsync();this.sender=null;}SendStart.IsEnabled=true;Report(ex);}
+    private void UpdateButtons() {
+        bool tx=sender!=null,rx=receiver!=null;
+        SendStart.IsEnabled=loaded && !busy && !closing && !tx;ReceiveStart.IsEnabled=loaded && !busy && !closing && !rx;
+        SendStop.IsEnabled=!busy && !closing && tx;ReceiveStop.IsEnabled=!busy && !closing && rx;
+        LoopbackStart.IsEnabled=loaded && !busy && !closing && !tx && !rx;StopAll.IsEnabled=!busy && !closing && (tx || rx);
     }
-    private async void StopSend(object sender,RoutedEventArgs e) {
-        SendStop.IsEnabled=false;try{if(this.sender!=null)await this.sender.DisposeAsync();this.sender=null;SendStatus.Text="停止中";}catch(Exception ex){Report(ex);}finally{SendStart.IsEnabled=true;}
+    private void Faulted(string message)=>DispatcherQueue.TryEnqueue(()=>{Message.Text=message;LoopbackStatus.Text="エラー — 停止して設定を確認してください";UpdateButtons();});
+    private async Task StartSenderAsync() {
+        var config=ReadSettings();sender=new((IInputPlugin)Entry(InputChoice).Create(),(ICodecPlugin)Entry(SendCodecChoice).Create(),(ITransportPlugin)Entry(SendTransportChoice).Create());sender.Faulted+=Faulted;
+        try {await sender.StartAsync(config);SendStatus.Text="送信中 / "+(sender.IsCompressed?"再エンコードなし":config.Codec);}
+        catch{await sender.DisposeAsync();sender=null;throw;}
     }
-    private async void StartReceive(object sender,RoutedEventArgs e) {
-        ReceiveStart.IsEnabled=false;
-        try {
-            receiver=new((ITransportPlugin)Entry(ReceiveTransportChoice).Create(),(ICodecPlugin)Entry(ReceiveCodecChoice).Create(),(IOutputPlugin)Entry(OutputChoice).Create());
-            receiver.Faulted+=message=>Dispatcher.BeginInvoke(()=>{ReceiveStatus.Text="エラー: "+message;Message.Text=message;ReceiveStop.IsEnabled=true;});
-            await receiver.StartAsync(ReadSettings());Preview.Content=receiver.View;ReceiveStop.IsEnabled=true;ReceiveStatus.Text="受信待機 / "+SelectedTag(DecoderChoice);Message.Text="";
-        }catch(Exception ex){if(receiver!=null){await receiver.DisposeAsync();receiver=null;}ReceiveStart.IsEnabled=true;Report(ex);}
+    private async Task StartReceiverAsync() {
+        var config=ReadSettings();receiver=new((ITransportPlugin)Entry(ReceiveTransportChoice).Create(),(ICodecPlugin)Entry(ReceiveCodecChoice).Create(),(IOutputPlugin)Entry(OutputChoice).Create());receiver.Faulted+=Faulted;
+        try {await receiver.StartAsync(config);Preview.Content=receiver.View;Statistics.Text="受信待機";ReceiveStatus.Text="受信待機 / "+config.Codec;}
+        catch{await receiver.DisposeAsync();receiver=null;throw;}
     }
-    private async void StopReceive(object sender,RoutedEventArgs e) {
-        ReceiveStop.IsEnabled=false;try{if(receiver!=null)await receiver.DisposeAsync();receiver=null;Preview.Content=null;ReceiveStatus.Text="停止中";}catch(Exception ex){Report(ex);}finally{ReceiveStart.IsEnabled=true;}
+    private async Task StopSenderAsync(){if(sender!=null){await sender.DisposeAsync();sender=null;}SendStatus.Text="停止中";}
+    private async Task StopReceiverAsync(){if(receiver!=null){await receiver.DisposeAsync();receiver=null;}Preview.Content=null;ReceiveStatus.Text="停止中";}
+    private async Task OperateAsync(Func<Task> action) {
+        if(busy || closing)return;busy=true;UpdateButtons();
+        try{await action();Message.Text="";}catch(Exception ex){Report(ex);}finally{busy=false;UpdateButtons();}
     }
-    private async void SaveSettings(object sender,RoutedEventArgs e){try{await SettingsStore.SaveAsync(Path.Combine(dataDirectory,"settings.json"),ReadSettings());Message.Text="設定を保存しました。";}catch(Exception ex){Report(ex);}}
-    private void Report(Exception ex){Message.Text=ex.Message;new FileLog(Path.Combine(dataDirectory,"dragonet.log")).Write(ex.ToString());}
+    private async void StartSend(object sender,RoutedEventArgs e)=>await OperateAsync(StartSenderAsync);
+    private async void StartReceive(object sender,RoutedEventArgs e)=>await OperateAsync(StartReceiverAsync);
+    private async void StopSend(object sender,RoutedEventArgs e)=>await OperateAsync(StopSenderAsync);
+    private async void StopReceive(object sender,RoutedEventArgs e)=>await OperateAsync(StopReceiverAsync);
+    private async void StopEverything(object sender,RoutedEventArgs e)=>await OperateAsync(async()=>{await StopSenderAsync();await StopReceiverAsync();LoopbackStatus.Text="停止中";});
+    private async void StartLoopback(object sender,RoutedEventArgs e)=>await OperateAsync(async()=>{
+        applying=true;
+        try{ApplySettings(DiagnosticSettings());await UpdateDevicesAsync();}finally{applying=false;}
+        try{await StartReceiverAsync();await Task.Delay(100);await StartSenderAsync();LoopbackStatus.Text="ループバック中 — プレビューと送受信FPSを確認してください";}
+        catch{await StopSenderAsync();await StopReceiverAsync();throw;}
+    });
+    private async void SaveSettings(object sender,RoutedEventArgs e){try{await SettingsStore.SaveAsync(Path.Combine(dataDirectory,"winui-settings.json"),ReadSettings());Message.Text="設定を保存しました。";}catch(Exception ex){Report(ex);}}
+    private async void ChooseNativeFolder(object sender,RoutedEventArgs e) {
+        try{var picker=new FolderPicker();picker.FileTypeFilter.Add("*");WinRT.Interop.InitializeWithWindow.Initialize(picker,WinRT.Interop.WindowNative.GetWindowHandle(this));var folder=await picker.PickSingleFolderAsync();if(folder!=null)NativePath.Text=folder.Path;}
+        catch(Exception ex){Report(ex);}
+    }
+    private async void ChooseSourceFile(object sender,RoutedEventArgs e) {
+        try{var picker=new FileOpenPicker();picker.FileTypeFilter.Add(".h264");picker.FileTypeFilter.Add(".h265");picker.FileTypeFilter.Add(".264");picker.FileTypeFilter.Add(".265");WinRT.Interop.InitializeWithWindow.Initialize(picker,WinRT.Interop.WindowNative.GetWindowHandle(this));var file=await picker.PickSingleFileAsync();if(file==null)return;
+            SourcePath.Text=file.Path;SelectPlugin(InputChoice,"input.annexb");SelectText(CodecChoice,file.FileType.EndsWith("265")?"H265":"H264");SelectPlugin(SendCodecChoice,"codec.ffmpeg");SelectPlugin(ReceiveCodecChoice,"codec.ffmpeg");await UpdateDevicesAsync();}
+        catch(Exception ex){Report(ex);}
+    }
+    private void Report(Exception ex){Message.Text=ex.Message;try{new FileLog(Path.Combine(dataDirectory,"dragonet.log")).Write(ex.ToString());}catch(IOException){}catch(UnauthorizedAccessException){}}
     private void UpdateStats() {
         var b=new StringBuilder();var books=new List<(string,MetricBook)>();
         if(sender!=null)books.AddRange(sender.Books.Select(m=>("TX",m)));if(receiver!=null)books.AddRange(receiver.Books.Select(m=>("RX",m)));
@@ -93,9 +136,9 @@ public partial class MainWindow : Window {
         if(receiver?.Error is {} error)b.AppendLine("RX error: "+error);
         Statistics.Text=b.ToString();
     }
-    private async void OnClosing(object? sender,CancelEventArgs e) {
-        if(closed)return;e.Cancel=true;IsEnabled=false;timer.Stop();
-        try{if(this.sender!=null)await this.sender.DisposeAsync();if(receiver!=null)await receiver.DisposeAsync();await catalog.DisposeAsync();}
-        finally{closed=true;Close();}
+    private async void OnClosing(AppWindow sender,AppWindowClosingEventArgs e) {
+        if(closed)return;e.Cancel=true;if(closing)return;closing=true;UpdateButtons();timer.Stop();
+        try{if(loading!=null)await loading;while(busy)await Task.Delay(20);await StopSenderAsync();await StopReceiverAsync();Preview.Content=null;InputChoice.ItemsSource=null;SendCodecChoice.ItemsSource=null;ReceiveCodecChoice.ItemsSource=null;OutputChoice.ItemsSource=null;await catalog.DisposeAsync();}
+        catch(Exception ex){Report(ex);}finally{closed=true;Close();}
     }
 }
