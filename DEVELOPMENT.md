@@ -17,7 +17,7 @@ Windows実機がないLinuxでも共通部分のDragonet.Core.slnを検証でき
 
 ## 技術選定と確認資料
 
-- SDKとCoreは.NET標準ライブラリのみ。System.Net.SocketsはUDPの取消対応APIを使用。WinUI 3は.NETのWindows Desktop参照パックでコンパイル確認。
+- SDKとCoreは.NET標準ライブラリのみ。System.Net.SocketsはUDPの取消対応APIを使用。WinUI 3はWindows App SDKのNuGetパッケージを使い、Windows XAMLコンパイラーとWindows runnerで検証。
 - [AssemblyLoadContext公式説明](https://github.com/dotnet/docs/blob/main/docs/core/dependency-loading/understanding-assemblyloadcontext.md)を確認。契約SDKをdefault contextと共有し、プラグイン単位でcollectible contextを作成。
 - [FFmpeg.AutoGen公式リポジトリ](https://github.com/Ruslan-B/FFmpeg.AutoGen)を確認。7.1.1の.NET Standard 2.0/2.1 bindingを.NET 10から利用しビルド・実行互換を確認。7.1のABIを固定し、構造体のunsafe呼び出しは当該プラグインに隔離。CLI subprocessの映像処理ではなくlibavcodec/libswscaleを直接呼び出す。
 - [FFmpeg 7.1.5 avcodec.h](https://github.com/FFmpeg/FFmpeg/blob/n7.1.5/libavcodec/avcodec.h)と[APIchanges](https://github.com/FFmpeg/FFmpeg/blob/n7.1.5/doc/APIchanges)を確認。send/receive API、max_pixels、AVPacket/AVFrameの解放を使用。FFmpeg側のminor updateはABI majorが一致することを確認する。
@@ -49,11 +49,11 @@ seed=42。最大8192 datagramのpriority queue。ロス、0..指定値msのラ�
 ## Windows発行
 
 ```powershell
-dotnet publish src/Dragonet.App -c Release -r win-x64 --self-contained false -o artifacts/windows
-# build.ps1で配置したpluginsをartifacts/windows/pluginsへコピー
+./scripts/build.ps1
+./artifacts/Dragonet.WinUI/Dragonet.App.exe
 ```
 
-発行後は.NET 10 Desktop Runtime x64、FFmpeg shared DLLが必要です。native DLLは勝手に再配布せず、THIRD_PARTY.mdに沿って配布物ごとの条件を確認してください。
+.NETとWindows App SDKのself-contained runtimeを含むため、BGRA診断は追加インストール不要です。H.264/H.265にはFFmpeg shared DLLが別途必要です。Windows App SDKと.NETのlicense/noticeを配布に含めます。
 
 ## WinUI 3移行
 

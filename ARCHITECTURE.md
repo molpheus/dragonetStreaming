@@ -22,9 +22,10 @@ flowchart LR
 |Dragonet.Core|ALC、JSON設定、ファイルログ、独立SenderSession/ReceiverSession、容量付きキュー|
 |Dragonet.Transport.Udp|パケット化、再構築、欠落・重複・順序統計、ペーシング|
 |Dragonet.Input.Test|再利用する背景＋移動矩形、CPU BGRA|
+|Dragonet.Codec.Raw|FFmpeg不要の独立BGRAフレーム、8MiB上限付き診断|
 |Dragonet.Codec.FFmpeg|libavcodec/libswscale、Annex B parser、FFmpeg.AutoGen隔離|
 |Dragonet.Codec.Native|Media Foundationランタイム初期化と利用不可Codecの明示|
-|Dragonet.Output.WinUI|Dispatcher上でWinUI WriteableBitmapへCPUコピー|
+|Dragonet.Output.WinUI|DispatcherQueue上でWinUI WriteableBitmapへCPUコピー|
 |Dragonet.App|WinUI 3設定・独立開始停止・500ms統計更新|
 |Dragonet.Headless|同じCoreで実映像UDP往復と画像チェックサム|
 |Dragonet.NetworkLab|ロス・重複・ジッター・帯域上限を模擬する有限UDPプロキシ|
@@ -47,4 +48,4 @@ WinUI 3のPresentAsyncはDispatcherQueue操作の終了まで待機し、その�
 
 ## 実装フェーズ
 
-Phase 1/2は実装と自動検証済み。Phase 3/4はCPUのH.264/H.265往復とWinUI 3向けビルドまで実装・検証。Windows GUI起動とGPU実機は未検証。Phase 5はNative初期化・切り替え基盤まで。Phase 6は短時間CPU測定・背景再利用・ペーシング改善までで、GPU最適化と60fps維持は未完了です。
+Phase 1/2は実装と自動検証済み。Phase 3/4の共通CPU H.264/H.265往復は検証済み。GUIはWinUI 3へ移行し、Windowsのビルド・起動・実操作をGitHub Actionsで検証する。GPU実機は未検証。Phase 5はNative初期化・切り替え基盤まで。Phase 6は短時間CPU測定・背景再利用・ペーシング改善までで、GPU最適化と60fps維持は未完了です。
