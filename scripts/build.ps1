@@ -21,7 +21,7 @@ try {
             Copy-Item (Join-Path $src "$plugin.dll"),(Join-Path $src "$plugin.deps.json") $dest -Force
             if($plugin -eq "Dragonet.Codec.FFmpeg") {
                 Copy-Item (Join-Path $src "FFmpeg.AutoGen.dll") $dest -Force
-                Copy-Item docs/licenses/FFmpeg.AutoGen-7.1.1.LICENSE.txt $dest -Force
+                Copy-Item docs/licenses/FFmpeg.AutoGen-7.1.1.LICENSE.txt,docs/licenses/GPL-3.0.txt $dest -Force
                 if($FFmpegDirectory){$native=Join-Path $dest "native";New-Item -ItemType Directory -Force $native | Out-Null;Copy-Item (Join-Path $FFmpegDirectory "*.dll") $native -Force}
             }
         }
