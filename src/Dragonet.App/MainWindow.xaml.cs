@@ -17,7 +17,10 @@ public partial class MainWindow : Window {
     private TimeSpan lastCpu=Process.GetCurrentProcess().TotalProcessorTime;private long lastTick=Stopwatch.GetTimestamp();
     private bool closed,closing,busy,loaded,applying;private Task? loading;
     public MainWindow() {
-        InitializeComponent();AppWindow.Resize(new Windows.Graphics.SizeInt32(1380,1000));
+        InitializeComponent();
+        var display=DisplayArea.GetFromWindowId(AppWindow.Id,DisplayAreaFallback.Nearest);
+        var area=display.WorkArea;
+        AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(area.X+20,area.Y+20,Math.Min(1380,area.Width-40),Math.Min(1000,area.Height-40)));
         AppWindow.Closing+=OnClosing;timer.Tick+=(_,_)=>{UpdateStats();UpdateButtons();};
     }
     private static AppSettings DiagnosticSettings()=>new(){Width=320,Height=180,Fps=15,Codec="Bgra",CodecId="codec.raw",ReceiveCodecId="codec.raw",OutputId="output.winui",JitterMs=100,PacingBps=150_000_000};
