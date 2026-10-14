@@ -1,0 +1,189 @@
+{
+  "mode": "loopback",
+  "settings": {
+    "Width": 640,
+    "Height": 360,
+    "Fps": 30,
+    "Bitrate": 8000000,
+    "Destination": "127.0.0.1",
+    "SendPort": 5000,
+    "ReceivePort": 5000,
+    "PacingBps": 900000000,
+    "JitterMs": 30,
+    "Codec": "H264",
+    "Encoder": "libx264",
+    "Decoder": "software",
+    "InputId": "input.test",
+    "CodecId": "codec.ffmpeg",
+    "ReceiveCodecId": "codec.ffmpeg",
+    "TransportId": "transport.udp",
+    "ReceiveTransportId": "transport.udp",
+    "Device": "Moving test pattern",
+    "OutputId": "output.wpf",
+    "SourcePath": "",
+    "NativePath": ""
+  },
+  "frames": 89,
+  "checksum": 7023141461757835322,
+  "txError": null,
+  "rxError": null,
+  "tx": [
+    {
+      "Seconds": 3.0555874,
+      "Counters": {
+        "input_frames": 90,
+        "sent_frames": 89
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 3.0592327,
+      "Counters": {
+        "input_frames": 90
+      },
+      "Timings": {
+        "input_ms": {
+          "Samples": 90,
+          "Mean": 0.10266111111111112,
+          "Max": 1.4375,
+          "P95": 0.2526,
+          "P99": 1.4375
+        }
+      }
+    },
+    {
+      "Seconds": 3.0637508,
+      "Counters": {
+        "encoded_frames": 89
+      },
+      "Timings": {
+        "encode_ms": {
+          "Samples": 89,
+          "Mean": 2.0597044943820224,
+          "Max": 46.083,
+          "P95": 4.106,
+          "P99": 46.083
+        }
+      }
+    },
+    {
+      "Seconds": 3.0637855,
+      "Counters": {
+        "sent_packets": 396,
+        "sent_frames": 89,
+        "sent_bytes": 427385
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 3.0636824,
+      "Counters": {
+        "queue_dropped": 1
+      },
+      "Timings": {
+        "queue_ms": {
+          "Samples": 89,
+          "Mean": 0.09835280898876403,
+          "Max": 1.5528,
+          "P95": 0.1724,
+          "P99": 1.5528
+        }
+      }
+    }
+  ],
+  "rx": [
+    {
+      "Seconds": 3.347651,
+      "Counters": {
+        "received_frames": 89,
+        "presented_frames": 89,
+        "dependency_resets": 1
+      },
+      "Timings": {
+        "receive_to_present_ms": {
+          "Samples": 89,
+          "Mean": 2.7236786516853932,
+          "Max": 65.6326,
+          "P95": 5.7899,
+          "P99": 65.6326
+        }
+      }
+    },
+    {
+      "Seconds": 3.3597513,
+      "Counters": {
+        "received_frames": 89,
+        "received_bytes": 427385,
+        "received_packets": 396
+      },
+      "Timings": {
+        "reassembly_ms": {
+          "Samples": 89,
+          "Mean": 0.23291235955054224,
+          "Max": 17.17580000000001,
+          "P95": 0.16519999999991342,
+          "P99": 17.17580000000001
+        }
+      }
+    },
+    {
+      "Seconds": 3.3597505,
+      "Counters": {
+        "decoded_frames": 89,
+        "decoder_resets": 1
+      },
+      "Timings": {
+        "decode_ms": {
+          "Samples": 89,
+          "Mean": 1.0397157303370785,
+          "Max": 53.9727,
+          "P95": 1.4518,
+          "P99": 53.9727
+        }
+      }
+    },
+    {
+      "Seconds": 3.3638589,
+      "Counters": {
+        "displayed_frames": 89
+      },
+      "Timings": {
+        "loopback_capture_to_checksum_ms": {
+          "Samples": 89,
+          "Mean": 6.340443820224719,
+          "Max": 153.4624,
+          "P95": 14.3291,
+          "P99": 153.4624
+        }
+      }
+    },
+    {
+      "Seconds": 3.3478309,
+      "Counters": {},
+      "Timings": {
+        "queue_ms": {
+          "Samples": 89,
+          "Mean": 1.375347191011236,
+          "Max": 64.794,
+          "P95": 0.1437,
+          "P99": 64.794
+        }
+      }
+    }
+  ],
+  "display": {
+    "Seconds": 3.3638925,
+    "Counters": {
+      "displayed_frames": 89
+    },
+    "Timings": {
+      "loopback_capture_to_checksum_ms": {
+        "Samples": 89,
+        "Mean": 6.340443820224719,
+        "Max": 153.4624,
+        "P95": 14.3291,
+        "P99": 153.4624
+      }
+    }
+  }
+}

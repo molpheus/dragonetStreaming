@@ -1,0 +1,9 @@
+Impairment proxy: UDP :5071 → 127.0.0.1:5070; loss=1%, jitter≤10ms, limit=50Mbps; queue≤8192 datagrams
+{
+  "received": 670,
+  "dropped": 8,
+  "forwarded": 674,
+  "overflow": 0,
+  "duplicates": 12,
+  "queued": 0
+}

@@ -1,0 +1,148 @@
+{
+  "mode": "loopback",
+  "settings": {
+    "Width": 3840,
+    "Height": 2160,
+    "Fps": 30,
+    "Bitrate": 20000000,
+    "Destination": "127.0.0.1",
+    "SendPort": 5060,
+    "ReceivePort": 5060,
+    "JitterMs": 30,
+    "Codec": "H264",
+    "Encoder": "libx264",
+    "Decoder": "software",
+    "InputId": "input.test",
+    "CodecId": "codec.ffmpeg",
+    "ReceiveCodecId": "codec.ffmpeg",
+    "TransportId": "transport.udp",
+    "OutputId": "output.wpf",
+    "SourcePath": "",
+    "NativePath": ""
+  },
+  "frames": 0,
+  "checksum": 0,
+  "txError": null,
+  "rxError": null,
+  "tx": [
+    {
+      "Seconds": 3.0391374,
+      "Counters": {
+        "input_frames": 90,
+        "sent_frames": 64
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 3.0425526,
+      "Counters": {
+        "input_frames": 90
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 3.0426043,
+      "Counters": {
+        "encoded_frames": 65
+      },
+      "Timings": {
+        "encode_ms": {
+          "Samples": 65,
+          "Mean": 40.06506,
+          "Max": 87.528,
+          "P95": 59.7082,
+          "P99": 87.528
+        }
+      }
+    },
+    {
+      "Seconds": 3.0488132,
+      "Counters": {
+        "sent_packets": 1899,
+        "sent_frames": 64,
+        "sent_bytes": 2244561
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 3.0487717,
+      "Counters": {
+        "queue_dropped": 24
+      },
+      "Timings": {
+        "queue_ms": {
+          "Samples": 65,
+          "Mean": 16.58732769230769,
+          "Max": 38.1948,
+          "P95": 30.1632,
+          "P99": 38.1948
+        }
+      }
+    }
+  ],
+  "rx": [
+    {
+      "Seconds": 3.2647644,
+      "Counters": {
+        "received_frames": 61,
+        "dependency_dropped": 17,
+        "dependency_resets": 4
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 3.2778756,
+      "Counters": {
+        "late_packets": 159,
+        "received_frames": 61,
+        "missing_fragments": 398,
+        "sequence_gaps_observed": 401,
+        "expired_frames": 2,
+        "received_bytes": 1764132,
+        "received_packets": 1498,
+        "frame_gaps": 3
+      },
+      "Timings": {
+        "reassembly_ms": {
+          "Samples": 61,
+          "Mean": 0.6060262295081996,
+          "Max": 15.021000000000186,
+          "P95": 1.7492000000002008,
+          "P99": 15.021000000000186
+        }
+      }
+    },
+    {
+      "Seconds": 3.2778661,
+      "Counters": {
+        "decoder_resets": 4
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 3.282133,
+      "Counters": {},
+      "Timings": {}
+    },
+    {
+      "Seconds": 3.264916,
+      "Counters": {
+        "queue_dropped": 44
+      },
+      "Timings": {
+        "queue_ms": {
+          "Samples": 17,
+          "Mean": 1.8922529411764708,
+          "Max": 14.8617,
+          "P95": 14.8617,
+          "P99": 14.8617
+        }
+      }
+    }
+  ],
+  "display": {
+    "Seconds": 3.2821384,
+    "Counters": {},
+    "Timings": {}
+  }
+}

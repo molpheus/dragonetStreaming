@@ -1,0 +1,105 @@
+using System.Diagnostics;
+using System.Net;
+using System.Security.Cryptography;
+using Dragonet.Sdk;
+namespace Dragonet.Core;
+public abstract class PipelineSession : IAsyncDisposable {
+    protected readonly CancellationTokenSource stop=new();protected Task? job;protected readonly List<IPlugin> owned=[];
+    public MetricBook Metrics {get;}=new();public List<MetricBook> Books {get;}=[];
+    public string? Error {get;protected set;}public bool IsRunning=>job is {IsCompleted:false};
+    public event Action<string>? Faulted;
+    protected void Fault(Exception e){Error=e.Message;Faulted?.Invoke(e.Message);stop.Cancel();}
+    public async Task StopAsync() {
+        stop.Cancel();if(job!=null)try{await job;}catch(OperationCanceledException){}finally{job=null;}
+        foreach(var plugin in owned.AsEnumerable().Reverse())await plugin.StopAsync();
+    }
+    public async ValueTask DisposeAsync(){await StopAsync();foreach(var p in owned.AsEnumerable().Reverse())await p.DisposeAsync();owned.Clear();stop.Dispose();}
+    protected void Own(params IPlugin[] plugins){owned.AddRange(plugins);Books.Add(Metrics);Books.AddRange(plugins.Select(p=>p.Metrics));}
+    protected static PluginSettings Configure(AppSettings s,string role)=>new(new(s.Width,s.Height,s.Fps,Enum.Parse<CodecId>(s.Codec)),new Dictionary<string,string>{
+        ["role"]=role,["device"]=s.Device,["bitrate"]=s.Bitrate.ToString(),["encoder"]=s.Encoder,["decoder"]=s.Decoder,["nativePath"]=s.NativePath,["sourcePath"]=s.SourcePath,
+        ["jitterMs"]=s.JitterMs.ToString(),["pacingBps"]=s.PacingBps.ToString()});
+    protected static void Validate(AppSettings s){new VideoFormat(s.Width,s.Height,s.Fps).Validate();if(s.SendPort<1 || s.SendPort>65535 || s.ReceivePort<1 || s.ReceivePort>65535 || s.JitterMs<1 || s.JitterMs>500)throw new ArgumentOutOfRangeException(nameof(s));}
+}
+public sealed class SenderSession(IInputPlugin input,ICodecPlugin codec,ITransportPlugin transport) : PipelineSession {
+    private readonly LatestQueue rawQueue=new();
+    public bool IsCompressed=>input.IsCompressed;
+    public async Task StartAsync(AppSettings settings) {
+        Validate(settings);if(job!=null)throw new InvalidOperationException("Already started.");
+        if(!IPAddress.TryParse(settings.Destination,out var address) || address.AddressFamily!=System.Net.Sockets.AddressFamily.InterNetwork)throw new ArgumentException("Destination must be an IPv4 address.");
+        Own(input,codec,transport);Books.Add(rawQueue.Metrics);
+        var config=Configure(settings,"encode");await input.InitializeAsync(config,stop.Token);
+        if(!input.IsCompressed){await codec.InitializeAsync(config,stop.Token);await codec.StartAsync(stop.Token);}
+        await transport.InitializeAsync(config,stop.Token);await transport.StartAsync(stop.Token);await input.StartAsync(stop.Token);
+        uint stream;do{stream=BitConverter.ToUInt32(RandomNumberGenerator.GetBytes(4));}while(stream==0);
+        job=Task.Run(async()=> {
+            ulong sentId=0;
+            Task produce=Task.Run(async()=> {
+                Exception? error=null;
+                try {await foreach(var frame in input.ReadAsync(stop.Token)) {
+                    Metrics.Add("input_frames");
+                    // Compressed frames cannot be dropped before transmission without a new keyframe.
+                    if(input.IsCompressed)await Send(frame);else rawQueue.Put(frame);
+                }}catch(OperationCanceledException)when(stop.IsCancellationRequested){}
+                catch(Exception e){error=e;Fault(e);}finally{rawQueue.Complete(error);}
+            });
+            async Task Send(VideoFrame frame) {
+                using(frame) {
+                    using var packet=input.IsCompressed?null:await codec.EncodeAsync(frame,stop.Token);
+                    var encoded=packet??(input.IsCompressed?frame:null);if(encoded==null)return;
+                    // Transport IDs count transmitted access units, not dropped raw capture frames.
+                    using var borrowed=new BorrowedFrame(encoded,encoded.Metadata with{StreamId=stream,FrameId=++sentId});
+                    await transport.SendAsync(borrowed.Frame,new(address,settings.SendPort),stop.Token);Metrics.Add("sent_frames");
+                }
+            }
+            try {if(!input.IsCompressed)await foreach(var f in rawQueue.ReadAsync(stop.Token))await Send(f);await produce;}
+            catch(OperationCanceledException)when(stop.IsCancellationRequested){}
+            catch(Exception e){Fault(e);}finally{stop.Cancel();await produce;rawQueue.Dispose();}
+        });
+    }
+    // A metadata view never owns the original buffer; only its enclosing using scope owns it.
+    private sealed class BorrowedFrame : IDisposable {
+        public VideoFrame Frame {get;}
+        public BorrowedFrame(VideoFrame source,FrameMetadata metadata)=>Frame=new(new BorrowedBuffer(source.Buffer),metadata);
+        public void Dispose(){} private sealed class BorrowedBuffer(IVideoBuffer b):IVideoBuffer {
+            public MemoryKind Kind=>b.Kind;public Memory<byte> CpuMemory=>b.CpuMemory;public nint NativeHandle=>b.NativeHandle;public int Length=>b.Length;public void Dispose(){}
+        }
+    }
+}
+public sealed class ReceiverSession(ITransportPlugin transport,ICodecPlugin codec,IOutputPlugin output):PipelineSession {
+    private readonly LatestQueue encodedQueue=new(3);
+    public object? View=>output.View;
+    public async Task StartAsync(AppSettings settings) {
+        Validate(settings);if(job!=null)throw new InvalidOperationException("Already started.");Own(transport,codec,output);Books.Add(encodedQueue.Metrics);
+        var config=Configure(settings,"decode");
+        foreach(var p in new IPlugin[]{codec,output,transport}){await p.InitializeAsync(config,stop.Token);await p.StartAsync(stop.Token);}
+        job=Task.Run(async()=> {
+            var produce=Task.Run(async()=> {
+                Exception? error=null;try {await foreach(var frame in transport.ReceiveAsync(new(IPAddress.Any,settings.ReceivePort),stop.Token)) {Metrics.Add("received_frames");encodedQueue.Put(frame);}}
+                catch(OperationCanceledException)when(stop.IsCancellationRequested){}catch(Exception e){error=e;Fault(e);}finally{encodedQueue.Complete(error);}
+            });
+            bool keyRequired=true;ulong last=0;uint stream=0;CodecId id=CodecId.Bgra;int width=0,height=0;
+            try {
+                await foreach(var frame in encodedQueue.ReadAsync(stop.Token)) {
+                    using(frame) {
+                        var m=frame.Metadata;
+                        if(stream!=m.StreamId || id!=m.Codec || width!=m.Width || height!=m.Height || (last!=0 && m.FrameId!=last+1)) {
+                            keyRequired=true;await codec.ResetDecoderAsync();Metrics.Add("dependency_resets");
+                        }
+                        stream=m.StreamId;id=m.Codec;width=m.Width;height=m.Height;last=m.FrameId;
+                        if(keyRequired && !m.Keyframe){Metrics.Add("dependency_dropped");continue;}
+                        try {
+                            using var decoded=await codec.DecodeAsync(frame,stop.Token);if(decoded==null)continue;keyRequired=false;
+                            double age=Stopwatch.GetElapsedTime(frame.Metadata.ReceivedTimestamp).TotalMilliseconds;
+                            if(age>Math.Max(100,settings.JitterMs*2)){Metrics.Add("stale_dropped");keyRequired=true;await codec.ResetDecoderAsync();continue;}
+                            await output.PresentAsync(decoded,stop.Token);Metrics.Add("presented_frames");
+                            Metrics.Time("receive_to_present_ms",Stopwatch.GetElapsedTime(frame.Metadata.ReceivedTimestamp).TotalMilliseconds);
+                        } catch(OperationCanceledException)when(stop.IsCancellationRequested){throw;}
+                        catch(Exception e){keyRequired=true;await codec.ResetDecoderAsync();Metrics.Add("decode_errors");Error=e.Message;}
+                    }
+                }
+                await produce;
+            }catch(OperationCanceledException)when(stop.IsCancellationRequested){}catch(Exception e){Fault(e);}
+            finally{stop.Cancel();await produce;encodedQueue.Dispose();}
+        });
+    }
+}

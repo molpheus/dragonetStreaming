@@ -1,0 +1,517 @@
+[
+  {
+    "condition": "H264-1920x1080-30",
+    "exitCode": 0,
+    "frames": 15,
+    "elapsedSec": 3.437,
+    "cpuSeconds": 2.92,
+    "txError": null,
+    "rxError": null,
+    "tx_input_frames": 90,
+    "tx_sent_frames": 90,
+    "tx_encoded_frames": 90,
+    "tx_encode_ms": {
+      "Samples": 90,
+      "Mean": 9.290842222222222,
+      "Max": 22.0068,
+      "P95": 14.5215,
+      "P99": 22.0068
+    },
+    "tx_sent_packets": 1386,
+    "tx_sent_bytes": 1609671,
+    "tx_queue_ms": {
+      "Samples": 90,
+      "Mean": 1.166771111111111,
+      "Max": 27.4352,
+      "P95": 10.8765,
+      "P99": 27.4352
+    },
+    "rx_received_frames": 85,
+    "rx_presented_frames": 15,
+    "rx_dependency_dropped": 70,
+    "rx_dependency_resets": 6,
+    "rx_receive_to_present_ms": {
+      "Samples": 15,
+      "Mean": 4.73898,
+      "Max": 25.5685,
+      "P95": 25.5685,
+      "P99": 25.5685
+    },
+    "rx_late_packets": 94,
+    "rx_missing_fragments": 94,
+    "rx_sequence_gaps_observed": 94,
+    "rx_expired_frames": 5,
+    "rx_received_bytes": 1500796,
+    "rx_received_packets": 1292,
+    "rx_frame_gaps": 5,
+    "rx_reassembly_ms": {
+      "Samples": 85,
+      "Mean": 0.7529800000000033,
+      "Max": 15.810100000000006,
+      "P95": 3.956700000000012,
+      "P99": 15.810100000000006
+    },
+    "rx_decoded_frames": 15,
+    "rx_decoder_resets": 6,
+    "rx_decode_ms": {
+      "Samples": 15,
+      "Mean": 3.6480333333333332,
+      "Max": 16.4194,
+      "P95": 16.4194,
+      "P99": 16.4194
+    },
+    "rx_displayed_frames": 15,
+    "rx_queue_ms": {
+      "Samples": 85,
+      "Mean": 0.05634,
+      "Max": 3.8281,
+      "P95": 0.0458,
+      "P99": 3.8281
+    }
+  },
+  {
+    "condition": "H264-1920x1080-60",
+    "exitCode": 0,
+    "frames": 30,
+    "elapsedSec": 3.389,
+    "cpuSeconds": 4.283,
+    "txError": null,
+    "rxError": null,
+    "tx_input_frames": 180,
+    "tx_sent_frames": 171,
+    "tx_encoded_frames": 171,
+    "tx_encode_ms": {
+      "Samples": 171,
+      "Mean": 8.926901754385957,
+      "Max": 18.113,
+      "P95": 12.6822,
+      "P99": 16.3326
+    },
+    "tx_sent_packets": 1574,
+    "tx_sent_bytes": 1797713,
+    "tx_queue_dropped": 8,
+    "tx_queue_ms": {
+      "Samples": 171,
+      "Mean": 0.43429473684210523,
+      "Max": 11.6676,
+      "P95": 3.5762,
+      "P99": 8.4674
+    },
+    "rx_received_frames": 166,
+    "rx_presented_frames": 30,
+    "rx_dependency_dropped": 136,
+    "rx_dependency_resets": 6,
+    "rx_receive_to_present_ms": {
+      "Samples": 30,
+      "Mean": 3.6636333333333337,
+      "Max": 20.4837,
+      "P95": 16.3755,
+      "P99": 20.4837
+    },
+    "rx_late_packets": 82,
+    "rx_missing_fragments": 82,
+    "rx_sequence_gaps_observed": 82,
+    "rx_expired_frames": 5,
+    "rx_received_bytes": 1704143,
+    "rx_received_packets": 1492,
+    "rx_frame_gaps": 5,
+    "rx_reassembly_ms": {
+      "Samples": 166,
+      "Mean": 0.32903192771084666,
+      "Max": 10.295299999999997,
+      "P95": 2.1316999999999666,
+      "P99": 4.493000000000052
+    },
+    "rx_decoded_frames": 30,
+    "rx_decoder_resets": 6,
+    "rx_decode_ms": {
+      "Samples": 30,
+      "Mean": 2.7304,
+      "Max": 10.8924,
+      "P95": 4.4559,
+      "P99": 10.8924
+    },
+    "rx_displayed_frames": 30,
+    "rx_queue_ms": {
+      "Samples": 166,
+      "Mean": 0.09538253012048194,
+      "Max": 12.3635,
+      "P95": 0.0281,
+      "P99": 1.662
+    }
+  },
+  {
+    "condition": "H264-3840x2160-30",
+    "exitCode": 1,
+    "frames": 0,
+    "elapsedSec": 3.404,
+    "cpuSeconds": 6.178,
+    "txError": null,
+    "rxError": null,
+    "tx_input_frames": 90,
+    "tx_sent_frames": 64,
+    "tx_encoded_frames": 65,
+    "tx_encode_ms": {
+      "Samples": 65,
+      "Mean": 40.06506,
+      "Max": 87.528,
+      "P95": 59.7082,
+      "P99": 87.528
+    },
+    "tx_sent_packets": 1899,
+    "tx_sent_bytes": 2244561,
+    "tx_queue_dropped": 24,
+    "tx_queue_ms": {
+      "Samples": 65,
+      "Mean": 16.58732769230769,
+      "Max": 38.1948,
+      "P95": 30.1632,
+      "P99": 38.1948
+    },
+    "rx_received_frames": 61,
+    "rx_dependency_dropped": 17,
+    "rx_dependency_resets": 4,
+    "rx_late_packets": 159,
+    "rx_missing_fragments": 398,
+    "rx_sequence_gaps_observed": 401,
+    "rx_expired_frames": 2,
+    "rx_received_bytes": 1764132,
+    "rx_received_packets": 1498,
+    "rx_frame_gaps": 3,
+    "rx_reassembly_ms": {
+      "Samples": 61,
+      "Mean": 0.6060262295081996,
+      "Max": 15.021000000000186,
+      "P95": 1.7492000000002008,
+      "P99": 15.021000000000186
+    },
+    "rx_decoder_resets": 4,
+    "rx_queue_dropped": 44,
+    "rx_queue_ms": {
+      "Samples": 17,
+      "Mean": 1.8922529411764708,
+      "Max": 14.8617,
+      "P95": 14.8617,
+      "P99": 14.8617
+    }
+  },
+  {
+    "condition": "H264-3840x2160-60",
+    "exitCode": 0,
+    "frames": 4,
+    "elapsedSec": 5.8,
+    "cpuSeconds": 10.964,
+    "txError": null,
+    "rxError": null,
+    "tx_input_frames": 164,
+    "tx_sent_frames": 123,
+    "tx_encoded_frames": 124,
+    "tx_encode_ms": {
+      "Samples": 124,
+      "Mean": 40.23445241935484,
+      "Max": 79.7582,
+      "P95": 59.4985,
+      "P99": 78.8256
+    },
+    "tx_sent_packets": 1978,
+    "tx_sent_bytes": 2307021,
+    "tx_queue_dropped": 39,
+    "tx_queue_ms": {
+      "Samples": 124,
+      "Mean": 16.25964032258064,
+      "Max": 52.756,
+      "P95": 31.5107,
+      "P99": 45.3612
+    },
+    "rx_received_frames": 122,
+    "rx_presented_frames": 4,
+    "rx_dependency_dropped": 13,
+    "rx_dependency_resets": 3,
+    "rx_receive_to_present_ms": {
+      "Samples": 4,
+      "Mean": 28.444375,
+      "Max": 75.4581,
+      "P95": 75.4581,
+      "P99": 75.4581
+    },
+    "rx_late_packets": 178,
+    "rx_missing_fragments": 178,
+    "rx_sequence_gaps_observed": 178,
+    "rx_expired_frames": 1,
+    "rx_received_bytes": 2094155,
+    "rx_received_packets": 1800,
+    "rx_frame_gaps": 1,
+    "rx_reassembly_ms": {
+      "Samples": 122,
+      "Mean": 0.3838598360655739,
+      "Max": 13.221100000000007,
+      "P95": 1.8447999999998501,
+      "P99": 6.07510000000002
+    },
+    "rx_decoded_frames": 5,
+    "rx_decoder_resets": 3,
+    "rx_decode_ms": {
+      "Samples": 5,
+      "Mean": 25.645519999999998,
+      "Max": 64.271,
+      "P95": 64.271,
+      "P99": 64.271
+    },
+    "rx_displayed_frames": 4,
+    "rx_queue_dropped": 102,
+    "rx_queue_ms": {
+      "Samples": 18,
+      "Mean": 0.35555555555555557,
+      "Max": 2.9005,
+      "P95": 2.9005,
+      "P99": 2.9005
+    }
+  },
+  {
+    "condition": "H265-1920x1080-30",
+    "exitCode": 0,
+    "frames": 62,
+    "elapsedSec": 3.441,
+    "cpuSeconds": 4.473,
+    "txError": null,
+    "rxError": null,
+    "tx_input_frames": 91,
+    "tx_sent_frames": 62,
+    "tx_encoded_frames": 62,
+    "tx_encode_ms": {
+      "Samples": 62,
+      "Mean": 39.70237903225806,
+      "Max": 222.9782,
+      "P95": 185.7107,
+      "P99": 222.9782
+    },
+    "tx_sent_packets": 743,
+    "tx_sent_bytes": 866198,
+    "tx_queue_dropped": 28,
+    "tx_queue_ms": {
+      "Samples": 62,
+      "Mean": 2.8333370967741933,
+      "Max": 30.7121,
+      "P95": 16.3925,
+      "P99": 30.7121
+    },
+    "rx_received_frames": 62,
+    "rx_presented_frames": 62,
+    "rx_dependency_resets": 1,
+    "rx_receive_to_present_ms": {
+      "Samples": 62,
+      "Mean": 5.755814516129031,
+      "Max": 35.6357,
+      "P95": 27.8243,
+      "P99": 35.6357
+    },
+    "rx_received_bytes": 866198,
+    "rx_received_packets": 743,
+    "rx_reassembly_ms": {
+      "Samples": 62,
+      "Mean": 1.8282629032257984,
+      "Max": 27.476899999999887,
+      "P95": 20.818799999999783,
+      "P99": 27.476899999999887
+    },
+    "rx_decoded_frames": 62,
+    "rx_decoder_resets": 1,
+    "rx_decode_ms": {
+      "Samples": 62,
+      "Mean": 5.314891935483869,
+      "Max": 35.4344,
+      "P95": 26.5811,
+      "P99": 35.4344
+    },
+    "rx_displayed_frames": 62,
+    "rx_queue_ms": {
+      "Samples": 62,
+      "Mean": 0.0232258064516129,
+      "Max": 0.5282,
+      "P95": 0.0421,
+      "P99": 0.5282
+    }
+  },
+  {
+    "condition": "H265-1920x1080-60",
+    "exitCode": 0,
+    "frames": 83,
+    "elapsedSec": 3.454,
+    "cpuSeconds": 5.782,
+    "txError": null,
+    "rxError": null,
+    "tx_input_frames": 180,
+    "tx_sent_frames": 83,
+    "tx_encoded_frames": 84,
+    "tx_encode_ms": {
+      "Samples": 84,
+      "Mean": 34.81670357142858,
+      "Max": 215.6394,
+      "P95": 68.2742,
+      "P99": 215.6394
+    },
+    "tx_sent_packets": 527,
+    "tx_sent_bytes": 591277,
+    "tx_queue_dropped": 95,
+    "tx_queue_ms": {
+      "Samples": 84,
+      "Mean": 7.656941666666667,
+      "Max": 19.971,
+      "P95": 18.0026,
+      "P99": 19.971
+    },
+    "rx_received_frames": 83,
+    "rx_presented_frames": 83,
+    "rx_dependency_resets": 1,
+    "rx_receive_to_present_ms": {
+      "Samples": 83,
+      "Mean": 6.464175903614458,
+      "Max": 41.633,
+      "P95": 26.9231,
+      "P99": 41.633
+    },
+    "rx_received_bytes": 591277,
+    "rx_received_packets": 527,
+    "rx_reassembly_ms": {
+      "Samples": 83,
+      "Mean": 1.1354060240963944,
+      "Max": 29.52220000000011,
+      "P95": 4.399899999999889,
+      "P99": 29.52220000000011
+    },
+    "rx_decoded_frames": 83,
+    "rx_decoder_resets": 1,
+    "rx_decode_ms": {
+      "Samples": 83,
+      "Mean": 5.891314457831325,
+      "Max": 41.4004,
+      "P95": 24.3416,
+      "P99": 41.4004
+    },
+    "rx_displayed_frames": 83,
+    "rx_queue_ms": {
+      "Samples": 83,
+      "Mean": 0.11173614457831327,
+      "Max": 4.3502,
+      "P95": 0.0356,
+      "P99": 4.3502
+    }
+  },
+  {
+    "condition": "H265-3840x2160-30",
+    "exitCode": 0,
+    "frames": 1,
+    "elapsedSec": 3.41,
+    "cpuSeconds": 6.211,
+    "txError": null,
+    "rxError": null,
+    "tx_input_frames": 83,
+    "tx_sent_frames": 12,
+    "tx_encoded_frames": 13,
+    "tx_encode_ms": {
+      "Samples": 13,
+      "Mean": 222.62124615384616,
+      "Max": 553.159,
+      "P95": 553.159,
+      "P99": 553.159
+    },
+    "tx_sent_packets": 255,
+    "tx_sent_bytes": 299980,
+    "tx_queue_dropped": 69,
+    "tx_queue_ms": {
+      "Samples": 13,
+      "Mean": 18.65563076923077,
+      "Max": 32.0949,
+      "P95": 32.0949,
+      "P99": 32.0949
+    },
+    "rx_received_frames": 12,
+    "rx_presented_frames": 1,
+    "rx_dependency_dropped": 3,
+    "rx_dependency_resets": 2,
+    "rx_receive_to_present_ms": {
+      "Samples": 1,
+      "Mean": 86.8493,
+      "Max": 86.8493,
+      "P95": 86.8493,
+      "P99": 86.8493
+    },
+    "rx_received_bytes": 299980,
+    "rx_received_packets": 255,
+    "rx_reassembly_ms": {
+      "Samples": 12,
+      "Mean": 1.5560166666666173,
+      "Max": 17.55759999999998,
+      "P95": 17.55759999999998,
+      "P99": 17.55759999999998
+    },
+    "rx_decoded_frames": 1,
+    "rx_decoder_resets": 2,
+    "rx_decode_ms": {
+      "Samples": 1,
+      "Mean": 69.6076,
+      "Max": 69.6076,
+      "P95": 69.6076,
+      "P99": 69.6076
+    },
+    "rx_displayed_frames": 1,
+    "rx_queue_dropped": 8,
+    "rx_queue_ms": {
+      "Samples": 4,
+      "Mean": 0.813725,
+      "Max": 1.5757,
+      "P95": 1.5757,
+      "P99": 1.5757
+    }
+  },
+  {
+    "condition": "H265-3840x2160-60",
+    "exitCode": 1,
+    "frames": 0,
+    "elapsedSec": 3.539,
+    "cpuSeconds": 6.287,
+    "txError": null,
+    "rxError": null,
+    "tx_input_frames": 79,
+    "tx_sent_frames": 13,
+    "tx_encoded_frames": 14,
+    "tx_encode_ms": {
+      "Samples": 14,
+      "Mean": 218.4684714285714,
+      "Max": 507.6086,
+      "P95": 507.6086,
+      "P99": 507.6086
+    },
+    "tx_sent_packets": 140,
+    "tx_sent_bytes": 161901,
+    "tx_queue_dropped": 64,
+    "tx_queue_ms": {
+      "Samples": 14,
+      "Mean": 20.1805,
+      "Max": 39.5442,
+      "P95": 39.5442,
+      "P99": 39.5442
+    },
+    "rx_received_frames": 13,
+    "rx_dependency_dropped": 7,
+    "rx_dependency_resets": 1,
+    "rx_received_bytes": 161901,
+    "rx_received_packets": 140,
+    "rx_reassembly_ms": {
+      "Samples": 13,
+      "Mean": 1.1922538461538772,
+      "Max": 10.23090000000002,
+      "P95": 10.23090000000002,
+      "P99": 10.23090000000002
+    },
+    "rx_decoder_resets": 1,
+    "rx_queue_dropped": 6,
+    "rx_queue_ms": {
+      "Samples": 7,
+      "Mean": 1.2891142857142857,
+      "Max": 4.3743,
+      "P95": 4.3743,
+      "P99": 4.3743
+    }
+  }
+]
