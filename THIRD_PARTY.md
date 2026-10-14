@@ -2,7 +2,7 @@
 
 |依存|用途・固定版|確認したライセンス/条件|
 |---|---|---|
-|.NET 10 / WPF|SDK・Runtime・Windows UI|Microsoft/dotnetのMIT等。Runtime配布時はMicrosoftのライセンス・Third Party Noticesに従う|
+|.NET 10|SDK・Runtime・Runtime|Microsoft/dotnetのMIT等。Runtime配布時はMicrosoftのライセンス・Third Party Noticesに従う|
 |FFmpeg.AutoGen 7.1.1|libavcodec等のC# binding|**当該NuGet内のLICENSE.txtはLGPL v3**。docs/licensesに原文を保存|
 |FFmpeg 7.1 shared|native avcodec 61 / avutil 59 / swscale 8|一般にLGPL 2.1-or-later。構成でGPLへ変化。配布buildのconfigure、license、対応ソースを確認|
 |libx264 / libx265|ソフトウェアH.264/H.265|通常GPL等。FFmpegに含めるとGPL構成になる。商用ライセンス選択肢は配布元で確認|
@@ -17,3 +17,7 @@ AutoGenの現行upstreamはMITへ移行したと告知していますが、**今
 FFmpegを配布する場合は、ビルドフラグ、版、元配布者、ライセンス原文、対応ソースへのアクセスと要求される変更/再リンク手段を配布物単位で確保してください。`--enable-nonfree`ビルドを無条件に再配布できるとは扱いません。コーデック特許・商用利用条件の評価はライセンスとは別に必要です。本リポジトリの独自コードについて利用者の意図なしにライセンスを設定していません。
 
 資料: [FFmpeg legal](https://ffmpeg.org/legal.html)、[FFmpeg.AutoGen repository](https://github.com/Ruslan-B/FFmpeg.AutoGen)、[固定commit](https://github.com/Ruslan-B/FFmpeg.AutoGen/tree/d90d69ba6287e040ea09e68e0fc66c641ec77a34)。
+
+## WinUI 3
+
+Microsoft.WindowsAppSDK 1.8.260921001（WinUI依存1.8.260803003）、Microsoft.Windows.SDK.BuildTools 10.0.26100.6901を使用します。Windows App SDKのNuGetに付属するMicrosoftライセンスとNOTICEを確認し、self-contained配布には該当noticeを含めます。GitHubリポジトリのMIT表記だけをすべてのruntime binaryに適用しません。

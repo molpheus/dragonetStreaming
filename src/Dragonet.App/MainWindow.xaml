@@ -1,54 +1,60 @@
-<Window x:Class="Dragonet.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Dragonet Streaming — LAN映像伝送" Width="1300" Height="900" MinWidth="960" MinHeight="700" Background="#121820" Foreground="#E7EDF5" Loaded="OnLoaded" Closing="OnClosing">
- <Window.Resources>
+<Window x:Class="Dragonet.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Dragonet Streaming — WinUI 3 検証">
+ <Grid x:Name="RootGrid" Margin="20" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" RequestedTheme="Dark" Loaded="OnLoaded">
+ <Grid.Resources>
   <Style TargetType="TextBox"><Setter Property="Margin" Value="0,3,0,7"/><Setter Property="Padding" Value="7"/></Style>
   <Style TargetType="ComboBox"><Setter Property="Margin" Value="0,3,0,7"/><Setter Property="Padding" Value="6"/></Style>
   <Style TargetType="Button"><Setter Property="Padding" Value="14,8"/><Setter Property="Margin" Value="0,5,8,5"/></Style>
-  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
- </Window.Resources>
- <Grid Margin="20"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <StackPanel Margin="0,0,0,14"><TextBlock Text="Dragonet Streaming" FontSize="26" FontWeight="Bold"/><TextBlock Text="独自UDP / 1200 bytes · 送受信は独立制御 · 100 ms以下は実機で検証する性能目標" Foreground="#A8BACD"/></StackPanel>
+  <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#E7EDF5"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+ </Grid.Resources>
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel Margin="0,0,0,14"><TextBlock Text="Dragonet Streaming" FontSize="26" FontWeight="Bold"/><TextBlock Text="WinUI 3 検証アプリ · BGRAテストはFFmpeg不要 · H.264/H.265は別途FFmpeg DLLが必要" Foreground="#A8BACD"/>
+    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,12,0,0">
+      <Button x:Name="LoopbackStart" AutomationProperties.AutomationId="LoopbackStart" Content="テスト映像でループバック" Click="StartLoopback" IsEnabled="False"/>
+      <Button x:Name="StopAll" AutomationProperties.AutomationId="StopAll" Content="すべて停止" Click="StopEverything" IsEnabled="False"/>
+      <TextBlock x:Name="LoopbackStatus" AutomationProperties.AutomationId="LoopbackStatus" Text="準備中" VerticalAlignment="Center"/>
+    </StackPanel>
+  </StackPanel>
   <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="290"/><ColumnDefinition Width="290"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,18,0"><StackPanel>
-    <TextBlock Text="送信" FontSize="20" FontWeight="Bold"/>
+    <TextBlock Text="送信設定" FontSize="20" FontWeight="Bold"/>
     <TextBlock Text="Input Plugin"/><ComboBox x:Name="InputChoice" SelectionChanged="InputChanged"/>
     <TextBlock Text="映像入力デバイス"/><ComboBox x:Name="DeviceChoice"/>
-    <TextBlock Text="圧縮済みファイル（Annex B）"/><TextBox x:Name="SourcePath"/>
+    <TextBlock Text="圧縮済みファイル（Annex B）"/><TextBox x:Name="SourcePath"/><Button Content="圧縮済みファイルを選択" Click="ChooseSourceFile"/>
     <TextBlock Text="Codec Plugin"/><ComboBox x:Name="SendCodecChoice"/>
     <TextBlock Text="Transport Plugin"/><ComboBox x:Name="SendTransportChoice"/>
-    <TextBlock Text="コーデック"/><ComboBox x:Name="CodecChoice"><ComboBoxItem Content="H264"/><ComboBoxItem Content="H265"/></ComboBox>
+    <TextBlock Text="コーデック"/><ComboBox x:Name="CodecChoice" SelectionChanged="CodecChanged"><ComboBoxItem Content="Bgra"/><ComboBoxItem Content="H264"/><ComboBoxItem Content="H265"/></ComboBox>
     <TextBlock Text="エンコーダー（GPUは起動時に検証）"/><ComboBox x:Name="EncoderChoice"><ComboBoxItem Content="libx264 (software)" Tag="libx264"/><ComboBoxItem Content="libx265 (software)" Tag="libx265"/><ComboBoxItem Content="h264_nvenc (GPU / 未検証)" Tag="h264_nvenc"/><ComboBoxItem Content="hevc_nvenc (GPU / 未検証)" Tag="hevc_nvenc"/><ComboBoxItem Content="h264_qsv (GPU / 未検証)" Tag="h264_qsv"/><ComboBoxItem Content="hevc_qsv (GPU / 未検証)" Tag="hevc_qsv"/><ComboBoxItem Content="h264_amf (GPU / 未検証)" Tag="h264_amf"/><ComboBoxItem Content="hevc_amf (GPU / 未検証)" Tag="hevc_amf"/></ComboBox>
-    <TextBlock Text="解像度（圧縮済み入力は実映像と一致させる）"/><ComboBox x:Name="ResolutionChoice"><ComboBoxItem Content="640x360"/><ComboBoxItem Content="1280x720"/><ComboBoxItem Content="1920x1080"/><ComboBoxItem Content="3840x2160"/></ComboBox>
-    <TextBlock Text="FPS"/><ComboBox x:Name="FpsChoice"><ComboBoxItem Content="30"/><ComboBoxItem Content="60"/></ComboBox>
+    <TextBlock Text="解像度（圧縮済み入力は実映像と一致させる）"/><ComboBox x:Name="ResolutionChoice"><ComboBoxItem Content="320x180"/><ComboBoxItem Content="640x360"/><ComboBoxItem Content="1280x720"/><ComboBoxItem Content="1920x1080"/><ComboBoxItem Content="3840x2160"/></ComboBox>
+    <TextBlock Text="FPS"/><ComboBox x:Name="FpsChoice"><ComboBoxItem Content="15"/><ComboBoxItem Content="30"/><ComboBoxItem Content="60"/></ComboBox>
     <TextBlock Text="ビットレート (bps)"/><TextBox x:Name="Bitrate"/>
     <TextBlock Text="UDPペーシング上限 (bps / 1M〜900M)"/><TextBox x:Name="Pacing"/>
     <TextBlock Text="送信先IPv4"/><TextBox x:Name="Destination"/>
     <TextBlock Text="送信先ポート"/><TextBox x:Name="SendPort"/>
-    <WrapPanel><Button x:Name="SendStart" Content="送信開始" Click="StartSend"/><Button x:Name="SendStop" Content="送信停止" Click="StopSend" IsEnabled="False"/></WrapPanel>
+    <StackPanel Orientation="Horizontal"><Button x:Name="SendStart" AutomationProperties.AutomationId="SendStart" IsEnabled="False" Content="送信開始" Click="StartSend"/><Button x:Name="SendStop" AutomationProperties.AutomationId="SendStop" Content="送信停止" Click="StopSend" IsEnabled="False"/></StackPanel>
     <TextBlock x:Name="SendStatus" Text="停止中" Foreground="#A8BACD"/>
    </StackPanel></ScrollViewer>
    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="0,0,18,0"><StackPanel>
-    <TextBlock Text="受信" FontSize="20" FontWeight="Bold"/>
+    <TextBlock Text="受信設定" FontSize="20" FontWeight="Bold"/>
     <TextBlock Text="受信ポート"/><TextBox x:Name="ReceivePort"/>
     <TextBlock Text="Transport Plugin"/><ComboBox x:Name="ReceiveTransportChoice"/>
     <TextBlock Text="Codec Plugin"/><ComboBox x:Name="ReceiveCodecChoice"/>
     <TextBlock Text="Output Plugin"/><ComboBox x:Name="OutputChoice"/>
     <TextBlock Text="デコーダー"/><ComboBox x:Name="DecoderChoice"><ComboBoxItem Content="software" Tag="software"/><ComboBoxItem Content="D3D11VA (GPU→CPU / 未検証)" Tag="d3d11va"/></ComboBox>
     <TextBlock Text="再構築期限 (ms / 1〜500)"/><TextBox x:Name="Jitter"/>
-    <WrapPanel><Button x:Name="ReceiveStart" Content="受信開始" Click="StartReceive"/><Button x:Name="ReceiveStop" Content="受信停止" Click="StopReceive" IsEnabled="False"/></WrapPanel>
+    <StackPanel Orientation="Horizontal"><Button x:Name="ReceiveStart" AutomationProperties.AutomationId="ReceiveStart" IsEnabled="False" Content="受信開始" Click="StartReceive"/><Button x:Name="ReceiveStop" AutomationProperties.AutomationId="ReceiveStop" Content="受信停止" Click="StopReceive" IsEnabled="False"/></StackPanel>
     <TextBlock x:Name="ReceiveStatus" Text="停止中" Foreground="#A8BACD"/>
-    <Separator Margin="0,18"/>
+    <Border Height="1" Background="#344454" Margin="0,18"/>
     <TextBlock Text="共有設定" FontSize="18"/>
-    <TextBlock Text="FFmpeg 7.1 shared DLLフォルダー（x64）"/><TextBox x:Name="NativePath"/>
+    <TextBlock Text="FFmpeg 7.1 DLLフォルダー（H.264/H.265用）"/><TextBox x:Name="NativePath"/><Button Content="FFmpegフォルダーを選択" Click="ChooseNativeFolder"/>
     <Button Content="設定を保存" Click="SaveSettings"/>
     <TextBlock Text="Bフレーム=0 / 先読み=0。Native CodecとD3D11直接描画は未実装です。GPUモードは実機検証が必要です。" Foreground="#A8BACD" Margin="0,10"/>
-    <TextBlock x:Name="CapabilityText" FontSize="11" Foreground="#A8BACD"/>
+    <Expander Header="プラグインの対応状況"><TextBlock x:Name="CapabilityText" FontSize="11" Foreground="#A8BACD"/></Expander>
    </StackPanel></ScrollViewer>
    <Grid Grid.Column="2"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="290"/></Grid.RowDefinitions>
     <Border Background="#080C11" CornerRadius="8" Padding="8"><ContentControl x:Name="Preview"><TextBlock Text="受信プレビュー" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#61768D"/></ContentControl></Border>
-    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,14,0,0"><TextBlock x:Name="Statistics" FontFamily="Consolas" FontSize="12" Text="受信を開始してから送信を開始すると同一PCでループバックできます。"/></ScrollViewer>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,14,0,0"><TextBlock x:Name="Statistics" AutomationProperties.AutomationId="Statistics" FontFamily="Consolas" FontSize="12" Text="受信を開始してから送信を開始すると同一PCでループバックできます。"/></ScrollViewer>
    </Grid>
   </Grid>
-  <TextBlock x:Name="Message" Grid.Row="2" Margin="0,14,0,0" Foreground="#F6C177"/>
+  <TextBlock x:Name="Message" AutomationProperties.AutomationId="Message" Grid.Row="2" Margin="0,14,0,0" Foreground="#F6C177"/>
  </Grid>
 </Window>

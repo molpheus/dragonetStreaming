@@ -10,7 +10,7 @@ string Get(string key,string fallback)=>argsMap.GetValueOrDefault(key,fallback);
 string codecName=Get("codec","H264");string source=Get("source","");
 var settings=new AppSettings{Width=Int("width",640),Height=Int("height",360),Fps=Int("fps",30),Bitrate=Int("bitrate",8_000_000),
     Codec=codecName,Encoder=Get("encoder",codecName=="H265"?"libx265":"libx264"),Decoder=Get("decoder","software"),Destination=Get("ip","127.0.0.1"),SendPort=Int("port",5000),ReceivePort=Int("port",5000),
-    NativePath=Get("native-path",""),SourcePath=source,InputId=source.Length==0?"input.test":"input.annexb",CodecId=Get("codec-plugin","codec.ffmpeg"),ReceiveCodecId=Get("codec-plugin","codec.ffmpeg"),PacingBps=Int("pacing",900_000_000),JitterMs=Int("jitter",30)};
+    NativePath=Get("native-path",""),SourcePath=source,InputId=source.Length==0?"input.test":"input.annexb",CodecId=Get("codec-plugin",codecName=="Bgra"?"codec.raw":"codec.ffmpeg"),ReceiveCodecId=Get("codec-plugin",codecName=="Bgra"?"codec.raw":"codec.ffmpeg"),PacingBps=Int("pacing",900_000_000),JitterMs=Int("jitter",30)};
 await using var catalog=new PluginCatalog();await catalog.LoadAsync(Get("plugins",Path.Combine(AppContext.BaseDirectory,"plugins")));
 foreach(var e in catalog.Errors)Console.Error.WriteLine(e);
 IPlugin Create(string id)=>catalog.Entries.FirstOrDefault(e=>e.Info.Id==id)?.Create()??throw new InvalidOperationException($"Plugin unavailable: {id}. Run the staging script first.");

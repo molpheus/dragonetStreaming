@@ -7,7 +7,8 @@ public sealed record PluginEntry(Type Type,PluginInfo Info,IReadOnlyList<Capabil
     public IPlugin Create()=>(IPlugin)Activator.CreateInstance(Type)!;
     public override string ToString()=>Info.Name;
 }
-public sealed class PluginCatalog : IAsyncDisposable {
+public sealed class PluginCatalog(IEnumerable<Assembly>? sharedAssemblies=null) : IAsyncDisposable {
+    private readonly IReadOnlyDictionary<string,Assembly> shared=(sharedAssemblies??[]).Append(typeof(IPlugin).Assembly).Distinct().ToDictionary(a=>a.GetName().Name!);
     private readonly List<PluginContext> contexts=[];
     public List<PluginEntry> Entries {get;}=[];
     public List<string> Errors {get;}=[];
@@ -17,7 +18,7 @@ public sealed class PluginCatalog : IAsyncDisposable {
             if(Path.GetFileName(dll)=="Dragonet.Sdk.dll")continue;
             PluginContext? context=null;
             try {
-                context=new(Path.GetFullPath(dll));var assembly=context.LoadFromAssemblyPath(Path.GetFullPath(dll));
+                context=new(Path.GetFullPath(dll),shared);var assembly=context.LoadFromAssemblyPath(Path.GetFullPath(dll));
                 var discovered=new List<PluginEntry>();
                 foreach(var type in assembly.GetTypes().Where(t=>!t.IsAbstract && typeof(IPlugin).IsAssignableFrom(t) && t.GetConstructor(Type.EmptyTypes)!=null)) {
                     await using var plugin=(IPlugin)Activator.CreateInstance(type)!;
@@ -30,12 +31,12 @@ public sealed class PluginCatalog : IAsyncDisposable {
         }
     }
     public ValueTask DisposeAsync() {Entries.Clear();foreach(var c in contexts)c.Unload();contexts.Clear();return ValueTask.CompletedTask;}
-    private sealed class PluginContext(string path) : AssemblyLoadContext(isCollectible:true) {
+    private sealed class PluginContext(string path,IReadOnlyDictionary<string,Assembly> shared) : AssemblyLoadContext(isCollectible:true) {
         private readonly AssemblyDependencyResolver resolver=new(path);
         protected override Assembly? Load(AssemblyName name) {
-            if(name.Name==typeof(IPlugin).Assembly.GetName().Name) {
-                if(name.Version!=typeof(IPlugin).Assembly.GetName().Version)throw new FileLoadException("SDK assembly version mismatch.");
-                return typeof(IPlugin).Assembly;
+            if(name.Name!=null && shared.TryGetValue(name.Name,out var assembly)) {
+                if(name.Version!=assembly.GetName().Version)throw new FileLoadException("Shared assembly version mismatch: "+name.Name);
+                return assembly;
             }
             var p=resolver.ResolveAssemblyToPath(name);return p==null?null:LoadFromAssemblyPath(p);
         }

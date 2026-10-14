@@ -1,65 +1,72 @@
-# Dragonet Streaming
+# Dragonet Streaming — WinUI 3 検証アプリ
 
-.NET 10 / C# / Windows 11 WPF のLAN向け映像伝送アプリです。外部DLLのInput・Codec・Transport・OutputプラグインをAssemblyLoadContextで読み込みます。送受信を独立して制御し、同時送受信とループバックに対応します。
+C# / .NET 10 / WinUI 3で、送受信設定、映像プレビュー、FPS・bitrate・処理時間を操作して確認するWindowsアプリです。SDK/CoreとInput・Codec・Transport・Outputの外部DLLは分離しています。
 
-## 現在の実装範囲
+## 最初に画面で確認する
 
-|機能|状態|
-|---|---|
-|外部DLLロード・API互換性検査・設定JSON・ログ|実装・自動テスト済み|
-|UDP IPv4 Unicast / 1200-byte datagram / 分割・復元・順序・期限・メモリ上限・ペーシング|実装・実ソケット検証済み|
-|BGRAテスト映像 / 圧縮済みAnnex Bファイル|実装・H.264/H.265検証済み|
-|FFmpeg libavcodecソフトウェアH.264/H.265|実装・画像比較テスト済み|
-|NVENC / QSV / AMFエンコード|実装あり。実機未検証。明示選択し起動時に開けなければエラー|
-|D3D11VAデコード|実装あり。Windows GPU実機未検証。表示にはCPU転送が必要|
-|WPFアプリ・CPUプレビュー|Windows向けビルド済み。Windows起動・画面確認は未実施|
-|Media Foundation Native Codec|MFStartup/MFShutdownと交換基盤のみ。エンコード・デコードは利用不可|
-|D3D11直接描画 / GPUゼロコピー / カメラ・HDMI・OBSライブ入力|未実装|
-|4K/60fps / glass-to-glass 100ms以下|設定・測定可能。達成未確認。CPU環境で60fps維持は未達|
-|再送・FEC・RTT・時刻同期・GPU使用率|未実装|
+1. GitHub Actionsの **Windows WinUI build and UI verification** を開き、成功した実行のArtifactsから **Dragonet-WinUI-Windows-x64** をダウンロードします。
+2. ZIPをすべて展開し、`Dragonet.App.exe`を起動します。
+3. **「テスト映像でループバック」** を押します。
+4. 移動するテスト映像と送受信・表示FPSを確認します。
+5. **「すべて停止」** を押します。再度ループバックを開始することもできます。
 
-## Windowsでビルド・起動
+初期確認は320×180 / 15fpsの実BGRA画像を独自UDPで送受信します。**FFmpegのDLLや追加ランタイムのインストールは不要**です。アプリは.NETとWindows App SDKを含むself-contained / unpackaged形式で発行します。BGRA診断はH.264/H.265圧縮の確認とは分けています。Windows 11 x64を対象とします。
 
-1. Windows 11 x64に **.NET 10 SDK** をインストールします。
-2. **FFmpeg 7.1のx64 sharedビルド** を用意します。ffmpeg.exeだけのstaticビルドは使用できません。avcodec-61.dll / avutil-59.dll / swscale-8.dll とそれらの依存DLLが必要です。libx264/libx265を含むかは配布ビルドに依存します。DLLは本成果物に同梱していません。
-3. PowerShellでリポジトリのルートから実行します。
+GUIには送信・受信を別々に開始／停止するボタンもあり、同時送受信に対応します。送信先IPとポートを変更すれば別PCとの確認に使えます。現在1ポート1ストリームです。
+
+Windowsのビルドと画面操作試験はGitHub Actionsで実行します。結果とスクリーンショットは **WinUI-verification** artifactに保存します。失敗した実行を起動確認済みとして扱わないでください。詳細は[WINUI_TESTING.md](WINUI_TESTING.md)を参照してください。
+
+## Windowsでビルドして起動
+
+Windows 11 x64に.NET 10 SDKを用意して、PowerShellでリポジトリのルートから実行します。WinUI XAMLコンパイラーはWindows専用です。Windows SDK BuildToolsはNuGetで固定しています。必要なnative build toolのエラーがある場合はVisual Studio Build ToolsとWindows SDKを確認してください。
+
+```powershell
+./scripts/build.ps1
+./artifacts/Dragonet.WinUI/Dragonet.App.exe
+```
+
+`build.ps1`は共通ビルドとテスト、WinUI self-contained発行、外部プラグイン配置まで行います。通常の`dotnet build`だけではプラグイン配置は完了しません。
+
+## H.264/H.265の確認
+
+FFmpeg 7.1 x64 **sharedビルド** を別途用意します。avcodec-61.dll / avutil-59.dll / swscale-8.dllとその依存DLLが必要です。ffmpeg.exeだけのstaticビルドは使用できません。
+
+GUIの「FFmpegフォルダーを選択」でDLLフォルダーを指定し、コーデックでH264またはH265を選びます。Codec PluginはFFmpeg、encoderはlibx264またはlibx265、decoderはsoftwareで始めてください。受信開始→送信開始でテスト映像を圧縮して確認できます。GPUモードは明示選択し、起動できなければエラーにします。
+
+ビルド時にnative DLLを配置する場合:
 
 ```powershell
 ./scripts/build.ps1 -FFmpegDirectory C:\ffmpeg7\bin
-dotnet ./src/Dragonet.App/bin/Release/net10.0-windows/Dragonet.App.dll
 ```
 
-通常の`dotnet build`だけではプラグイン配置が完了しません。`build.ps1`はビルド・SDK/UDPテスト・プラグイン配置を行います。映像テストはFFmpegが必要なため別実行です。
+圧縮済み入力は「圧縮済みファイルを選択」でAnnex Bの`.h264` / `.h265`を指定します。再エンコードを省略します。解像度/FPSを元映像と一致させ、Bフレームなし・キーフレームにSPS/PPS/VPSを付けた入力を使用してください。MP4/TS、OBSライブソケット、カメラ・HDMIは未対応です。
 
-GUIでInput=`Test pattern`、Codec=`FFmpeg`、Output=`WPF CPU preview`、H264 / libx264、640x360・30fps、宛先127.0.0.1、送受信ポート5000を選びます。受信開始後に送信開始すると同一アプリ内でプレビューできます。H265を選ぶ際はlibx265を選んでください。送受信は別々に停止できます。
+設定とログは`%LOCALAPPDATA%\Dragonet`へ保存します。WinUI設定は`winui-settings.json`です。以前のWPF設定は自動読込しません。
 
-FFmpegフォルダー欄を空にすると、プラグインの`native`フォルダーを使用します。別フォルダーも指定できます。設定とログは`%LOCALAPPDATA%\Dragonet`へ保存します。
+## ヘッドレス・共通部分の確認
 
-**Windows配布用ZIP** は別途.NET 10 Desktop Runtime x64とFFmpeg shared DLLが必要です。`plugins/Dragonet.Codec.FFmpeg/native/`にDLLを配置して`Dragonet.App.exe`を起動します。このZIPはWindows向け発行済みですが、Windows実機起動は未検証です。
+Linuxでも.NET 10 SDKで共通部分をビルドできます。
 
-## ヘッドレス検証
-
-```powershell
-dotnet ./src/Dragonet.Headless/bin/Release/net10.0/Dragonet.Headless.dll loopback --duration 5 --native-path C:\ffmpeg7\bin --stats artifacts/h264.json
-dotnet ./src/Dragonet.Headless/bin/Release/net10.0/Dragonet.Headless.dll loopback --duration 5 --codec H265 --encoder libx265 --native-path C:\ffmpeg7\bin
+```bash
+dotnet build Dragonet.Core.sln -c Release
+dotnet test tests/Dragonet.Tests -c Release
+bash scripts/stage-linux.sh
+dotnet src/Dragonet.Headless/bin/Release/net10.0/Dragonet.Headless.dll loopback --codec Bgra --width 320 --height 180 --fps 15 --jitter 100 --duration 5
 ```
 
-Linuxで共通部分を検証する場合は.NET 10 SDKとFFmpeg 7.1 sharedライブラリを用意し、`dotnet build Dragonet.sln -c Release`、`bash scripts/stage-linux.sh`を実行します。WPFはLinuxで起動できません。FFmpegは標準で`/usr/lib/x86_64-linux-gnu`を検索し、別配置は`--native-path`で指定します。
+H.264/H.265ではFFmpeg 7.1 sharedライブラリを用意し、`--codec H264` / `--codec H265`を使います。別配置は`--native-path`で指定します。GUI本体はLinuxで起動・XAMLビルドできません。
 
-圧縮済み入力は`--source path/to/video.h264`で選択します。H265なら`--codec H265`も指定してください。解像度・FPSはファイルと一致させます。Bフレームなし、独立復旧用SPS/PPS/VPSをキーフレームに付けたAnnex Bアクセスユニットを使用してください。MP4/TS、ライブOBSソケット、音声は未対応です。ファイルEOFで送信は正常終了します。
+## 実装と制約
 
-## 2台のPCでの検証
+外部DLLロード・API検査、JSON設定、ログ、独自UDP（1200-byte上限）、有限メモリ再構築、期限・欠落・重複・順序検査、ペーシング、キーフレーム復旧、BGRA診断、FFmpeg H.264/H.265、WinUI CPUプレビューを実装しています。
 
-受信PCでGUIの受信ポート5000を設定し受信開始。送信PCでは送信先に受信PCのLAN IPv4を指定します。受信PCのWindows FirewallではPrivateネットワークの該当UDPポートを許可する必要があります。両PCで同じプロトコル/APIバージョンのプラグインを使います。コーデック変更は送信を停止してから行ってください。新しいStream IDは旧ストリームが1秒間停止した後に受け入れます。
+Media Foundationは初期化と交換基盤まででNative Codecは利用不可。D3D11直接描画・GPUゼロコピー、カメラ/HDMI/OBSライブ入力、再送・FEC・RTT・GPU使用率は未実装です。GPUや2台の実PC間、4K/60fps維持とglass-to-glass 100ms以下は別途実機検証が必要です。
 
-この実機試験は本環境では未実施です。受信側デコーダー設定は送信コーデックに合わせ、D3D11VAやGPUエンコーダーはソフトウェアで疎通した後に明示選択してください。
+BGRAは1フレーム8MiB上限とLAN帯域の制約があり4K診断には使いません。圧縮の性能目標の検証にはH.264/H.265を使用します。期限超過やCPU不足で破棄が発生すると、圧縮映像は次のキーフレームまで表示を待ちます。
 
-## ドキュメント
-
-- [ARCHITECTURE.md](ARCHITECTURE.md): パイプライン、所有権、キュー、実装状況
-- [PLUGIN_API.md](PLUGIN_API.md): 外部DLLの開発・ロード・停止仕様
-- [UDP_PROTOCOL.md](UDP_PROTOCOL.md): 固定64バイトヘッダーと異常系
-- [PERFORMANCE.md](PERFORMANCE.md): 測定結果と測定上の制約
-- [DEVELOPMENT.md](DEVELOPMENT.md): ビルド・テスト・技術選定
-- [THIRD_PARTY.md](THIRD_PARTY.md): 依存ライブラリのライセンス
-- [VERIFICATION.md](VERIFICATION.md): 最終検証結果・残作業
+- [WINUI_TESTING.md](WINUI_TESTING.md): 画面での操作・合格条件・CIの確認
+- [ARCHITECTURE.md](ARCHITECTURE.md) / [PLUGIN_API.md](PLUGIN_API.md): 所有権とプラグイン構造
+- [UDP_PROTOCOL.md](UDP_PROTOCOL.md): 独自UDP仕様
+- [PERFORMANCE.md](PERFORMANCE.md): CPU経路の測定原本と制約
+- [DEVELOPMENT.md](DEVELOPMENT.md) / [THIRD_PARTY.md](THIRD_PARTY.md): 開発・依存・ライセンス
+- [VERIFICATION.md](VERIFICATION.md): 検証記録と残作業

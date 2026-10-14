@@ -3,24 +3,36 @@ $ErrorActionPreference="Stop"
 $root=Split-Path $PSScriptRoot -Parent
 Push-Location $root
 try {
-    dotnet build Dragonet.sln -c $Configuration
-    if($LASTEXITCODE -ne 0){throw "Build failed"}
+    dotnet build Dragonet.Core.sln -c $Configuration
+    if($LASTEXITCODE -ne 0){throw "Core build failed"}
     if(-not $SkipTests){dotnet test tests/Dragonet.Tests/Dragonet.Tests.csproj -c $Configuration --no-build; if($LASTEXITCODE -ne 0){throw "Tests failed"}}
-    $plugins=@("Dragonet.Transport.Udp","Dragonet.Input.Test","Dragonet.Codec.FFmpeg","Dragonet.Codec.Native","Dragonet.Output.Wpf")
-    foreach($app in @("Dragonet.App","Dragonet.Headless")) {
-        $tfm=if($app -eq "Dragonet.App"){"net10.0-windows"}else{"net10.0"}
-        $dest=Join-Path $root "src/$app/bin/$Configuration/$tfm/plugins"
+    # XAML compilation requires Windows. Publish both .NET and Windows App SDK runtimes.
+    dotnet publish src/Dragonet.App/Dragonet.App.csproj -c $Configuration -r win-x64 -p:Platform=x64 --self-contained true -o artifacts/Dragonet.WinUI
+    if($LASTEXITCODE -ne 0){throw "WinUI publish failed"}
+    dotnet build src/Dragonet.Output.WinUI/Dragonet.Output.WinUI.csproj -c $Configuration -r win-x64 -p:Platform=x64 -o artifacts/plugin-build/Dragonet.Output.WinUI
+    if($LASTEXITCODE -ne 0){throw "WinUI output build failed"}
+    foreach($hostDir in @("artifacts/Dragonet.WinUI","src/Dragonet.Headless/bin/$Configuration/net10.0")) {
+        $plugins=@("Dragonet.Transport.Udp","Dragonet.Input.Test","Dragonet.Codec.Raw","Dragonet.Codec.FFmpeg","Dragonet.Codec.Native")
+        if($hostDir -eq "artifacts/Dragonet.WinUI"){$plugins+= "Dragonet.Output.WinUI"}
         foreach($plugin in $plugins) {
-            if($app -eq "Dragonet.Headless" -and $plugin -eq "Dragonet.Output.Wpf"){continue}
-            $pluginTfm=if($plugin -eq "Dragonet.Output.Wpf"){"net10.0-windows"}else{"net10.0"}
-            $target=Join-Path $dest $plugin
-            New-Item -ItemType Directory -Force $target | Out-Null
-            Get-ChildItem "src/$plugin/bin/$Configuration/$pluginTfm" -File | Where-Object {$_.Extension -eq ".dll" -or $_.Name.EndsWith(".deps.json")} | Copy-Item -Destination $target -Force
-            if($plugin -eq "Dragonet.Codec.FFmpeg" -and $FFmpegDirectory) {
-                $native=Join-Path $target "native";New-Item -ItemType Directory -Force $native | Out-Null
-                Copy-Item (Join-Path $FFmpegDirectory "*.dll") $native -Force
+            $src=if($plugin -eq "Dragonet.Output.WinUI"){Join-Path $root "artifacts/plugin-build/$plugin"}else{Join-Path $root "src/$plugin/bin/$Configuration/net10.0"}
+            $dest=Join-Path $root "$hostDir/plugins/$plugin"
+            New-Item -ItemType Directory -Force $dest | Out-Null
+            Copy-Item (Join-Path $src "$plugin.dll"),(Join-Path $src "$plugin.deps.json") $dest -Force
+            if($plugin -eq "Dragonet.Codec.FFmpeg") {
+                Copy-Item (Join-Path $src "FFmpeg.AutoGen.dll") $dest -Force
+                Copy-Item docs/licenses/FFmpeg.AutoGen-7.1.1.LICENSE.txt $dest -Force
+                if($FFmpegDirectory){$native=Join-Path $dest "native";New-Item -ItemType Directory -Force $native | Out-Null;Copy-Item (Join-Path $FFmpegDirectory "*.dll") $native -Force}
             }
         }
     }
-    Write-Host "Run: dotnet src/Dragonet.App/bin/$Configuration/net10.0-windows/Dragonet.App.dll"
+    $packageRoot=if($env:NUGET_PACKAGES){$env:NUGET_PACKAGES}else{Join-Path ([Environment]::GetFolderPath("UserProfile")) ".nuget/packages"}
+    $notices=Join-Path $root "artifacts/Dragonet.WinUI/licenses/WindowsAppSDK"
+    New-Item -ItemType Directory -Force $notices | Out-Null
+    foreach($package in @("microsoft.windowsappsdk","microsoft.windowsappsdk.base","microsoft.windowsappsdk.foundation","microsoft.windowsappsdk.winui","microsoft.windowsappsdk.runtime")) {
+        $folder=Join-Path $packageRoot $package
+        if(Test-Path $folder){Get-ChildItem $folder -Recurse -File | Where-Object {$_.Name -match '^(license|notice).*\.(txt|md)$'} | ForEach-Object {Copy-Item $_.FullName (Join-Path $notices "$package-$($_.Directory.Name)-$($_.Name)") -Force}}
+    }
+    Copy-Item README.md,THIRD_PARTY.md,WINUI_TESTING.md artifacts/Dragonet.WinUI -Force
+    Write-Host "Run: artifacts/Dragonet.WinUI/Dragonet.App.exe (BGRA loopback needs no FFmpeg DLLs)"
 }finally{Pop-Location}
