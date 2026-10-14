@@ -56,14 +56,17 @@ public partial class MainWindow : Window {
         SelectPlugin(InputChoice,s.InputId);SelectPlugin(SendCodecChoice,s.CodecId);SelectPlugin(ReceiveCodecChoice,s.ReceiveCodecId);
         SelectPlugin(SendTransportChoice,s.TransportId);SelectPlugin(ReceiveTransportChoice,s.ReceiveTransportId);SelectPlugin(OutputChoice,"output.winui");
         SelectText(CodecChoice,s.Codec);SelectText(ResolutionChoice,$"{s.Width}x{s.Height}");SelectText(FpsChoice,s.Fps.ToString());SelectTag(EncoderChoice,s.Encoder);SelectTag(DecoderChoice,s.Decoder);
-        Bitrate.Text=s.Bitrate.ToString();Pacing.Text=s.PacingBps.ToString();Destination.Text=s.Destination;SendPort.Text=s.SendPort.ToString();ReceivePort.Text=s.ReceivePort.ToString();Jitter.Text=s.JitterMs.ToString();NativePath.Text=s.NativePath;SourcePath.Text=s.SourcePath;
+        Bitrate.Text=s.Bitrate.ToString();Pacing.Text=s.PacingBps.ToString();Destination.Text=s.Destination;SendPort.Text=s.SendPort.ToString();ReceivePort.Text=s.ReceivePort.ToString();Jitter.Text=s.JitterMs.ToString();NativePath.Text=s.NativePath;SourcePath.Text=s.SourcePath;UpdateCodecControls(s.Codec);
     }
     private async void InputChanged(object sender,SelectionChangedEventArgs e){if(!loaded || applying)return;try{await UpdateDevicesAsync();}catch(Exception ex){Report(ex);}}
     private async Task UpdateDevicesAsync(){if(InputChoice.SelectedItem is not PluginEntry entry)return;await using var p=entry.Create();DeviceChoice.ItemsSource=((IInputPlugin)p).Devices;DeviceChoice.SelectedIndex=0;}
+    private void UpdateCodecControls(string codec) {
+        bool compressed=codec!="Bgra";EncoderChoice.IsEnabled=compressed;DecoderChoice.IsEnabled=compressed;Bitrate.IsEnabled=compressed;
+    }
     private void CodecChanged(object sender,SelectionChangedEventArgs e) {
         if(!loaded || applying)return;
         applying=true;
-        try {string codec=SelectedText(CodecChoice);SelectPlugin(SendCodecChoice,codec=="Bgra"?"codec.raw":"codec.ffmpeg");SelectPlugin(ReceiveCodecChoice,codec=="Bgra"?"codec.raw":"codec.ffmpeg");if(codec!="Bgra")SelectTag(EncoderChoice,codec=="H265"?"libx265":"libx264");}
+        try {string codec=SelectedText(CodecChoice);UpdateCodecControls(codec);SelectPlugin(SendCodecChoice,codec=="Bgra"?"codec.raw":"codec.ffmpeg");SelectPlugin(ReceiveCodecChoice,codec=="Bgra"?"codec.raw":"codec.ffmpeg");if(codec!="Bgra")SelectTag(EncoderChoice,codec=="H265"?"libx265":"libx264");}
         finally{applying=false;}
     }
     private AppSettings ReadSettings() {
