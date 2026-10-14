@@ -12,35 +12,51 @@ public class CoreTests {
         try {var s=new AppSettings{Width=3840,Height=2160,Fps=60,Encoder="hevc_nvenc"};await SettingsStore.SaveAsync(path,s);Assert.Equal(s,await SettingsStore.LoadAsync(path));}
         finally {Directory.Delete(Path.GetDirectoryName(path)!,true);}
     }
-    [Fact] public async Task LoadExternalDllAndShareSdkIdentity() {
-        var root=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString());Directory.CreateDirectory(root);
-        File.Copy(typeof(Dragonet.Input.Test.TestPattern).Assembly.Location,Path.Combine(root,"Dragonet.Input.Test.dll"));
-        try {await using var c=new PluginCatalog();await c.LoadAsync(root);Assert.Empty(c.Errors);var entry=Assert.Single(c.Entries);Assert.True(entry.Is<IInputPlugin>());
-            await using var plugin=entry.Create();Assert.IsAssignableFrom<IInputPlugin>(plugin);Assert.Equal(1,plugin.Info.ApiVersion);}
-        finally {Directory.Delete(root,true);}
+    [Fact] public void LoadExternalDllAndShareSdkIdentity() {
+        var root=CreatePluginDirectory();
+        try {InspectCatalog(root,false);}
+        finally {CollectAndDelete(root);}
     }
-    [Fact] public async Task RejectIncompatibleApiAndCorruptAssembly() {
+    [Fact] public void RejectIncompatibleApiAndCorruptAssembly() {
         var root=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString());Directory.CreateDirectory(root);
         File.Copy(typeof(Dragonet.IncompatiblePlugin.FuturePlugin).Assembly.Location,Path.Combine(root,"Dragonet.IncompatiblePlugin.dll"));
-        await File.WriteAllBytesAsync(Path.Combine(root,"Dragonet.Corrupt.dll"),new byte[]{0,1,2});
-        try {await using var catalog=new PluginCatalog();await catalog.LoadAsync(root);Assert.Empty(catalog.Entries);Assert.Equal(2,catalog.Errors.Count);Assert.Contains(catalog.Errors,e=>e.Contains("API mismatch"));}
-        finally {Directory.Delete(root,true);}
+        File.WriteAllBytes(Path.Combine(root,"Dragonet.Corrupt.dll"),new byte[]{0,1,2});
+        try {InspectCatalog(root,true);}
+        finally {CollectAndDelete(root);}
     }
     [Fact] public void DisposedCatalogCanUnloadManagedPlugin() {
-        var weak=LoadAndRelease();
-        for(int i=0;weak.IsAlive && i<10;i++){GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();}
-        Assert.False(weak.IsAlive);
+        var root=CreatePluginDirectory();
+        try {
+            var weak=LoadAndRelease(root);
+            for(int i=0;weak.IsAlive && i<10;i++){GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();}
+            Assert.False(weak.IsAlive);
+        }finally {CollectAndDelete(root);}
+    }
+    private static string CreatePluginDirectory() {
+        var root=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString());Directory.CreateDirectory(root);
+        File.Copy(typeof(Dragonet.Input.Test.TestPattern).Assembly.Location,Path.Combine(root,"Dragonet.Input.Test.dll"));return root;
+    }
+    // Windows locks mapped DLLs until collectible contexts have actually been collected.
+    // Return from a non-inlined inspection helper before collecting or deleting the fixtures.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void InspectCatalog(string root,bool incompatible) {
+        var catalog=new PluginCatalog();
+        try {
+            catalog.LoadAsync(root).GetAwaiter().GetResult();
+            if(incompatible){Assert.Empty(catalog.Entries);Assert.Equal(2,catalog.Errors.Count);Assert.Contains(catalog.Errors,e=>e.Contains("API mismatch"));return;}
+            Assert.Empty(catalog.Errors);var entry=Assert.Single(catalog.Entries);Assert.True(entry.Is<IInputPlugin>());
+            var plugin=entry.Create();try{Assert.IsAssignableFrom<IInputPlugin>(plugin);Assert.Equal(1,plugin.Info.ApiVersion);}finally{plugin.DisposeAsync().GetAwaiter().GetResult();}
+        }finally {catalog.DisposeAsync().GetAwaiter().GetResult();}
     }
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-    private static WeakReference LoadAndRelease() {
-        var root=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString());Directory.CreateDirectory(root);
-        File.Copy(typeof(Dragonet.Input.Test.TestPattern).Assembly.Location,Path.Combine(root,"Dragonet.Input.Test.dll"));
-        try {
-            var catalog=new PluginCatalog();catalog.LoadAsync(root).GetAwaiter().GetResult();
-            var plugin=catalog.Entries.Single().Create();
-            var context=System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(plugin.GetType().Assembly)!;
-            var weak=new WeakReference(context);plugin.DisposeAsync().GetAwaiter().GetResult();catalog.DisposeAsync().GetAwaiter().GetResult();return weak;
-        }finally{Directory.Delete(root,true);}
+    private static WeakReference LoadAndRelease(string root) {
+        var catalog=new PluginCatalog();catalog.LoadAsync(root).GetAwaiter().GetResult();
+        var plugin=catalog.Entries.Single().Create();
+        var context=System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(plugin.GetType().Assembly)!;
+        var weak=new WeakReference(context);plugin.DisposeAsync().GetAwaiter().GetResult();catalog.DisposeAsync().GetAwaiter().GetResult();return weak;
+    }
+    private static void CollectAndDelete(string root) {
+        GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();Directory.Delete(root,true);
     }
     [Fact] public async Task LatestQueueOwnsAndDisposesDroppedFrames() {
         using var q=new LatestQueue();var first=new PooledBuffer(100);q.Put(new(first,new(1,1,0,CodecId.H264,true,16,16,30)));
