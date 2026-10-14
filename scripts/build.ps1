@@ -9,6 +9,16 @@ try {
     # XAML compilation requires Windows. Publish both .NET and Windows App SDK runtimes.
     dotnet publish src/Dragonet.App/Dragonet.App.csproj -c $Configuration -r win-x64 -p:Platform=x64 --self-contained true -o artifacts/Dragonet.WinUI
     if($LASTEXITCODE -ne 0){throw "WinUI publish failed"}
+    # Unpackaged XAML resource maps refer to loose XBF files; dotnet publish may omit them.
+    $appOutput=Join-Path $root "src/Dragonet.App/bin/x64/$Configuration/net10.0-windows10.0.19041.0/win-x64"
+    Get-ChildItem $appOutput -Recurse -File | Where-Object {$_.Extension -in @(".xbf",".pri")} | ForEach-Object {
+        $relative=[System.IO.Path]::GetRelativePath($appOutput,$_.FullName)
+        $target=Join-Path $root "artifacts/Dragonet.WinUI/$relative"
+        New-Item -ItemType Directory -Force (Split-Path $target -Parent) | Out-Null
+        Copy-Item $_.FullName $target -Force
+        Write-Host "Published WinUI resource: $relative"
+    }
+    if(-not (Test-Path artifacts/Dragonet.WinUI/MainWindow.xbf)){throw "MainWindow.xbf missing from unpackaged output"}
     dotnet build src/Dragonet.Output.WinUI/Dragonet.Output.WinUI.csproj -c $Configuration -r win-x64 -p:Platform=x64 -o artifacts/plugin-build/Dragonet.Output.WinUI
     if($LASTEXITCODE -ne 0){throw "WinUI output build failed"}
     foreach($hostDir in @("artifacts/Dragonet.WinUI","src/Dragonet.Headless/bin/$Configuration/net10.0")) {
