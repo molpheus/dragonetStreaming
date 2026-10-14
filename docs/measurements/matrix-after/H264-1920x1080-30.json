@@ -1,0 +1,189 @@
+{
+  "mode": "loopback",
+  "settings": {
+    "Width": 1920,
+    "Height": 1080,
+    "Fps": 30,
+    "Bitrate": 20000000,
+    "Destination": "127.0.0.1",
+    "SendPort": 5060,
+    "ReceivePort": 5060,
+    "PacingBps": 900000000,
+    "JitterMs": 30,
+    "Codec": "H264",
+    "Encoder": "libx264",
+    "Decoder": "software",
+    "InputId": "input.test",
+    "CodecId": "codec.ffmpeg",
+    "ReceiveCodecId": "codec.ffmpeg",
+    "TransportId": "transport.udp",
+    "ReceiveTransportId": "transport.udp",
+    "Device": "Moving test pattern",
+    "OutputId": "output.wpf",
+    "SourcePath": "",
+    "NativePath": ""
+  },
+  "frames": 89,
+  "checksum": 1614513965040539760,
+  "txError": null,
+  "rxError": null,
+  "tx": [
+    {
+      "Seconds": 3.0655857,
+      "Counters": {
+        "input_frames": 90,
+        "sent_frames": 89
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 3.0695325,
+      "Counters": {
+        "input_frames": 90
+      },
+      "Timings": {
+        "input_ms": {
+          "Samples": 90,
+          "Mean": 0.7957544444444447,
+          "Max": 7.1536,
+          "P95": 1.3716,
+          "P99": 7.1536
+        }
+      }
+    },
+    {
+      "Seconds": 3.0736072,
+      "Counters": {
+        "encoded_frames": 89
+      },
+      "Timings": {
+        "encode_ms": {
+          "Samples": 89,
+          "Mean": 10.698807865168542,
+          "Max": 57.7447,
+          "P95": 20.7446,
+          "P99": 57.7447
+        }
+      }
+    },
+    {
+      "Seconds": 3.0736439,
+      "Counters": {
+        "sent_packets": 1385,
+        "sent_frames": 89,
+        "sent_bytes": 1607867
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 3.0735315,
+      "Counters": {
+        "queue_dropped": 1
+      },
+      "Timings": {
+        "queue_ms": {
+          "Samples": 89,
+          "Mean": 0.28088651685393257,
+          "Max": 10.399,
+          "P95": 0.1245,
+          "P99": 10.399
+        }
+      }
+    }
+  ],
+  "rx": [
+    {
+      "Seconds": 3.2856665,
+      "Counters": {
+        "received_frames": 89,
+        "presented_frames": 89,
+        "dependency_resets": 1
+      },
+      "Timings": {
+        "receive_to_present_ms": {
+          "Samples": 89,
+          "Mean": 3.334577528089888,
+          "Max": 35.6679,
+          "P95": 7.2278,
+          "P99": 35.6679
+        }
+      }
+    },
+    {
+      "Seconds": 3.2996943,
+      "Counters": {
+        "received_frames": 89,
+        "received_bytes": 1607867,
+        "received_packets": 1385
+      },
+      "Timings": {
+        "reassembly_ms": {
+          "Samples": 89,
+          "Mean": 0.4068022471910096,
+          "Max": 10.894800000000004,
+          "P95": 3.350800000000163,
+          "P99": 10.894800000000004
+        }
+      }
+    },
+    {
+      "Seconds": 3.2996933,
+      "Counters": {
+        "decoded_frames": 89,
+        "decoder_resets": 1
+      },
+      "Timings": {
+        "decode_ms": {
+          "Samples": 89,
+          "Mean": 2.6444314606741575,
+          "Max": 24.3494,
+          "P95": 6.7454,
+          "P99": 24.3494
+        }
+      }
+    },
+    {
+      "Seconds": 3.3037556,
+      "Counters": {
+        "displayed_frames": 89
+      },
+      "Timings": {
+        "loopback_capture_to_checksum_ms": {
+          "Samples": 89,
+          "Mean": 15.996495505617979,
+          "Max": 133.5495,
+          "P95": 31.6239,
+          "P99": 133.5495
+        }
+      }
+    },
+    {
+      "Seconds": 3.2858424,
+      "Counters": {},
+      "Timings": {
+        "queue_ms": {
+          "Samples": 89,
+          "Mean": 0.25083258426966293,
+          "Max": 16.0439,
+          "P95": 0.091,
+          "P99": 16.0439
+        }
+      }
+    }
+  ],
+  "display": {
+    "Seconds": 3.303778,
+    "Counters": {
+      "displayed_frames": 89
+    },
+    "Timings": {
+      "loopback_capture_to_checksum_ms": {
+        "Samples": 89,
+        "Mean": 15.996495505617979,
+        "Max": 133.5495,
+        "P95": 31.6239,
+        "P99": 133.5495
+      }
+    }
+  }
+}

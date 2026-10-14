@@ -1,0 +1,98 @@
+{
+  "mode": "send",
+  "settings": {
+    "Width": 640,
+    "Height": 360,
+    "Fps": 30,
+    "Bitrate": 8000000,
+    "Destination": "127.0.0.1",
+    "SendPort": 5071,
+    "ReceivePort": 5071,
+    "PacingBps": 900000000,
+    "JitterMs": 30,
+    "Codec": "H264",
+    "Encoder": "libx264",
+    "Decoder": "software",
+    "InputId": "input.test",
+    "CodecId": "codec.ffmpeg",
+    "ReceiveCodecId": "codec.ffmpeg",
+    "TransportId": "transport.udp",
+    "ReceiveTransportId": "transport.udp",
+    "Device": "Moving test pattern",
+    "OutputId": "output.wpf",
+    "SourcePath": "",
+    "NativePath": ""
+  },
+  "frames": 0,
+  "checksum": 0,
+  "txError": null,
+  "rxError": null,
+  "tx": [
+    {
+      "Seconds": 5.1547421,
+      "Counters": {
+        "input_frames": 150,
+        "sent_frames": 150
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 5.1777008,
+      "Counters": {
+        "input_frames": 150
+      },
+      "Timings": {
+        "input_ms": {
+          "Samples": 150,
+          "Mean": 0.08033799999999998,
+          "Max": 1.1271,
+          "P95": 0.105,
+          "P99": 0.4614
+        }
+      }
+    },
+    {
+      "Seconds": 5.1822387,
+      "Counters": {
+        "encoded_frames": 150
+      },
+      "Timings": {
+        "encode_ms": {
+          "Samples": 150,
+          "Mean": 1.3522400000000003,
+          "Max": 8.9295,
+          "P95": 2.2477,
+          "P99": 4.068
+        }
+      }
+    },
+    {
+      "Seconds": 5.182284,
+      "Counters": {
+        "sent_packets": 670,
+        "sent_frames": 150,
+        "sent_bytes": 714633
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 5.1633369,
+      "Counters": {},
+      "Timings": {
+        "queue_ms": {
+          "Samples": 150,
+          "Mean": 0.03497733333333333,
+          "Max": 0.7428,
+          "P95": 0.0621,
+          "P99": 0.1135
+        }
+      }
+    }
+  ],
+  "rx": null,
+  "display": {
+    "Seconds": 5.1862572,
+    "Counters": {},
+    "Timings": {}
+  }
+}

@@ -1,0 +1,52 @@
+# プラグインSDK v1
+
+SDKアセンブリのバージョン1.0.0.0とPluginInfo.ApiVersion=1に一致するプラグインを受け入れます。互換性が変わる契約追加時はAPIまたはSDKアセンブリバージョンを更新してください。
+
+## DLLの配置と検出
+
+```text
+Dragonet.App.dll
+Dragonet.Sdk.dll
+plugins/
+  Dragonet.Transport.Udp/
+    Dragonet.Transport.Udp.dll
+    Dragonet.Transport.Udp.deps.json
+  Dragonet.Codec.FFmpeg/
+    Dragonet.Codec.FFmpeg.dll
+    Dragonet.Codec.FFmpeg.deps.json
+    FFmpeg.AutoGen.dll
+    native/  # FFmpeg 7.1のshared DLLと依存DLL
+```
+
+ホストは`plugins`以下の`Dragonet.*.dll`を探索します。外部プラグイン名はこの接頭辞にしてください。非abstract・引数なしコンストラクター・IPlugin実装を検出します。コンストラクターとCapabilitiesは軽量とし、実デバイスを開始しないでください。同じDLLでInputとCodecを実装する複数型を提供できます。SDK DLLはホストと型を共有し、プラグインのSDKのコピーはロードしません。
+
+API不一致、SDKアセンブリバージョン不一致、ID重複、不正DLLはErrorsへ記録して対象DLLを拒否します。DLL内の型の登録はまとめて確定するため、途中失敗でアンロード済みの型を公開しません。
+
+AssemblyDependencyResolverでmanaged/native依存を解決し、追加のnativeサブフォルダーも探索します。FFmpeg.AutoGenのライブラリ探索は当該プラグイン内のNativeRuntimeが担当し、指定フォルダーとABIを検証します。
+
+## ライフサイクル
+
+`InitializeAsync → StartAsync → 操作 → StopAsync → DisposeAsync`。初期化失敗もDisposeします。実行中の設定更新はPluginBaseでは拒否し、停止後にUpdateSettingsAsyncします。本体GUIは停止して新しいSessionを生成します。同じインスタンスでの同時開始は許可しません。送受信は別インスタンスを作成します。
+
+入力、エンコード、デコード、受信、出力のフレーム所有権は[ARCHITECTURE.md](ARCHITECTURE.md)を参照してください。IInputPluginはIsCompressedとDevices、IAsyncEnumerableで取得。ICodecPluginはEncodeAsync/DecodeAsync/ResetDecoderAsync。ITransportPluginはCodecに依存しないSendAsync/ReceiveAsync。IOutputPluginは表示Viewと借用PresentAsyncです。
+
+PluginInfoにはID・名前・バージョン・API。Capabilitiesは実装済み機能と依存条件・利用不可の説明を返します。LastErrorとMetricBookでエラー・統計を提供します。GPUの有無やFFmpegのビルド設定は初期化・実際のコーデック開始で検証し、GPUからソフトウェアへの暗黙の切り替えをしません。
+
+v1 Codecの返却は1入力につき最大1出力なので、Bフレーム・先読み・複数フレームを含むPacketは未対応です。H.264/H.265 Annex Bアクセスユニットを1フレームとして返してください。エンコードが遅延してEAGAINになった場合は初期実装ではエラーとします。将来のAPIでは非同期多出力・フラッシュとGPU fence契約が必要です。
+
+## 停止・アンロード
+
+ホストはCancellationTokenで取得・送受信を停止し、全ワーカーをjoinしてからStop/Disposeします。プラグインはCOM、AVCodecContext、AVFrame、AVPacket、Socket、所有バッファを解放し、スレッド・イベント購読を残してはいけません。ALC.Unload後、型・インスタンス・UI選択肢への参照をすべて外したときGCがアンロードを完了します。管理プラグインについてGCまで確認する自動テストがあります。
+
+FFmpeg.AutoGenが動的ロードするnativeライブラリはプロセス寿命扱いです。AVリソースは停止時に解放しますが、FFmpegのnative DLL交換・ABI更新はアプリを終了して行ってください。GUIの実行中DLLホット交換・同一プロセス内で複数ABIは対応しません。ALCは信頼できないコードの隔離機構ではありません。
+
+## 最小サンプル
+
+`samples/Dragonet.SampleInput`はSDKだけを参照するBGRA入力です。
+
+```powershell
+dotnet build samples/Dragonet.SampleInput -c Release
+# 停止したアプリの plugins/Dragonet.SampleInput/ にDLLとdeps.jsonを配置し再起動
+```
+
+再送/FECや直接GPU描画を追加する際は、新しいTransport/Output DLLを同じSDK契約で選択できます。プロトコルの変更はバージョンを更新し、旧受信機への暗黙互換を避けてください。

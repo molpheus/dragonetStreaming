@@ -1,0 +1,13 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Dragonet.Sdk -> /workspace/dragonetStreaming/src/Dragonet.Sdk/bin/Release/net10.0/Dragonet.Sdk.dll
+  Dragonet.IncompatiblePlugin -> /workspace/dragonetStreaming/tests/Dragonet.IncompatiblePlugin/bin/Release/net10.0/Dragonet.IncompatiblePlugin.dll
+  Dragonet.Codec.FFmpeg -> /workspace/dragonetStreaming/src/Dragonet.Codec.FFmpeg/bin/Release/net10.0/Dragonet.Codec.FFmpeg.dll
+  Dragonet.Input.Test -> /workspace/dragonetStreaming/src/Dragonet.Input.Test/bin/Release/net10.0/Dragonet.Input.Test.dll
+  Dragonet.Core -> /workspace/dragonetStreaming/src/Dragonet.Core/bin/Release/net10.0/Dragonet.Core.dll
+  Dragonet.Transport.Udp -> /workspace/dragonetStreaming/src/Dragonet.Transport.Udp/bin/Release/net10.0/Dragonet.Transport.Udp.dll
+  Dragonet.Tests -> /workspace/dragonetStreaming/tests/Dragonet.Tests/bin/Release/net10.0/Dragonet.Tests.dll
+Test run for /workspace/dragonetStreaming/tests/Dragonet.Tests/bin/Release/net10.0/Dragonet.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    20, Skipped:     0, Total:    20, Duration: 1 s - Dragonet.Tests.dll (net10.0)
