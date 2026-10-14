@@ -26,7 +26,7 @@
     <TextBlock Text="エンコーダー（GPUは起動時に検証）"/><ComboBox x:Name="EncoderChoice"><ComboBoxItem Content="libx264 (software)" Tag="libx264"/><ComboBoxItem Content="libx265 (software)" Tag="libx265"/><ComboBoxItem Content="h264_nvenc (GPU / 未検証)" Tag="h264_nvenc"/><ComboBoxItem Content="hevc_nvenc (GPU / 未検証)" Tag="hevc_nvenc"/><ComboBoxItem Content="h264_qsv (GPU / 未検証)" Tag="h264_qsv"/><ComboBoxItem Content="hevc_qsv (GPU / 未検証)" Tag="hevc_qsv"/><ComboBoxItem Content="h264_amf (GPU / 未検証)" Tag="h264_amf"/><ComboBoxItem Content="hevc_amf (GPU / 未検証)" Tag="hevc_amf"/></ComboBox>
     <TextBlock Text="解像度（圧縮済み入力は実映像と一致させる）"/><ComboBox x:Name="ResolutionChoice"><ComboBoxItem Content="320x180"/><ComboBoxItem Content="640x360"/><ComboBoxItem Content="1280x720"/><ComboBoxItem Content="1920x1080"/><ComboBoxItem Content="3840x2160"/></ComboBox>
     <TextBlock Text="FPS"/><ComboBox x:Name="FpsChoice"><ComboBoxItem Content="15"/><ComboBoxItem Content="30"/><ComboBoxItem Content="60"/></ComboBox>
-    <TextBlock Text="ビットレート (bps)"/><TextBox x:Name="Bitrate"/>
+    <TextBlock Text="圧縮ビットレート (bps)"/><TextBox x:Name="Bitrate"/>
     <TextBlock Text="UDPペーシング上限 (bps / 1M〜900M)"/><TextBox x:Name="Pacing"/>
     <TextBlock Text="送信先IPv4"/><TextBox x:Name="Destination"/>
     <TextBlock Text="送信先ポート"/><TextBox x:Name="SendPort"/>
