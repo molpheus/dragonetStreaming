@@ -16,9 +16,10 @@ public abstract class PipelineSession : IAsyncDisposable {
     public async ValueTask DisposeAsync(){await StopAsync();foreach(var p in owned.AsEnumerable().Reverse())await p.DisposeAsync();owned.Clear();stop.Dispose();}
     protected void Own(params IPlugin[] plugins){owned.AddRange(plugins);Books.Add(Metrics);Books.AddRange(plugins.Select(p=>p.Metrics));}
     protected static PluginSettings Configure(AppSettings s,string role)=>new(new(s.Width,s.Height,s.Fps,Enum.Parse<CodecId>(s.Codec)),new Dictionary<string,string>{
-        ["role"]=role,["device"]=s.Device,["bitrate"]=s.Bitrate.ToString(),["encoder"]=s.Encoder,["decoder"]=s.Decoder,["nativePath"]=s.NativePath,["sourcePath"]=s.SourcePath,
+        ["role"]=role,["device"]=s.Device,["bitrate"]=s.Bitrate.ToString(),["encoder"]=s.Encoder,["decoder"]=s.Decoder,["decoderThreads"]=s.DecoderThreads.ToString(),["encoderThreads"]=s.EncoderThreads.ToString(),["nativePath"]=s.NativePath,["sourcePath"]=s.SourcePath,
+        ["preset"]=s.EncoderPreset,["maxBitrate"]=s.MaxBitrate.ToString(),["vbvBufferSize"]=s.VbvBufferSize.ToString(),["gop"]=s.GopFrames.ToString(),
         ["jitterMs"]=s.JitterMs.ToString(),["pacingBps"]=s.PacingBps.ToString()});
-    protected static void Validate(AppSettings s){new VideoFormat(s.Width,s.Height,s.Fps).Validate();if(s.SendPort<1 || s.SendPort>65535 || s.ReceivePort<1 || s.ReceivePort>65535 || s.JitterMs<1 || s.JitterMs>500)throw new ArgumentOutOfRangeException(nameof(s));}
+    protected static void Validate(AppSettings s){new EncoderTuning(s.EncoderPreset,s.MaxBitrate,s.VbvBufferSize,s.GopFrames).Validate(s.Bitrate);if(s.EncoderThreads<0 || s.EncoderThreads>64)throw new ArgumentOutOfRangeException(nameof(s.EncoderThreads),"Encoder threads must be 0 (auto) or 1..64.");if(s.DecoderThreads<0 || s.DecoderThreads>64)throw new ArgumentOutOfRangeException(nameof(s.DecoderThreads),"Decoder threads must be 0 (auto) or 1..64.");new VideoFormat(s.Width,s.Height,s.Fps).Validate();if(s.SendPort<1 || s.SendPort>65535 || s.ReceivePort<1 || s.ReceivePort>65535 || s.JitterMs<1 || s.JitterMs>500)throw new ArgumentOutOfRangeException(nameof(s));}
 }
 public sealed class SenderSession(IInputPlugin input,ICodecPlugin codec,ITransportPlugin transport) : PipelineSession {
     private readonly LatestQueue rawQueue=new();

@@ -6,6 +6,9 @@ public record AppSettings {
     public int SendPort {get;init;}=5000; public int ReceivePort {get;init;}=5000;
     public int PacingBps {get;init;}=900_000_000;
     public int JitterMs {get;init;}=30; public string Codec {get;init;}="H264";
+    public int EncoderThreads {get;init;}=1; public int DecoderThreads {get;init;}=1;
+    public string EncoderPreset {get;init;}="ultrafast";
+    public int MaxBitrate {get;init;}=0; public int VbvBufferSize {get;init;}=0; public int GopFrames {get;init;}=0;
     public string Encoder {get;init;}="libx264"; public string Decoder {get;init;}="software";
     public string InputId {get;init;}="input.test";public string CodecId {get;init;}="codec.ffmpeg";
     public string ReceiveCodecId {get;init;}="codec.ffmpeg"; public string TransportId {get;init;}="transport.udp";

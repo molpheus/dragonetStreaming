@@ -2,6 +2,27 @@ using Dragonet.Codec.FFmpeg;
 using Xunit;
 namespace Dragonet.Tests;
 public class FfmpegVersionTests {
+    [Theory]
+    [InlineData("preset","invalid")][InlineData("gop","-1")][InlineData("gop","601")][InlineData("gop","1.5")]
+    [InlineData("maxBitrate","-1")][InlineData("maxBitrate","800000001")][InlineData("maxBitrate","invalid")]
+    [InlineData("maxBitrate","9000000")][InlineData("vbvBufferSize","800000")]
+    public async Task RejectInvalidTuningBeforeLoadingNativeLibraries(string key,string value) {
+        await using var codec=new FfmpegCodec();
+        var settings=new Dragonet.Sdk.PluginSettings(new(320,180,30),new Dictionary<string,string>{[key]=value});
+        await Assert.ThrowsAnyAsync<ArgumentException>(async()=>await codec.InitializeAsync(settings));
+    }
+    [Theory][InlineData("-1")][InlineData("65")][InlineData("1.5")][InlineData("invalid")]
+    public async Task RejectInvalidEncoderThreadsBeforeLoadingNativeLibraries(string threads) {
+        await using var codec=new FfmpegCodec();
+        var settings=new Dragonet.Sdk.PluginSettings(new(320,180,30),new Dictionary<string,string>{["encoderThreads"]=threads});
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async()=>await codec.InitializeAsync(settings));
+    }
+    [Theory][InlineData("-1")][InlineData("65")][InlineData("1.5")][InlineData("invalid")]
+    public async Task RejectInvalidDecoderThreadsBeforeLoadingNativeLibraries(string threads) {
+        await using var codec=new FfmpegCodec();
+        var settings=new Dragonet.Sdk.PluginSettings(new(320,180,30),new Dictionary<string,string>{["decoderThreads"]=threads});
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async()=>await codec.InitializeAsync(settings));
+    }
     private static uint Version(int major,int minor,int micro=100)=>(uint)(major<<16 | minor<<8 | micro);
     [Theory][InlineData(100)][InlineData(102)][InlineData(103)]
     public void Accept81AndPatchReleases(int micro)=>

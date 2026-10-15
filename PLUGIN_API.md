@@ -34,6 +34,10 @@ PluginInfoにはID・名前・バージョン・API。Capabilitiesは実装済�
 
 v1 Codecの返却は1入力につき最大1出力なので、Bフレーム・先読み・複数フレームを含むPacketは未対応です。H.264/H.265 Annex Bアクセスユニットを1フレームとして返してください。エンコードが遅延してEAGAINになった場合は初期実装ではエラーとします。将来のAPIでは非同期多出力・フラッシュとGPU fence契約が必要です。
 
+FFmpegプラグインは`PluginSettings.Values["decoderThreads"]`を受け取ります。省略時1、0はFFmpegの自動選択、1〜64はデコード用スレッド数です。範囲外・整数以外は初期化時に拒否します。デコーダー生成・リセット後の再生成時に`AVCodecContext.thread_count`へ適用し、`thread_type=FF_THREAD_SLICE`でフレーム遅延を追加するframe threadingを避けます。CPUエンコードは`PluginSettings.Values["encoderThreads"]`（省略時1、0は自動、1〜64）で指定します。libx264はthread_countとslice threading、libx265はframe-threads=1を維持したままworker pool（1はnone、0は自動、複数は指定数）とWPPを設定します。GPUエンコーダーにはこの設定を適用しません。
+
+FFmpegの低遅延エンコード設定は`preset`（CPU用、既定ultrafast）、`maxBitrate`（bps、既定0）、`vbvBufferSize`（bit、既定0）、`gop`（フレーム、既定0）です。`EncoderTuning`でホストとプラグインの入力を検証します。maxBitrate/vbvBufferSizeは両方0または両方正値とし、最大値はそれぞれ800,000,000、maxBitrateは目標bitrate以上です。gopは0〜600で、0は従来のmax(1,FPS/2)へ変換します。AVCodecContextのrc_max_rate/rc_buffer_size/gop_sizeに適用し、GPU固有のレート制御モードは従来のままです。CPUではpresetを変更してもtune=zerolatency、B=0、先読み=0を維持します。実行中変更はできません。
+
 ## 停止・アンロード
 
 ホストはCancellationTokenで取得・送受信を停止し、全ワーカーをjoinしてからStop/Disposeします。プラグインはCOM、AVCodecContext、AVFrame、AVPacket、Socket、所有バッファを解放し、スレッド・イベント購読を残してはいけません。ALC.Unload後、型・インスタンス・UI選択肢への参照をすべて外したときGCがアンロードを完了します。管理プラグインについてGCまで確認する自動テストがあります。

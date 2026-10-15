@@ -5,11 +5,11 @@ using Dragonet.Sdk;
 var argsMap=new Dictionary<string,string>();
 for(int i=1;i<args.Length;i+=2){if(i+1>=args.Length || !args[i].StartsWith("--"))throw new ArgumentException("Options require --key value.");argsMap[args[i][2..]]=args[i+1];}
 string mode=args.FirstOrDefault()??"loopback";
-if(mode is not("loopback" or "send" or "receive")){Console.Error.WriteLine("Usage: Dragonet.Headless [loopback|send|receive] --duration 5 --codec H264 --width 1920 --height 1080 --fps 30 --bitrate 8000000 --ip 127.0.0.1 --port 5000 --native-path DIR --source FILE --encoder libx264 --decoder software --codec-plugin codec.ffmpeg --stats FILE");return 2;}
+if(mode is not("loopback" or "send" or "receive")){Console.Error.WriteLine("Usage: Dragonet.Headless [loopback|send|receive] --duration 5 --codec H264 --width 1920 --height 1080 --fps 30 --bitrate 8000000 --ip 127.0.0.1 --port 5000 --native-path DIR --source FILE --encoder libx264 --encoder-threads 1 --preset ultrafast --maxrate 0 --bufsize 0 --gop 0 --decoder software --decoder-threads 1 --codec-plugin codec.ffmpeg --stats FILE");return 2;}
 string Get(string key,string fallback)=>argsMap.GetValueOrDefault(key,fallback);int Int(string key,int fallback)=>int.Parse(Get(key,fallback.ToString()));
 string codecName=Get("codec","H264");string source=Get("source","");
 var settings=new AppSettings{Width=Int("width",640),Height=Int("height",360),Fps=Int("fps",30),Bitrate=Int("bitrate",8_000_000),
-    Codec=codecName,Encoder=Get("encoder",codecName=="H265"?"libx265":"libx264"),Decoder=Get("decoder","software"),Destination=Get("ip","127.0.0.1"),SendPort=Int("port",5000),ReceivePort=Int("port",5000),
+    EncoderPreset=Get("preset","ultrafast"),MaxBitrate=Int("maxrate",0),VbvBufferSize=Int("bufsize",0),GopFrames=Int("gop",0),Codec=codecName,Encoder=Get("encoder",codecName=="H265"?"libx265":"libx264"),Decoder=Get("decoder","software"),DecoderThreads=Int("decoder-threads",1),EncoderThreads=Int("encoder-threads",1),Destination=Get("ip","127.0.0.1"),SendPort=Int("port",5000),ReceivePort=Int("port",5000),
     NativePath=Get("native-path",""),SourcePath=source,InputId=source.Length==0?"input.test":"input.annexb",CodecId=Get("codec-plugin",codecName=="Bgra"?"codec.raw":"codec.ffmpeg"),ReceiveCodecId=Get("codec-plugin",codecName=="Bgra"?"codec.raw":"codec.ffmpeg"),PacingBps=Int("pacing",900_000_000),JitterMs=Int("jitter",30)};
 await using var catalog=new PluginCatalog();await catalog.LoadAsync(Get("plugins",Path.Combine(AppContext.BaseDirectory,"plugins")));
 foreach(var e in catalog.Errors)Console.Error.WriteLine(e);

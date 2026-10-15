@@ -5,9 +5,38 @@ using Xunit;
 namespace Dragonet.MediaTests;
 public class CodecTests {
     [Theory][InlineData(CodecId.H264,"libx264")][InlineData(CodecId.H265,"libx265")]
-    public async Task RealFramesRoundTripWithLowColorError(CodecId id,string encoder) {
-        var values=new Dictionary<string,string>{["encoder"]=encoder,["bitrate"]="4000000",["nativePath"]=Environment.GetEnvironmentVariable("DRAGONET_FFMPEG_PATH")??""};
-        var config=new PluginSettings(new(320,180,30,id),values);
+    public async Task TunedEncodingStillReturnsEachFrameImmediatelyAndHonorsGop(CodecId id,string encoder) {
+        var config=new PluginSettings(new(320,180,30,id),new Dictionary<string,string>{
+            ["encoder"]=encoder,["encoderThreads"]="4",["preset"]="veryfast",["bitrate"]="4000000",
+            ["maxBitrate"]="5000000",["vbvBufferSize"]="500000",["gop"]="3",
+            ["nativePath"]=Environment.GetEnvironmentVariable("DRAGONET_FFMPEG_PATH")??""});
+        await using var input=new TestPattern();await using var tx=new FfmpegCodec();await using var rx=new FfmpegCodec();
+        await input.InitializeAsync(config);await tx.InitializeAsync(config);await rx.InitializeAsync(config);
+        await input.StartAsync();await tx.StartAsync();await rx.StartAsync();
+        using var cancel=new CancellationTokenSource(TimeSpan.FromSeconds(15));int count=0,lastKeyframe=-1;
+        await foreach(var raw in input.ReadAsync(cancel.Token)) {
+            using(raw) {
+                using var encoded=await tx.EncodeAsync(raw,cancel.Token);Assert.NotNull(encoded);
+                if(count%3==0)Assert.True(encoded.Metadata.Keyframe);
+                if(encoded.Metadata.Keyframe)lastKeyframe=count;
+                Assert.InRange(count-lastKeyframe,0,2);
+                using var decoded=await rx.DecodeAsync(encoded,cancel.Token);Assert.NotNull(decoded);
+                Assert.Equal(raw.Metadata.FrameId,decoded.Metadata.FrameId);
+            }
+            if(++count==12)break;
+        }
+        Assert.Equal(12,count);
+    }
+    [Theory]
+    [InlineData(CodecId.H264,"libx264",1,1)][InlineData(CodecId.H265,"libx265",1,1)]
+    [InlineData(CodecId.H264,"libx264",4,1)][InlineData(CodecId.H265,"libx265",4,1)]
+    [InlineData(CodecId.H264,"libx264",0,1)][InlineData(CodecId.H265,"libx265",0,1)]
+    [InlineData(CodecId.H264,"libx264",1,4)][InlineData(CodecId.H265,"libx265",1,4)]
+    [InlineData(CodecId.H264,"libx264",1,0)][InlineData(CodecId.H265,"libx265",1,0)]
+    [InlineData(CodecId.H264,"libx264",4,4)][InlineData(CodecId.H265,"libx265",4,4)]
+    public async Task RealFramesRoundTripWithLowColorError(CodecId id,string encoder,int threads,int encoderThreads) {
+        var values=new Dictionary<string,string>{["encoder"]=encoder,["decoderThreads"]=threads.ToString(),["encoderThreads"]=encoderThreads.ToString(),["bitrate"]="4000000",["nativePath"]=Environment.GetEnvironmentVariable("DRAGONET_FFMPEG_PATH")??""};
+        var config=new PluginSettings(new(640,360,30,id),values);
         await using var input=new TestPattern();await using var tx=new FfmpegCodec();await using var rx=new FfmpegCodec();
         await input.InitializeAsync(config);await tx.InitializeAsync(config);await rx.InitializeAsync(config);await input.StartAsync();await tx.StartAsync();await rx.StartAsync();
         using var cancel=new CancellationTokenSource(TimeSpan.FromSeconds(10));int count=0;
@@ -15,6 +44,7 @@ public class CodecTests {
             using(raw) {using var encoded=await tx.EncodeAsync(raw,cancel.Token);Assert.NotNull(encoded);
                 if(count==0)Assert.True(encoded.Metadata.Keyframe);
                 using var decoded=await rx.DecodeAsync(encoded,cancel.Token);Assert.NotNull(decoded);Assert.Equal(raw.Buffer.Length,decoded.Buffer.Length);
+                Assert.Equal(raw.Metadata.FrameId,decoded.Metadata.FrameId);
                 double difference=ColorError(raw,decoded);Assert.InRange(difference,0,12);}
             if(++count==12)break;
         }

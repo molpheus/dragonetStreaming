@@ -56,21 +56,31 @@ public partial class MainWindow : Window {
         SelectPlugin(InputChoice,s.InputId);SelectPlugin(SendCodecChoice,s.CodecId);SelectPlugin(ReceiveCodecChoice,s.ReceiveCodecId);
         SelectPlugin(SendTransportChoice,s.TransportId);SelectPlugin(ReceiveTransportChoice,s.ReceiveTransportId);SelectPlugin(OutputChoice,"output.winui");
         SelectText(CodecChoice,s.Codec);SelectText(ResolutionChoice,$"{s.Width}x{s.Height}");SelectText(FpsChoice,s.Fps.ToString());SelectTag(EncoderChoice,s.Encoder);SelectTag(DecoderChoice,s.Decoder);
-        Bitrate.Text=s.Bitrate.ToString();Pacing.Text=s.PacingBps.ToString();Destination.Text=s.Destination;SendPort.Text=s.SendPort.ToString();ReceivePort.Text=s.ReceivePort.ToString();Jitter.Text=s.JitterMs.ToString();NativePath.Text=s.NativePath;SourcePath.Text=s.SourcePath;UpdateCodecControls(s.Codec);
+        EncoderPreset.ItemsSource=EncoderTuning.Presets;EncoderPreset.SelectedItem=s.EncoderPreset;MaxBitrate.Text=s.MaxBitrate.ToString();VbvBufferSize.Text=s.VbvBufferSize.ToString();GopFrames.Text=s.GopFrames.ToString();EncoderThreads.Value=s.EncoderThreads;DecoderThreads.Value=s.DecoderThreads;Bitrate.Text=s.Bitrate.ToString();Pacing.Text=s.PacingBps.ToString();Destination.Text=s.Destination;SendPort.Text=s.SendPort.ToString();ReceivePort.Text=s.ReceivePort.ToString();Jitter.Text=s.JitterMs.ToString();NativePath.Text=s.NativePath;SourcePath.Text=s.SourcePath;UpdateCodecControls(s.Codec);
     }
     private async void InputChanged(object sender,SelectionChangedEventArgs e){if(!loaded || applying)return;try{await UpdateDevicesAsync();}catch(Exception ex){Report(ex);}}
     private async Task UpdateDevicesAsync(){if(InputChoice.SelectedItem is not PluginEntry entry)return;await using var p=entry.Create();DeviceChoice.ItemsSource=((IInputPlugin)p).Devices;DeviceChoice.SelectedIndex=0;}
     private void UpdateCodecControls(string codec) {
-        bool compressed=codec!="Bgra";EncoderChoice.IsEnabled=compressed;DecoderChoice.IsEnabled=compressed;Bitrate.IsEnabled=compressed;
+        bool compressed=codec!="Bgra";EncoderChoice.IsEnabled=compressed;DecoderChoice.IsEnabled=compressed;DecoderThreads.IsEnabled=compressed;EncoderThreads.IsEnabled=compressed && EncoderChoice.SelectedItem is ComboBoxItem item && item.Tag is "libx264" or "libx265";EncoderPreset.IsEnabled=EncoderThreads.IsEnabled;MaxBitrate.IsEnabled=compressed;VbvBufferSize.IsEnabled=compressed;GopFrames.IsEnabled=compressed;Bitrate.IsEnabled=compressed;
     }
     private void CodecChanged(object sender,SelectionChangedEventArgs e) {
         if(!loaded || applying)return;
         applying=true;
-        try {string codec=SelectedText(CodecChoice);UpdateCodecControls(codec);SelectPlugin(SendCodecChoice,codec=="Bgra"?"codec.raw":"codec.ffmpeg");SelectPlugin(ReceiveCodecChoice,codec=="Bgra"?"codec.raw":"codec.ffmpeg");if(codec!="Bgra")SelectTag(EncoderChoice,codec=="H265"?"libx265":"libx264");}
+        try {string codec=SelectedText(CodecChoice);SelectPlugin(SendCodecChoice,codec=="Bgra"?"codec.raw":"codec.ffmpeg");SelectPlugin(ReceiveCodecChoice,codec=="Bgra"?"codec.raw":"codec.ffmpeg");if(codec!="Bgra")SelectTag(EncoderChoice,codec=="H265"?"libx265":"libx264");UpdateCodecControls(codec);}
         finally{applying=false;}
     }
+    private void EncoderChanged(object sender,SelectionChangedEventArgs e) {
+        if(!loaded || applying)return;
+        UpdateCodecControls(SelectedText(CodecChoice));
+    }
+    private static int ReadThreadCount(NumberBox control,string operation) {
+        double value=control.Value;
+        if(!double.IsFinite(value) || value<0 || value>64 || value!=Math.Truncate(value))
+            throw new ArgumentException($"{operation} CPU スレッド数は0（自動）または1〜64の整数を指定してください。");
+        return (int)value;
+    }
     private AppSettings ReadSettings() {
-        string[] size=SelectedText(ResolutionChoice).Split('x');return new(){Width=int.Parse(size[0]),Height=int.Parse(size[1]),Fps=int.Parse(SelectedText(FpsChoice)),Bitrate=int.Parse(Bitrate.Text),PacingBps=int.Parse(Pacing.Text),Destination=Destination.Text.Trim(),SendPort=int.Parse(SendPort.Text),ReceivePort=int.Parse(ReceivePort.Text),JitterMs=int.Parse(Jitter.Text),Codec=SelectedText(CodecChoice),Encoder=SelectedTag(EncoderChoice),Decoder=SelectedTag(DecoderChoice),InputId=Entry(InputChoice).Info.Id,CodecId=Entry(SendCodecChoice).Info.Id,ReceiveCodecId=Entry(ReceiveCodecChoice).Info.Id,TransportId=Entry(SendTransportChoice).Info.Id,ReceiveTransportId=Entry(ReceiveTransportChoice).Info.Id,Device=DeviceChoice.SelectedItem?.ToString()??"",OutputId=Entry(OutputChoice).Info.Id,NativePath=NativePath.Text.Trim(),SourcePath=SourcePath.Text.Trim()};
+        string[] size=SelectedText(ResolutionChoice).Split('x');return new(){Width=int.Parse(size[0]),Height=int.Parse(size[1]),Fps=int.Parse(SelectedText(FpsChoice)),Bitrate=int.Parse(Bitrate.Text),EncoderPreset=EncoderPreset.SelectedItem?.ToString()??"ultrafast",MaxBitrate=int.Parse(MaxBitrate.Text),VbvBufferSize=int.Parse(VbvBufferSize.Text),GopFrames=int.Parse(GopFrames.Text),PacingBps=int.Parse(Pacing.Text),Destination=Destination.Text.Trim(),SendPort=int.Parse(SendPort.Text),ReceivePort=int.Parse(ReceivePort.Text),JitterMs=int.Parse(Jitter.Text),Codec=SelectedText(CodecChoice),Encoder=SelectedTag(EncoderChoice),Decoder=SelectedTag(DecoderChoice),DecoderThreads=ReadThreadCount(DecoderThreads,"デコード"),EncoderThreads=ReadThreadCount(EncoderThreads,"エンコード"),InputId=Entry(InputChoice).Info.Id,CodecId=Entry(SendCodecChoice).Info.Id,ReceiveCodecId=Entry(ReceiveCodecChoice).Info.Id,TransportId=Entry(SendTransportChoice).Info.Id,ReceiveTransportId=Entry(ReceiveTransportChoice).Info.Id,Device=DeviceChoice.SelectedItem?.ToString()??"",OutputId=Entry(OutputChoice).Info.Id,NativePath=NativePath.Text.Trim(),SourcePath=SourcePath.Text.Trim()};
     }
     private void UpdateButtons() {
         bool tx=sender!=null,rx=receiver!=null;

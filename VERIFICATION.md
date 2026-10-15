@@ -1,3 +1,25 @@
+# CPU エンコード・デコードのスレッド数指定の検証
+
+2026-10-15、Windows x64 / .NET SDK 10.0.402 / FFmpeg 8.1.2 sharedで検証しました。
+
+- 共通テスト53件成功。エンコード・デコードそれぞれの設定保存、旧JSONの既定値、プラグインへの伝達、不正入力の拒否を含みます。
+- 映像テスト15件成功。H.264/libx264とH.265/libx265でエンコード1・4・自動（0）、デコード1・4・自動（0）の組み合わせを検証。640×360の各12フレームで即時の出力と画像誤差を確認しました。
+- CLIで`--encoder-threads 4 --decoder-threads 4`を指定したUDPループバックはH.264/H.265とも640×360 / 30fps / 3秒で90フレーム受信、送受信エラーなし。
+- `scripts/build.ps1`成功。共通ビルド・テスト、WinUI self-contained発行、出力プラグインのビルドで警告・エラー0。
+
+エンコードはlibx264のslice threading、libx265のWPP用worker poolへ設定します。既定は1、自動は0、指定範囲は1〜64です。GPUエンコードには適用しません。GUIでの実操作とGPU経路は今回の検証には含みません。
+
+# デコード CPU スレッド数指定の検証
+
+2026-10-15、Windows x64 / .NET SDK 10.0.402 / FFmpeg 8.1.2 sharedで検証しました。
+
+- 共通テスト43件成功。スレッド数の設定保存、旧JSONの既定値1、受信プラグインへの伝達、範囲外・不正入力の拒否を含みます。
+- 映像テスト9件成功。H.264/H.265で1・4・自動（0）スレッド指定時に各12フレームを遅延なく返し、画像誤差とフレームIDを確認しました。
+- `scripts/build.ps1`成功。共通ReleaseビルドとWinUI self-contained発行、出力プラグインのビルドで警告・エラー0。
+- CLIの`--decoder-threads 4`でH.264のUDPループバックを実行し、320×180 / 30fps / 3秒で90フレーム受信、送受信エラーなし。
+
+スレッド数はフレーム内の並列化へ適用します。特定コアへの固定・CPU使用率の制限ではなく、入力映像・デコーダーによって実際の並列度は変わります。GPUとGUIでの実操作は今回の検証には含みません。
+
 # FFmpeg 8.1対応の検証
 
 2026-10-15、Windows x64、.NET SDK 10.0.402 / runtime 10.0.13で検証しました。FFmpeg.AutoGen 8.1.0、[Gyan FFmpeg 8.1.2 full shared](https://github.com/GyanD/codexffmpeg/releases/tag/8.1.2)を使用しています。
@@ -56,3 +78,10 @@ Media Foundationは初期化/停止とNative Codecの交換基盤まで。MFTの
 3. Media Foundation MFTの列挙・交渉・ProcessInput/Outputを実装しFFmpegと比較する。
 4. Windows capture/HDMI/OBS live Inputを追加し、実入力のglass-to-glass測定を行う。
 5. 長時間・実LAN・障害試験で4K/60fpsと遅延目標を検証し、GPU/CPU/NICの結果に基づいて最適化する。
+# 低遅延エンコード設定の追加検証（2026-10-15）
+
+- CPUプリセット、最大ビットレート/VBV、GOPをGUI・CLI・保存設定からFFmpegへ接続。既定値はultrafast、最大レート/VBV未指定、GOP約0.5秒。既存のCPUスレッド指定を維持。
+- 共通テスト69件成功。保存と旧設定の既定値、設定の受け渡し、数値範囲・不正文字列・VBV組み合わせを検証。
+- FFmpeg 8.1.2 sharedによるメディアテスト17件成功。libx264/libx265にveryfast・4スレッド・最大5Mbps・VBV 500kbit・GOP 3を指定し、12フレーム連続の即時出力・復号とGOPを検証。
+- WinUI Release x64とHeadless Releaseをビルドし、警告0・エラー0。実画面操作とGPU動作、回線上のレート制限精度、エンドツーエンド遅延は今回の確認対象外。
+- 制限環境ではメディアテストホストの起動が停止したため中断し、通常環境でメディアテスト全件を実行して成功。

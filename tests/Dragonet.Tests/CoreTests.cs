@@ -9,8 +9,15 @@ namespace Dragonet.Tests;
 public class CoreTests {
     [Fact] public async Task SettingsRoundTrip() {
         var path=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+"/config.json");
-        try {var s=new AppSettings{Width=3840,Height=2160,Fps=60,Encoder="hevc_nvenc"};await SettingsStore.SaveAsync(path,s);Assert.Equal(s,await SettingsStore.LoadAsync(path));}
+        try {var s=new AppSettings{Width=3840,Height=2160,Fps=60,Encoder="hevc_nvenc",DecoderThreads=4,EncoderThreads=8,EncoderPreset="veryfast",MaxBitrate=12000000,VbvBufferSize=1200000,GopFrames=60};await SettingsStore.SaveAsync(path,s);Assert.Equal(s,await SettingsStore.LoadAsync(path));}
         finally {Directory.Delete(Path.GetDirectoryName(path)!,true);}
+    }
+    [Fact] public void LegacySettingsDefaultToOneDecoderThread() {
+        var settings=System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{\"Width\":640,\"Height\":360}");
+        Assert.Equal(1,settings!.DecoderThreads);
+        Assert.Equal(1,settings.EncoderThreads);
+        Assert.Equal("ultrafast",settings.EncoderPreset);
+        Assert.Equal(0,settings.MaxBitrate);Assert.Equal(0,settings.VbvBufferSize);Assert.Equal(0,settings.GopFrames);
     }
     [Fact] public void LoadExternalDllAndShareSdkIdentity() {
         var root=CreatePluginDirectory();

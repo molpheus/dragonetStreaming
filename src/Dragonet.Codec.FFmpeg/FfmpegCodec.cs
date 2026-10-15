@@ -4,14 +4,24 @@ using FFmpeg.AutoGen;
 namespace Dragonet.Codec.FFmpeg;
 public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
     private nint encoder,decoder,input,output,packet,encodeScale,decodeScale,hwFrame;
-    private CodecId decodeCodec;private string decoderMode="software";
+    private CodecId decodeCodec;private string decoderMode="software";private int decoderThreads=1,encoderThreads=1;
+    private EncoderTuning tuning=new();
     public override PluginInfo Info=>new("codec.ffmpeg","FFmpeg 8.1 / libavcodec","1.0.0");
     // Native presence is validated at initialization; hardware is validated by avcodec_open2.
     public override IReadOnlyList<Capability> Capabilities=>[new("H.264 / H.265",true,"Native FFmpeg 8.1 libraries required; availability verified at start"),
         new("Software encode/decode",true,"libx264 / libx265 when included in native build"),new("GPU encoding",true,"Explicit NVENC/QSV/AMF selection; start fails if unavailable"),
         new("D3D11VA decode",OperatingSystem.IsWindows(),"GPU decode with CPU transfer; no zero-copy rendering"),new("B-frames/lookahead",false,"Initial one-frame API requires B=0 and lookahead=0")];
     public override ValueTask InitializeAsync(PluginSettings settings,CancellationToken token=default) {
+        if(!int.TryParse(settings.Get("encoderThreads","1"),out int encodeThreads) || encodeThreads<0 || encodeThreads>64)
+            throw new ArgumentOutOfRangeException("encoderThreads","Encoder threads must be 0 (auto) or 1..64.");
+        if(!int.TryParse(settings.Get("decoderThreads","1"),out int threads) || threads<0 || threads>64)
+            throw new ArgumentOutOfRangeException("decoderThreads","Decoder threads must be 0 (auto) or 1..64.");
+        var requestedTuning=EncoderTuning.FromSettings(settings);
+        requestedTuning.Validate(settings.Int("bitrate",8_000_000));
         NativeRuntime.Load(settings.Get("nativePath"));
+        tuning=requestedTuning;
+        decoderThreads=threads;
+        encoderThreads=encodeThreads;
         decoderMode=settings.Get("decoder","software");
         if(decoderMode!="software" && decoderMode!="d3d11va")throw new NotSupportedException("Decoder must be software or d3d11va.");
         if(decoderMode=="d3d11va" && !OperatingSystem.IsWindows())throw new PlatformNotSupportedException("D3D11VA requires Windows.");
@@ -32,11 +42,21 @@ public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
         var ctx=ffmpeg.avcodec_alloc_context3(codec);if(ctx==null)throw new OutOfMemoryException();
         encoder=(nint)ctx;ctx->width=format.Width;ctx->height=format.Height;ctx->pix_fmt=AVPixelFormat.AV_PIX_FMT_YUV420P;
         ctx->time_base=new AVRational{num=1,den=format.Fps};ctx->framerate=new AVRational{num=format.Fps,den=1};
-        ctx->bit_rate=Settings.Int("bitrate",8_000_000);ctx->gop_size=Settings.Int("gop",Math.Max(1,format.Fps/2));ctx->max_b_frames=0;ctx->thread_count=1;
+        ctx->bit_rate=Settings.Int("bitrate",8_000_000);ctx->gop_size=tuning.GopFrames==0?Math.Max(1,format.Fps/2):tuning.GopFrames;ctx->max_b_frames=0;ctx->thread_count=1;
+        ctx->rc_max_rate=tuning.MaxBitrate;ctx->rc_buffer_size=tuning.VbvBufferSize;
         AVDictionary* opts=null;
         try {
-            if(name=="libx264"){ffmpeg.av_dict_set(&opts,"preset","ultrafast",0);ffmpeg.av_dict_set(&opts,"tune","zerolatency",0);ffmpeg.av_dict_set(&opts,"x264-params","repeat-headers=1:scenecut=0:rc-lookahead=0:sync-lookahead=0",0);}
-            else if(name=="libx265"){ffmpeg.av_dict_set(&opts,"preset","ultrafast",0);ffmpeg.av_dict_set(&opts,"tune","zerolatency",0);ffmpeg.av_dict_set(&opts,"x265-params","repeat-headers=1:bframes=0:rc-lookahead=0:pools=none:frame-threads=1:log-level=error",0);}
+            if(name=="libx264") {
+                ctx->thread_count=encoderThreads;ctx->thread_type=ffmpeg.FF_THREAD_SLICE;
+                ffmpeg.av_dict_set(&opts,"preset",tuning.Preset,0);ffmpeg.av_dict_set(&opts,"tune","zerolatency",0);
+                ffmpeg.av_dict_set(&opts,"x264-params","repeat-headers=1:scenecut=0:rc-lookahead=0:sync-lookahead=0:sliced-threads=1",0);
+            }
+            else if(name=="libx265") {
+                // Keep one frame in flight; parallelize CTU rows through the worker pool.
+                string pool=encoderThreads==1?"none":encoderThreads==0?"*":encoderThreads.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                ffmpeg.av_dict_set(&opts,"preset",tuning.Preset,0);ffmpeg.av_dict_set(&opts,"tune","zerolatency",0);
+                ffmpeg.av_dict_set(&opts,"x265-params",$"repeat-headers=1:bframes=0:rc-lookahead=0:pools={pool}:frame-threads=1:wpp={(encoderThreads==1?0:1)}:log-level=error",0);
+            }
             else if(name.EndsWith("_nvenc",StringComparison.Ordinal)){ctx->pix_fmt=AVPixelFormat.AV_PIX_FMT_NV12;ffmpeg.av_dict_set(&opts,"preset","p1",0);ffmpeg.av_dict_set(&opts,"tune","ull",0);ffmpeg.av_dict_set(&opts,"zerolatency","1",0);ffmpeg.av_dict_set(&opts,"rc-lookahead","0",0);ffmpeg.av_dict_set(&opts,"delay","0",0);}
             else if(name.EndsWith("_qsv",StringComparison.Ordinal)){ctx->pix_fmt=AVPixelFormat.AV_PIX_FMT_NV12;ffmpeg.av_dict_set(&opts,"async_depth","1",0);ffmpeg.av_dict_set(&opts,"look_ahead","0",0);}
             else if(name.EndsWith("_amf",StringComparison.Ordinal)){ctx->pix_fmt=AVPixelFormat.AV_PIX_FMT_NV12;ffmpeg.av_dict_set(&opts,"usage","ultralowlatency",0);}
@@ -74,7 +94,9 @@ public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
         if(decoder!=0 && decodeCodec==id)return;FreeDecoder();decodeCodec=id;
         var codec=ffmpeg.avcodec_find_decoder(id==CodecId.H265?AVCodecID.AV_CODEC_ID_HEVC:AVCodecID.AV_CODEC_ID_H264);
         if(codec==null)throw new NotSupportedException("Decoder absent.");
-        var ctx=ffmpeg.avcodec_alloc_context3(codec);if(ctx==null)throw new OutOfMemoryException();decoder=(nint)ctx;ctx->thread_count=1;
+        var ctx=ffmpeg.avcodec_alloc_context3(codec);if(ctx==null)throw new OutOfMemoryException();decoder=(nint)ctx;ctx->thread_count=decoderThreads;
+        // Frame threading buffers future frames and breaks the one-frame, low-delay contract.
+        ctx->thread_type=ffmpeg.FF_THREAD_SLICE;
         ctx->max_pixels=3840*2160;ctx->flags|=ffmpeg.AV_CODEC_FLAG_LOW_DELAY;
         try {
             if(decoderMode=="d3d11va")NativeRuntime.Check(ffmpeg.av_hwdevice_ctx_create(&ctx->hw_device_ctx,AVHWDeviceType.AV_HWDEVICE_TYPE_D3D11VA,null,null,0));

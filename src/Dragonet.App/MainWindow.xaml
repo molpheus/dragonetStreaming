@@ -23,10 +23,19 @@
     <TextBlock Text="Codec Plugin"/><ComboBox x:Name="SendCodecChoice"/>
     <TextBlock Text="Transport Plugin"/><ComboBox x:Name="SendTransportChoice"/>
     <TextBlock Text="コーデック"/><ComboBox x:Name="CodecChoice" SelectionChanged="CodecChanged"><ComboBoxItem Content="Bgra"/><ComboBoxItem Content="H264"/><ComboBoxItem Content="H265"/></ComboBox>
-    <TextBlock Text="エンコーダー（GPUは起動時に検証）"/><ComboBox x:Name="EncoderChoice"><ComboBoxItem Content="libx264 (software)" Tag="libx264"/><ComboBoxItem Content="libx265 (software)" Tag="libx265"/><ComboBoxItem Content="h264_nvenc (GPU / 未検証)" Tag="h264_nvenc"/><ComboBoxItem Content="hevc_nvenc (GPU / 未検証)" Tag="hevc_nvenc"/><ComboBoxItem Content="h264_qsv (GPU / 未検証)" Tag="h264_qsv"/><ComboBoxItem Content="hevc_qsv (GPU / 未検証)" Tag="hevc_qsv"/><ComboBoxItem Content="h264_amf (GPU / 未検証)" Tag="h264_amf"/><ComboBoxItem Content="hevc_amf (GPU / 未検証)" Tag="hevc_amf"/></ComboBox>
+    <TextBlock Text="エンコーダー（GPUは起動時に検証）"/><ComboBox x:Name="EncoderChoice" SelectionChanged="EncoderChanged"><ComboBoxItem Content="libx264 (software)" Tag="libx264"/><ComboBoxItem Content="libx265 (software)" Tag="libx265"/><ComboBoxItem Content="h264_nvenc (GPU / 未検証)" Tag="h264_nvenc"/><ComboBoxItem Content="hevc_nvenc (GPU / 未検証)" Tag="hevc_nvenc"/><ComboBoxItem Content="h264_qsv (GPU / 未検証)" Tag="h264_qsv"/><ComboBoxItem Content="hevc_qsv (GPU / 未検証)" Tag="hevc_qsv"/><ComboBoxItem Content="h264_amf (GPU / 未検証)" Tag="h264_amf"/><ComboBoxItem Content="hevc_amf (GPU / 未検証)" Tag="hevc_amf"/></ComboBox>
+    <NumberBox x:Name="EncoderThreads" AutomationProperties.AutomationId="EncoderThreads" Header="エンコード CPU スレッド数（0=自動 / 1〜64）" Minimum="0" Maximum="64" SmallChange="1" SpinButtonPlacementMode="Compact" Value="1" Margin="0,3,0,7"/>
+    <TextBlock Text="libx264 / libx265用。変更は次回の送信開始時に適用します。" Foreground="#A8BACD" FontSize="11"/>
     <TextBlock Text="解像度（圧縮済み入力は実映像と一致させる）"/><ComboBox x:Name="ResolutionChoice"><ComboBoxItem Content="320x180"/><ComboBoxItem Content="640x360"/><ComboBoxItem Content="1280x720"/><ComboBoxItem Content="1920x1080"/><ComboBoxItem Content="3840x2160"/></ComboBox>
     <TextBlock Text="FPS"/><ComboBox x:Name="FpsChoice"><ComboBoxItem Content="15"/><ComboBoxItem Content="30"/><ComboBoxItem Content="60"/></ComboBox>
     <TextBlock Text="圧縮ビットレート (bps)"/><TextBox x:Name="Bitrate"/>
+    <TextBlock Text="CPUエンコード プリセット"/><ComboBox x:Name="EncoderPreset" AutomationProperties.AutomationId="EncoderPreset"/>
+    <TextBlock Text="ultrafastは速度優先。遅いプリセットほど処理時間が増えるため、送信FPSを確認してください。" Foreground="#A8BACD" FontSize="11"/>
+    <TextBlock Text="最大ビットレート (bps / 0=未指定)"/><TextBox x:Name="MaxBitrate" AutomationProperties.AutomationId="MaxBitrate"/>
+    <TextBlock Text="VBVバッファ (bit / 0=未指定)"/><TextBox x:Name="VbvBufferSize" AutomationProperties.AutomationId="VbvBufferSize"/>
+    <TextBlock Text="最大ビットレートとVBVは両方指定。例: 8Mbps / 800kbitで約100ms分。小さすぎると画質が下がります。" Foreground="#A8BACD" FontSize="11"/>
+    <TextBlock Text="キーフレーム最大間隔 (フレーム / 0=約0.5秒、1〜600)"/><TextBox x:Name="GopFrames" AutomationProperties.AutomationId="GopFrames"/>
+    <TextBlock Text="変更は次回の送信開始時に適用。圧縮済み入力ではエンコード設定を使用しません。" Foreground="#A8BACD" FontSize="11"/>
     <TextBlock Text="UDPペーシング上限 (bps / 1M〜900M)"/><TextBox x:Name="Pacing"/>
     <TextBlock Text="送信先IPv4"/><TextBox x:Name="Destination"/>
     <TextBlock Text="送信先ポート"/><TextBox x:Name="SendPort"/>
@@ -40,6 +49,8 @@
     <TextBlock Text="Codec Plugin"/><ComboBox x:Name="ReceiveCodecChoice"/>
     <TextBlock Text="Output Plugin"/><ComboBox x:Name="OutputChoice"/>
     <TextBlock Text="デコーダー"/><ComboBox x:Name="DecoderChoice"><ComboBoxItem Content="software" Tag="software"/><ComboBoxItem Content="D3D11VA (GPU→CPU / 未検証)" Tag="d3d11va"/></ComboBox>
+    <NumberBox x:Name="DecoderThreads" AutomationProperties.AutomationId="DecoderThreads" Header="デコード CPU スレッド数（0=自動 / 1〜64）" Minimum="0" Maximum="64" SmallChange="1" SpinButtonPlacementMode="Compact" Value="1" Margin="0,3,0,7"/>
+    <TextBlock Text="変更は次回の受信開始時に適用。実際の並列度は映像・デコーダーに依存します。" Foreground="#A8BACD" FontSize="11"/>
     <TextBlock Text="再構築期限 (ms / 1〜500)"/><TextBox x:Name="Jitter"/>
     <StackPanel Orientation="Horizontal"><Button x:Name="ReceiveStart" AutomationProperties.AutomationId="ReceiveStart" IsEnabled="False" Content="受信開始" Click="StartReceive"/><Button x:Name="ReceiveStop" AutomationProperties.AutomationId="ReceiveStop" Content="受信停止" Click="StopReceive" IsEnabled="False"/></StackPanel>
     <TextBlock x:Name="ReceiveStatus" Text="停止中" Foreground="#A8BACD"/>
