@@ -15,7 +15,7 @@ plugins/
     Dragonet.Codec.FFmpeg.dll
     Dragonet.Codec.FFmpeg.deps.json
     FFmpeg.AutoGen.dll
-    native/  # FFmpeg 7.1のshared DLLと依存DLL
+    native/  # FFmpeg 8.1のshared DLLと依存DLL
 ```
 
 ホストは`plugins`以下の`Dragonet.*.dll`を探索します。外部プラグイン名はこの接頭辞にしてください。非abstract・引数なしコンストラクター・IPlugin実装を検出します。コンストラクターとCapabilitiesは軽量とし、実デバイスを開始しないでください。同じDLLでInputとCodecを実装する複数型を提供できます。SDK DLLはホストと型を共有し、プラグインのSDKのコピーはロードしません。
