@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.vs/
+artifacts/
+work/
+*.user
+settings.json
+native/
+
+**/.mono/

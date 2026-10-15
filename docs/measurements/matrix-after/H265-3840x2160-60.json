@@ -1,0 +1,189 @@
+{
+  "mode": "loopback",
+  "settings": {
+    "Width": 3840,
+    "Height": 2160,
+    "Fps": 60,
+    "Bitrate": 20000000,
+    "Destination": "127.0.0.1",
+    "SendPort": 5060,
+    "ReceivePort": 5060,
+    "PacingBps": 900000000,
+    "JitterMs": 30,
+    "Codec": "H265",
+    "Encoder": "libx265",
+    "Decoder": "software",
+    "InputId": "input.test",
+    "CodecId": "codec.ffmpeg",
+    "ReceiveCodecId": "codec.ffmpeg",
+    "TransportId": "transport.udp",
+    "ReceiveTransportId": "transport.udp",
+    "Device": "Moving test pattern",
+    "OutputId": "output.wpf",
+    "SourcePath": "",
+    "NativePath": ""
+  },
+  "frames": 16,
+  "checksum": 2215098486254844132,
+  "txError": null,
+  "rxError": null,
+  "tx": [
+    {
+      "Seconds": 3.1887191,
+      "Counters": {
+        "input_frames": 177,
+        "sent_frames": 16
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 3.1925347,
+      "Counters": {
+        "input_frames": 177
+      },
+      "Timings": {
+        "input_ms": {
+          "Samples": 177,
+          "Mean": 3.2966282485875693,
+          "Max": 18.4618,
+          "P95": 4.621,
+          "P99": 18.2037
+        }
+      }
+    },
+    {
+      "Seconds": 3.1971252,
+      "Counters": {
+        "encoded_frames": 17
+      },
+      "Timings": {
+        "encode_ms": {
+          "Samples": 17,
+          "Mean": 179.8585823529412,
+          "Max": 549.303,
+          "P95": 549.303,
+          "P99": 549.303
+        }
+      }
+    },
+    {
+      "Seconds": 3.1971516,
+      "Counters": {
+        "sent_packets": 198,
+        "sent_frames": 16,
+        "sent_bytes": 227534
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 3.1970889,
+      "Counters": {
+        "queue_dropped": 159
+      },
+      "Timings": {
+        "queue_ms": {
+          "Samples": 17,
+          "Mean": 8.678211764705884,
+          "Max": 15.3273,
+          "P95": 15.3273,
+          "P99": 15.3273
+        }
+      }
+    }
+  ],
+  "rx": [
+    {
+      "Seconds": 3.4047939,
+      "Counters": {
+        "received_frames": 16,
+        "presented_frames": 16,
+        "dependency_resets": 1
+      },
+      "Timings": {
+        "receive_to_present_ms": {
+          "Samples": 16,
+          "Mean": 30.34591875,
+          "Max": 56.9957,
+          "P95": 56.9957,
+          "P99": 56.9957
+        }
+      }
+    },
+    {
+      "Seconds": 3.4171462,
+      "Counters": {
+        "received_frames": 16,
+        "received_bytes": 227534,
+        "received_packets": 198
+      },
+      "Timings": {
+        "reassembly_ms": {
+          "Samples": 16,
+          "Mean": 1.1718312499999612,
+          "Max": 9.163499999999999,
+          "P95": 9.163499999999999,
+          "P99": 9.163499999999999
+        }
+      }
+    },
+    {
+      "Seconds": 3.4171386,
+      "Counters": {
+        "decoded_frames": 16,
+        "decoder_resets": 1
+      },
+      "Timings": {
+        "decode_ms": {
+          "Samples": 16,
+          "Mean": 28.696112499999998,
+          "Max": 55.5452,
+          "P95": 55.5452,
+          "P99": 55.5452
+        }
+      }
+    },
+    {
+      "Seconds": 3.4216487,
+      "Counters": {
+        "displayed_frames": 16
+      },
+      "Timings": {
+        "loopback_capture_to_checksum_ms": {
+          "Samples": 16,
+          "Mean": 229.71049374999998,
+          "Max": 644.1953,
+          "P95": 644.1953,
+          "P99": 644.1953
+        }
+      }
+    },
+    {
+      "Seconds": 3.4049355,
+      "Counters": {},
+      "Timings": {
+        "queue_ms": {
+          "Samples": 16,
+          "Mean": 0.0759,
+          "Max": 0.5105,
+          "P95": 0.5105,
+          "P99": 0.5105
+        }
+      }
+    }
+  ],
+  "display": {
+    "Seconds": 3.4216573,
+    "Counters": {
+      "displayed_frames": 16
+    },
+    "Timings": {
+      "loopback_capture_to_checksum_ms": {
+        "Samples": 16,
+        "Mean": 229.71049374999998,
+        "Max": 644.1953,
+        "P95": 644.1953,
+        "P99": 644.1953
+      }
+    }
+  }
+}

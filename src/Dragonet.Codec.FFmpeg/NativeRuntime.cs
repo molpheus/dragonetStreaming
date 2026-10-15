@@ -1,0 +1,32 @@
+using FFmpeg.AutoGen;
+[assembly:System.Runtime.CompilerServices.InternalsVisibleTo("Dragonet.Tests")]
+namespace Dragonet.Codec.FFmpeg;
+internal static class NativeRuntime {
+    private static readonly object sync=new();private static bool loaded;private static string? root;
+    public static unsafe void Load(string path) {
+        lock(sync) {
+            if(loaded){if(path!=root)throw new InvalidOperationException("Use one FFmpeg native path per plugin context.");return;}
+            if(!string.IsNullOrWhiteSpace(path))ffmpeg.RootPath=Path.GetFullPath(path);
+            else if(OperatingSystem.IsWindows())ffmpeg.RootPath=Path.Combine(Path.GetDirectoryName(typeof(NativeRuntime).Assembly.Location)!,"native");
+            else if(OperatingSystem.IsLinux())ffmpeg.RootPath="/usr/lib/x86_64-linux-gnu";
+            // 8.0 shares these ABI majors; require the 8.1 API baseline as well.
+            uint codec=ffmpeg.avcodec_version(),util=ffmpeg.avutil_version(),scale=ffmpeg.swscale_version();
+            ValidateVersions(codec,util,scale);
+            root=path;loaded=true;
+        }
+    }
+    internal static void ValidateVersions(uint codec,uint util,uint scale) {
+        if(!Compatible(codec,62,28) || !Compatible(util,60,26) || !Compatible(scale,9,5))
+            throw new NotSupportedException($"FFmpeg 8.1 shared libraries required (avcodec 62.28.100+, avutil 60.26.100+, swscale 9.5.100+ with matching ABI majors); found {Version(codec)}, {Version(util)}, {Version(scale)}.");
+    }
+    private static bool Compatible(uint version,int major,int minor)=>version>>16==major && version>=((uint)major<<16 | (uint)minor<<8 | 100u);
+    private static string Version(uint version)=>$"{version>>16}.{(version>>8)&255}.{version&255}";
+    public static unsafe void Check(int result) {
+        if(result>=0)return;byte* text=stackalloc byte[256];ffmpeg.av_strerror(result,text,256);
+        throw new InvalidOperationException(System.Runtime.InteropServices.Marshal.PtrToStringUTF8((nint)text)??$"FFmpeg error {result}");
+    }
+    public static string? Probe(string name) {
+        try {Load("");return HasEncoder(name)?null:"Encoder absent from FFmpeg build";}catch(Exception e){return e.Message;}
+    }
+    public static unsafe bool HasEncoder(string name)=>ffmpeg.avcodec_find_encoder_by_name(name)!=null;
+}

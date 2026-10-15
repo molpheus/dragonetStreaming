@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><AllowUnsafeBlocks>true</AllowUnsafeBlocks><CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies></PropertyGroup><ItemGroup><ProjectReference Include="../Dragonet.Sdk/Dragonet.Sdk.csproj" /><PackageReference Include="FFmpeg.AutoGen" Version="8.1.0" /></ItemGroup></Project>

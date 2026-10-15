@@ -1,0 +1,15 @@
+  Determining projects to restore...
+  Restored /workspace/dragonetStreaming/src/Dragonet.Sdk/Dragonet.Sdk.csproj (in 511 ms).
+  Restored /workspace/dragonetStreaming/src/Dragonet.Core/Dragonet.Core.csproj (in 534 ms).
+  Restored /workspace/dragonetStreaming/src/Dragonet.App/Dragonet.App.csproj (in 18 ms).
+  Dragonet.Sdk -> /workspace/dragonetStreaming/src/Dragonet.Sdk/bin/Release/net10.0/Dragonet.Sdk.dll
+  Dragonet.Core -> /workspace/dragonetStreaming/src/Dragonet.Core/bin/Release/net10.0/Dragonet.Core.dll
+  Dragonet.App -> /workspace/dragonetStreaming/src/Dragonet.App/bin/Release/net10.0-windows/win-x64/Dragonet.App.dll
+  Dragonet.App -> /workspace/work/publish/windows/
+  Determining projects to restore...
+  Restored /workspace/dragonetStreaming/src/Dragonet.Headless/Dragonet.Headless.csproj (in 484 ms).
+  2 of 3 projects are up-to-date for restore.
+  Dragonet.Sdk -> /workspace/dragonetStreaming/src/Dragonet.Sdk/bin/Release/net10.0/Dragonet.Sdk.dll
+  Dragonet.Core -> /workspace/dragonetStreaming/src/Dragonet.Core/bin/Release/net10.0/Dragonet.Core.dll
+  Dragonet.Headless -> /workspace/dragonetStreaming/src/Dragonet.Headless/bin/Release/net10.0/win-x64/Dragonet.Headless.dll
+  Dragonet.Headless -> /workspace/work/publish/windows/headless/
