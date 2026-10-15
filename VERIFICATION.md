@@ -1,3 +1,15 @@
+# FFmpeg 8.1対応の検証
+
+2026-10-15、Windows x64、.NET SDK 10.0.402 / runtime 10.0.13で検証しました。FFmpeg.AutoGen 8.1.0、[Gyan FFmpeg 8.1.2 full shared](https://github.com/GyanD/codexffmpeg/releases/tag/8.1.2)を使用しています。
+
+- `scripts/build.ps1`: 共通Releaseビルド、共通テスト32件、WinUI self-contained発行、出力プラグインのビルドが成功。ビルドの警告・エラーは0。
+- バージョン判定の追加10件: 8.1とパッチ更新を受理し、7.x・8.0・異なるABI major・ライブラリ混在を拒否。
+- `Dragonet.MediaTests`: 5件成功。H.264/H.265の各12フレーム往復と画像誤差、Annex Bの全アクセスユニット、不正encoderエラーを確認。
+- Headlessプラグイン経由の実UDPループバック: H.264/libx264とH.265/libx265の双方で320×180 / 30fps / 3秒、90フレーム受信、送受信エラーなし。checksum出力までを検証。
+- 発行先のFFmpegプラグインに8.1.0 bindingとMITライセンス原文を配置。native DLLは既定の配布に含めていません。
+
+FFmpeg 8.1の必要ライブラリはavcodec 62.28.100以上、avutil 60.26.100以上、swscale 9.5.100以上で、各ABI majorの一致が必要です。8.0はDLL番号が同じでも拒否します。GPU経路とGUIでの実映像表示は今回の検証には含みません。以下の旧検証記録・測定結果は当時の環境のまま保存しています。
+
 # WinUI 3移行の検証
 
 GUIと出力をWinUI 3へ移行し、FFmpeg不要のBGRA診断とワンクリックのループバック操作を追加しました。移行後の共通22件とFFmpeg5件のテストが成功。Linuxで320×180/15fpsのBGRA映像を実UDPで45フレーム受信しました。ログはdocs/verification/winui-migrationに保存しています。

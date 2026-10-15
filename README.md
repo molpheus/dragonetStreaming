@@ -29,14 +29,14 @@ Windows 11 x64に.NET 10 SDKを用意して、PowerShellでリポジトリのル
 
 ## H.264/H.265の確認
 
-FFmpeg 7.1 x64 **sharedビルド** を別途用意します。avcodec-61.dll / avutil-59.dll / swscale-8.dllとその依存DLLが必要です。ffmpeg.exeだけのstaticビルドは使用できません。
+FFmpeg 8.1 x64 **sharedビルド** を別途用意します。avcodec-62.dll / avutil-60.dll / swscale-9.dllとその依存DLLが必要です。ffmpeg.exeだけのstaticビルドは使用できません。
 
 GUIの「FFmpegフォルダーを選択」でDLLフォルダーを指定し、コーデックでH264またはH265を選びます。Codec PluginはFFmpeg、encoderはlibx264またはlibx265、decoderはsoftwareで始めてください。受信開始→送信開始でテスト映像を圧縮して確認できます。GPUモードは明示選択し、起動できなければエラーにします。
 
 ビルド時にnative DLLを配置する場合:
 
 ```powershell
-./scripts/build.ps1 -FFmpegDirectory C:\ffmpeg7\bin
+./scripts/build.ps1 -FFmpegDirectory C:\ffmpeg8\bin
 ```
 
 圧縮済み入力は「圧縮済みファイルを選択」でAnnex Bの`.h264` / `.h265`を指定します。再エンコードを省略します。解像度/FPSを元映像と一致させ、Bフレームなし・キーフレームにSPS/PPS/VPSを付けた入力を使用してください。MP4/TS、OBSライブソケット、カメラ・HDMIは未対応です。
@@ -54,7 +54,7 @@ bash scripts/stage-linux.sh
 dotnet src/Dragonet.Headless/bin/Release/net10.0/Dragonet.Headless.dll loopback --codec Bgra --width 320 --height 180 --fps 15 --jitter 100 --duration 5
 ```
 
-H.264/H.265ではFFmpeg 7.1 sharedライブラリを用意し、`--codec H264` / `--codec H265`を使います。別配置は`--native-path`で指定します。GUI本体はLinuxで起動・XAMLビルドできません。
+H.264/H.265ではFFmpeg 8.1 sharedライブラリを用意し、`--codec H264` / `--codec H265`を使います。別配置は`--native-path`で指定します。GUI本体はLinuxで起動・XAMLビルドできません。
 
 ## 実装と制約
 
