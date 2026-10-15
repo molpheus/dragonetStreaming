@@ -5,9 +5,9 @@ namespace Dragonet.Codec.FFmpeg;
 public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
     private nint encoder,decoder,input,output,packet,encodeScale,decodeScale,hwFrame;
     private CodecId decodeCodec;private string decoderMode="software";
-    public override PluginInfo Info=>new("codec.ffmpeg","FFmpeg 7.1 / libavcodec","1.0.0");
+    public override PluginInfo Info=>new("codec.ffmpeg","FFmpeg 8.1 / libavcodec","1.0.0");
     // Native presence is validated at initialization; hardware is validated by avcodec_open2.
-    public override IReadOnlyList<Capability> Capabilities=>[new("H.264 / H.265",true,"Native FFmpeg 7.1 libraries required; availability verified at start"),
+    public override IReadOnlyList<Capability> Capabilities=>[new("H.264 / H.265",true,"Native FFmpeg 8.1 libraries required; availability verified at start"),
         new("Software encode/decode",true,"libx264 / libx265 when included in native build"),new("GPU encoding",true,"Explicit NVENC/QSV/AMF selection; start fails if unavailable"),
         new("D3D11VA decode",OperatingSystem.IsWindows(),"GPU decode with CPU transfer; no zero-copy rendering"),new("B-frames/lookahead",false,"Initial one-frame API requires B=0 and lookahead=0")];
     public override ValueTask InitializeAsync(PluginSettings settings,CancellationToken token=default) {
@@ -45,7 +45,7 @@ public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
             if(opts!=null)throw new InvalidOperationException("FFmpeg did not accept all low-latency options.");
             input=(nint)ffmpeg.av_frame_alloc();packet=(nint)ffmpeg.av_packet_alloc();if(input==0 || packet==0)throw new OutOfMemoryException();
             var f=(AVFrame*)input;f->width=format.Width;f->height=format.Height;f->format=(int)ctx->pix_fmt;NativeRuntime.Check(ffmpeg.av_frame_get_buffer(f,32));
-            encodeScale=(nint)ffmpeg.sws_getContext(format.Width,format.Height,AVPixelFormat.AV_PIX_FMT_BGRA,format.Width,format.Height,ctx->pix_fmt,ffmpeg.SWS_FAST_BILINEAR,null,null,null);
+            encodeScale=(nint)ffmpeg.sws_getContext(format.Width,format.Height,AVPixelFormat.AV_PIX_FMT_BGRA,format.Width,format.Height,ctx->pix_fmt,(int)SwsFlags.SWS_FAST_BILINEAR,null,null,null);
             if(encodeScale==0)throw new InvalidOperationException("Pixel converter unavailable.");
         } catch {FreeEncoder();throw;} finally {ffmpeg.av_dict_free(&opts);}
     }
@@ -101,7 +101,7 @@ public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
             if((AVPixelFormat)f->format==AVPixelFormat.AV_PIX_FMT_D3D11) {
                 var cpu=(AVFrame*)hwFrame;ffmpeg.av_frame_unref(cpu);NativeRuntime.Check(ffmpeg.av_hwframe_transfer_data(cpu,f,0));f=cpu;Metrics.Add("gpu_decoded_frames");
             } else if(decoderMode=="d3d11va")throw new InvalidOperationException("Requested GPU decoding fell back to CPU; select software explicitly.");
-            decodeScale=(nint)ffmpeg.sws_getCachedContext((SwsContext*)decodeScale,f->width,f->height,(AVPixelFormat)f->format,f->width,f->height,AVPixelFormat.AV_PIX_FMT_BGRA,ffmpeg.SWS_FAST_BILINEAR,null,null,null);
+            decodeScale=(nint)ffmpeg.sws_getCachedContext((SwsContext*)decodeScale,f->width,f->height,(AVPixelFormat)f->format,f->width,f->height,AVPixelFormat.AV_PIX_FMT_BGRA,(int)SwsFlags.SWS_FAST_BILINEAR,null,null,null);
             if(decodeScale==0)throw new InvalidOperationException("Pixel converter unavailable.");
             var b=new PooledBuffer(checked(f->width*f->height*4));
             try {fixed(byte* dst=b.CpuMemory.Span) {
