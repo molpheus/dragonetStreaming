@@ -9,13 +9,14 @@ namespace Dragonet.Tests;
 public class CoreTests {
     [Fact] public async Task SettingsRoundTrip() {
         var path=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+"/config.json");
-        try {var s=new AppSettings{Width=3840,Height=2160,Fps=60,Encoder="hevc_nvenc",DecoderThreads=4,EncoderThreads=8,EncoderPreset="veryfast",MaxBitrate=12000000,VbvBufferSize=1200000,GopFrames=60};await SettingsStore.SaveAsync(path,s);Assert.Equal(s,await SettingsStore.LoadAsync(path));}
+        try {var s=new AppSettings{Width=3840,Height=2160,Fps=60,Encoder="hevc_nvenc",DecoderThreads=4,EncoderThreads=8,AudioEnabled=true,AudioBufferMs=120,EncoderPreset="veryfast",MaxBitrate=12000000,VbvBufferSize=1200000,GopFrames=60};await SettingsStore.SaveAsync(path,s);Assert.Equal(s,await SettingsStore.LoadAsync(path));}
         finally {Directory.Delete(Path.GetDirectoryName(path)!,true);}
     }
     [Fact] public void LegacySettingsDefaultToOneDecoderThread() {
         var settings=System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{\"Width\":640,\"Height\":360}");
         Assert.Equal(1,settings!.DecoderThreads);
         Assert.Equal(1,settings.EncoderThreads);
+        Assert.False(settings.AudioEnabled);Assert.Equal(80,settings.AudioBufferMs);
         Assert.Equal("ultrafast",settings.EncoderPreset);
         Assert.Equal(0,settings.MaxBitrate);Assert.Equal(0,settings.VbvBufferSize);Assert.Equal(0,settings.GopFrames);
     }
@@ -51,19 +52,24 @@ public class CoreTests {
         try {
             catalog.LoadAsync(root).GetAwaiter().GetResult();
             if(incompatible){Assert.Empty(catalog.Entries);Assert.Equal(2,catalog.Errors.Count);Assert.Contains(catalog.Errors,e=>e.Contains("API mismatch"));return;}
-            Assert.Empty(catalog.Errors);var entry=Assert.Single(catalog.Entries);Assert.True(entry.Is<IInputPlugin>());
+            Assert.Empty(catalog.Errors);Assert.Equal(2,catalog.Entries.Count);Assert.Single(catalog.Entries,e=>e.Is<IAudioInputPlugin>());var entry=Assert.Single(catalog.Entries,e=>e.Is<IInputPlugin>());Assert.True(entry.Is<IInputPlugin>());
             var plugin=entry.Create();try{Assert.IsAssignableFrom<IInputPlugin>(plugin);Assert.Equal(1,plugin.Info.ApiVersion);}finally{plugin.DisposeAsync().GetAwaiter().GetResult();}
         }finally {catalog.DisposeAsync().GetAwaiter().GetResult();}
     }
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static WeakReference LoadAndRelease(string root) {
         var catalog=new PluginCatalog();catalog.LoadAsync(root).GetAwaiter().GetResult();
-        var plugin=catalog.Entries.Single().Create();
+        var plugin=catalog.Entries.Single(e=>e.Is<IInputPlugin>()).Create();
         var context=System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(plugin.GetType().Assembly)!;
         var weak=new WeakReference(context);plugin.DisposeAsync().GetAwaiter().GetResult();catalog.DisposeAsync().GetAwaiter().GetResult();return weak;
     }
     private static void CollectAndDelete(string root) {
-        GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();Directory.Delete(root,true);
+        // Collectible ALCs can require more than one finalizer cycle on Windows.
+        for(int attempt=0;;attempt++) {
+            GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();
+            try{Directory.Delete(root,true);return;}
+            catch(Exception e)when(attempt<9 && e is UnauthorizedAccessException or IOException){Thread.Sleep(20);}
+        }
     }
     [Fact] public async Task LatestQueueOwnsAndDisposesDroppedFrames() {
         using var q=new LatestQueue();var first=new PooledBuffer(100);q.Put(new(first,new(1,1,0,CodecId.H264,true,16,16,30)));

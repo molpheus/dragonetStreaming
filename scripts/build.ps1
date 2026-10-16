@@ -5,6 +5,8 @@ Push-Location $root
 try {
     dotnet build Dragonet.Core.sln -c $Configuration
     if($LASTEXITCODE -ne 0){throw "Core build failed"}
+    dotnet build src/Dragonet.Audio.Wasapi/Dragonet.Audio.Wasapi.csproj -c $Configuration
+    if($LASTEXITCODE -ne 0){throw "WASAPI audio build failed"}
     if(-not $SkipTests){dotnet test tests/Dragonet.Tests/Dragonet.Tests.csproj -c $Configuration --no-build; if($LASTEXITCODE -ne 0){throw "Tests failed"}}
     # XAML compilation requires Windows. Publish both .NET and Windows App SDK runtimes.
     dotnet publish src/Dragonet.App/Dragonet.App.csproj -c $Configuration -r win-x64 -p:Platform=x64 --self-contained true -o artifacts/Dragonet.WinUI
@@ -22,13 +24,18 @@ try {
     dotnet build src/Dragonet.Output.WinUI/Dragonet.Output.WinUI.csproj -c $Configuration -r win-x64 -p:Platform=x64 -o artifacts/plugin-build/Dragonet.Output.WinUI
     if($LASTEXITCODE -ne 0){throw "WinUI output build failed"}
     foreach($hostDir in @("artifacts/Dragonet.WinUI","src/Dragonet.Headless/bin/$Configuration/net10.0")) {
-        $plugins=@("Dragonet.Transport.Udp","Dragonet.Input.Test","Dragonet.Codec.Raw","Dragonet.Codec.FFmpeg","Dragonet.Codec.Native")
+        $plugins=@("Dragonet.Transport.Udp","Dragonet.Input.Test","Dragonet.Codec.Raw","Dragonet.Codec.FFmpeg","Dragonet.Codec.Native","Dragonet.Audio.Wasapi")
         if($hostDir -eq "artifacts/Dragonet.WinUI"){$plugins+= "Dragonet.Output.WinUI"}
         foreach($plugin in $plugins) {
             $src=if($plugin -eq "Dragonet.Output.WinUI"){Join-Path $root "artifacts/plugin-build/$plugin"}else{Join-Path $root "src/$plugin/bin/$Configuration/net10.0"}
             $dest=Join-Path $root "$hostDir/plugins/$plugin"
             New-Item -ItemType Directory -Force $dest | Out-Null
             Copy-Item (Join-Path $src "$plugin.dll"),(Join-Path $src "$plugin.deps.json") $dest -Force
+            if($plugin -eq "Dragonet.Audio.Wasapi") {
+                Get-ChildItem $src -Filter *.dll | Where-Object {$_.Name -notlike "Dragonet.*"} | Copy-Item -Destination $dest -Force
+                Copy-Item docs/licenses/NAudio-3.1.0-license.txt $dest -Force
+                Copy-Item docs/licenses/System.Numerics.Tensors-9.0.0-license.txt,docs/licenses/System.Numerics.Tensors-9.0.0-notices.txt $dest -Force
+            }
             if($plugin -eq "Dragonet.Codec.FFmpeg") {
                 Copy-Item (Join-Path $src "FFmpeg.AutoGen.dll") $dest -Force
                 Copy-Item docs/licenses/FFmpeg.AutoGen-8.1.0.LICENSE.txt $dest -Force

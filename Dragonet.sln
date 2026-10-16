@@ -39,6 +39,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dragonet.Output.WinUI", "sr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dragonet.Codec.Raw", "src\Dragonet.Codec.Raw\Dragonet.Codec.Raw.csproj", "{F22B4130-537B-4127-9AB6-73DDA33DB800}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dragonet.Audio.Wasapi", "src\Dragonet.Audio.Wasapi\Dragonet.Audio.Wasapi.csproj", "{E071309D-FB0B-4F73-900F-96A9C531559B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -229,6 +231,18 @@ Global
 		{F22B4130-537B-4127-9AB6-73DDA33DB800}.Release|x64.Build.0 = Release|Any CPU
 		{F22B4130-537B-4127-9AB6-73DDA33DB800}.Release|x86.ActiveCfg = Release|Any CPU
 		{F22B4130-537B-4127-9AB6-73DDA33DB800}.Release|x86.Build.0 = Release|Any CPU
+		{E071309D-FB0B-4F73-900F-96A9C531559B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E071309D-FB0B-4F73-900F-96A9C531559B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E071309D-FB0B-4F73-900F-96A9C531559B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{E071309D-FB0B-4F73-900F-96A9C531559B}.Debug|x64.Build.0 = Debug|Any CPU
+		{E071309D-FB0B-4F73-900F-96A9C531559B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{E071309D-FB0B-4F73-900F-96A9C531559B}.Debug|x86.Build.0 = Debug|Any CPU
+		{E071309D-FB0B-4F73-900F-96A9C531559B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E071309D-FB0B-4F73-900F-96A9C531559B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E071309D-FB0B-4F73-900F-96A9C531559B}.Release|x64.ActiveCfg = Release|Any CPU
+		{E071309D-FB0B-4F73-900F-96A9C531559B}.Release|x64.Build.0 = Release|Any CPU
+		{E071309D-FB0B-4F73-900F-96A9C531559B}.Release|x86.ActiveCfg = Release|Any CPU
+		{E071309D-FB0B-4F73-900F-96A9C531559B}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -249,5 +263,6 @@ Global
 		{EA6EBEBA-8BA6-4399-A968-4A5A09E9ABBA} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{035C3F4D-D45A-4D05-8F78-7FEEBA312C75} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{F22B4130-537B-4127-9AB6-73DDA33DB800} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{E071309D-FB0B-4F73-900F-96A9C531559B} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

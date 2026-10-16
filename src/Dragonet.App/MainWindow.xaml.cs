@@ -56,9 +56,14 @@ public partial class MainWindow : Window {
         SelectPlugin(InputChoice,s.InputId);SelectPlugin(SendCodecChoice,s.CodecId);SelectPlugin(ReceiveCodecChoice,s.ReceiveCodecId);
         SelectPlugin(SendTransportChoice,s.TransportId);SelectPlugin(ReceiveTransportChoice,s.ReceiveTransportId);SelectPlugin(OutputChoice,"output.winui");
         SelectText(CodecChoice,s.Codec);SelectText(ResolutionChoice,$"{s.Width}x{s.Height}");SelectText(FpsChoice,s.Fps.ToString());SelectTag(EncoderChoice,s.Encoder);SelectTag(DecoderChoice,s.Decoder);
-        EncoderPreset.ItemsSource=EncoderTuning.Presets;EncoderPreset.SelectedItem=s.EncoderPreset;MaxBitrate.Text=s.MaxBitrate.ToString();VbvBufferSize.Text=s.VbvBufferSize.ToString();GopFrames.Text=s.GopFrames.ToString();EncoderThreads.Value=s.EncoderThreads;DecoderThreads.Value=s.DecoderThreads;Bitrate.Text=s.Bitrate.ToString();Pacing.Text=s.PacingBps.ToString();Destination.Text=s.Destination;SendPort.Text=s.SendPort.ToString();ReceivePort.Text=s.ReceivePort.ToString();Jitter.Text=s.JitterMs.ToString();NativePath.Text=s.NativePath;SourcePath.Text=s.SourcePath;UpdateCodecControls(s.Codec);
+        AudioEnabled.IsChecked=s.AudioEnabled;AudioBuffer.Text=s.AudioBufferMs.ToString();EncoderPreset.ItemsSource=EncoderTuning.Presets;EncoderPreset.SelectedItem=s.EncoderPreset;MaxBitrate.Text=s.MaxBitrate.ToString();VbvBufferSize.Text=s.VbvBufferSize.ToString();GopFrames.Text=s.GopFrames.ToString();EncoderThreads.Value=s.EncoderThreads;DecoderThreads.Value=s.DecoderThreads;Bitrate.Text=s.Bitrate.ToString();Pacing.Text=s.PacingBps.ToString();Destination.Text=s.Destination;SendPort.Text=s.SendPort.ToString();ReceivePort.Text=s.ReceivePort.ToString();Jitter.Text=s.JitterMs.ToString();NativePath.Text=s.NativePath;SourcePath.Text=s.SourcePath;UpdateCodecControls(s.Codec);UpdateSourceControls();
     }
-    private async void InputChanged(object sender,SelectionChangedEventArgs e){if(!loaded || applying)return;try{await UpdateDevicesAsync();}catch(Exception ex){Report(ex);}}
+    private async void InputChanged(object sender,SelectionChangedEventArgs e){if(!loaded || applying)return;try{await UpdateDevicesAsync();UpdateSourceControls();}catch(Exception ex){Report(ex);}}
+    private bool IsMediaFile=>InputChoice.SelectedItem is PluginEntry entry && entry.Is<IMediaFileInput>();
+    private void UpdateSourceControls() {
+        ResolutionChoice.IsEnabled=!IsMediaFile;FpsChoice.IsEnabled=!IsMediaFile;
+        AudioSourceSummary.Text=IsMediaFile?"送信: 選択した動画ファイルの音声（音声トラックがなければ無音） ／ 受信: 既定の再生デバイス":"送信: Windowsの既定マイク ／ 受信: 既定の再生デバイス";
+    }
     private async Task UpdateDevicesAsync(){if(InputChoice.SelectedItem is not PluginEntry entry)return;await using var p=entry.Create();DeviceChoice.ItemsSource=((IInputPlugin)p).Devices;DeviceChoice.SelectedIndex=0;}
     private void UpdateCodecControls(string codec) {
         bool compressed=codec!="Bgra";EncoderChoice.IsEnabled=compressed;DecoderChoice.IsEnabled=compressed;DecoderThreads.IsEnabled=compressed;EncoderThreads.IsEnabled=compressed && EncoderChoice.SelectedItem is ComboBoxItem item && item.Tag is "libx264" or "libx265";EncoderPreset.IsEnabled=EncoderThreads.IsEnabled;MaxBitrate.IsEnabled=compressed;VbvBufferSize.IsEnabled=compressed;GopFrames.IsEnabled=compressed;Bitrate.IsEnabled=compressed;
@@ -80,7 +85,7 @@ public partial class MainWindow : Window {
         return (int)value;
     }
     private AppSettings ReadSettings() {
-        string[] size=SelectedText(ResolutionChoice).Split('x');return new(){Width=int.Parse(size[0]),Height=int.Parse(size[1]),Fps=int.Parse(SelectedText(FpsChoice)),Bitrate=int.Parse(Bitrate.Text),EncoderPreset=EncoderPreset.SelectedItem?.ToString()??"ultrafast",MaxBitrate=int.Parse(MaxBitrate.Text),VbvBufferSize=int.Parse(VbvBufferSize.Text),GopFrames=int.Parse(GopFrames.Text),PacingBps=int.Parse(Pacing.Text),Destination=Destination.Text.Trim(),SendPort=int.Parse(SendPort.Text),ReceivePort=int.Parse(ReceivePort.Text),JitterMs=int.Parse(Jitter.Text),Codec=SelectedText(CodecChoice),Encoder=SelectedTag(EncoderChoice),Decoder=SelectedTag(DecoderChoice),DecoderThreads=ReadThreadCount(DecoderThreads,"デコード"),EncoderThreads=ReadThreadCount(EncoderThreads,"エンコード"),InputId=Entry(InputChoice).Info.Id,CodecId=Entry(SendCodecChoice).Info.Id,ReceiveCodecId=Entry(ReceiveCodecChoice).Info.Id,TransportId=Entry(SendTransportChoice).Info.Id,ReceiveTransportId=Entry(ReceiveTransportChoice).Info.Id,Device=DeviceChoice.SelectedItem?.ToString()??"",OutputId=Entry(OutputChoice).Info.Id,NativePath=NativePath.Text.Trim(),SourcePath=SourcePath.Text.Trim()};
+        string[] size=SelectedText(ResolutionChoice).Split('x');return new(){Width=int.Parse(size[0]),Height=int.Parse(size[1]),Fps=int.Parse(SelectedText(FpsChoice)),Bitrate=int.Parse(Bitrate.Text),AudioEnabled=AudioEnabled.IsChecked==true,AudioBufferMs=int.Parse(AudioBuffer.Text),EncoderPreset=EncoderPreset.SelectedItem?.ToString()??"ultrafast",MaxBitrate=int.Parse(MaxBitrate.Text),VbvBufferSize=int.Parse(VbvBufferSize.Text),GopFrames=int.Parse(GopFrames.Text),PacingBps=int.Parse(Pacing.Text),Destination=Destination.Text.Trim(),SendPort=int.Parse(SendPort.Text),ReceivePort=int.Parse(ReceivePort.Text),JitterMs=int.Parse(Jitter.Text),Codec=SelectedText(CodecChoice),Encoder=SelectedTag(EncoderChoice),Decoder=SelectedTag(DecoderChoice),DecoderThreads=ReadThreadCount(DecoderThreads,"デコード"),EncoderThreads=ReadThreadCount(EncoderThreads,"エンコード"),InputId=Entry(InputChoice).Info.Id,CodecId=Entry(SendCodecChoice).Info.Id,ReceiveCodecId=Entry(ReceiveCodecChoice).Info.Id,TransportId=Entry(SendTransportChoice).Info.Id,ReceiveTransportId=Entry(ReceiveTransportChoice).Info.Id,Device=DeviceChoice.SelectedItem?.ToString()??"",OutputId=Entry(OutputChoice).Info.Id,NativePath=NativePath.Text.Trim(),SourcePath=SourcePath.Text.Trim()};
     }
     private void UpdateButtons() {
         bool tx=sender!=null,rx=receiver!=null;
@@ -89,13 +94,14 @@ public partial class MainWindow : Window {
         LoopbackStart.IsEnabled=loaded && !busy && !closing && !tx && !rx;StopAll.IsEnabled=!busy && !closing && (tx || rx);
     }
     private void Faulted(string message)=>DispatcherQueue.TryEnqueue(()=>{Message.Text=message;LoopbackStatus.Text="エラー — 停止して設定を確認してください";UpdateButtons();});
+    private IPlugin AudioPlugin(string id)=>(catalog.Entries.FirstOrDefault(e=>e.Info.Id==id)??throw new InvalidOperationException("音声プラグインがありません。scripts/build.ps1を実行してください。")).Create();
     private async Task StartSenderAsync() {
-        var config=ReadSettings();sender=new((IInputPlugin)Entry(InputChoice).Create(),(ICodecPlugin)Entry(SendCodecChoice).Create(),(ITransportPlugin)Entry(SendTransportChoice).Create());sender.Faulted+=Faulted;
-        try {await sender.StartAsync(config);SendStatus.Text="送信中 / "+(sender.IsCompressed?"再エンコードなし":config.Codec);}
+        var config=ReadSettings();sender=new((IInputPlugin)Entry(InputChoice).Create(),(ICodecPlugin)Entry(SendCodecChoice).Create(),(ITransportPlugin)Entry(SendTransportChoice).Create(),config.AudioEnabled && !IsMediaFile?(IAudioInputPlugin)AudioPlugin("audio.wasapi.microphone"):null);sender.Faulted+=Faulted;
+        try {await sender.StartAsync(config);var format=sender.ActiveFormat!;SendStatus.Text=$"送信中 / {format.Width}×{format.Height} / {format.Fps}fps / "+(sender.IsCompressed?"再エンコードなし":config.Codec);}
         catch{await sender.DisposeAsync();sender=null;throw;}
     }
     private async Task StartReceiverAsync() {
-        var config=ReadSettings();receiver=new((ITransportPlugin)Entry(ReceiveTransportChoice).Create(),(ICodecPlugin)Entry(ReceiveCodecChoice).Create(),(IOutputPlugin)Entry(OutputChoice).Create());receiver.Faulted+=Faulted;
+        var config=ReadSettings();receiver=new((ITransportPlugin)Entry(ReceiveTransportChoice).Create(),(ICodecPlugin)Entry(ReceiveCodecChoice).Create(),(IOutputPlugin)Entry(OutputChoice).Create(),config.AudioEnabled?(IAudioOutputPlugin)AudioPlugin("audio.wasapi.speaker"):null);receiver.Faulted+=Faulted;
         try {await receiver.StartAsync(config);Preview.Content=receiver.View;Statistics.Text="受信待機";ReceiveStatus.Text="受信待機 / "+config.Codec;}
         catch{await receiver.DisposeAsync();receiver=null;throw;}
     }
@@ -112,7 +118,7 @@ public partial class MainWindow : Window {
     private async void StopEverything(object sender,RoutedEventArgs e)=>await OperateAsync(async()=>{await StopSenderAsync();await StopReceiverAsync();LoopbackStatus.Text="停止中";});
     private async void StartLoopback(object sender,RoutedEventArgs e)=>await OperateAsync(async()=>{
         applying=true;
-        try{ApplySettings(DiagnosticSettings());await UpdateDevicesAsync();}finally{applying=false;}
+        try{if(!IsMediaFile && Entry(InputChoice).Info.Id!="input.annexb")ApplySettings(DiagnosticSettings() with{AudioEnabled=AudioEnabled.IsChecked==true,AudioBufferMs=int.Parse(AudioBuffer.Text)});await UpdateDevicesAsync();}finally{applying=false;}
         try{await StartReceiverAsync();await Task.Delay(100);await StartSenderAsync();LoopbackStatus.Text="ループバック中 — プレビューと送受信FPSを確認してください";}
         catch{await StopSenderAsync();await StopReceiverAsync();throw;}
     });
@@ -122,12 +128,22 @@ public partial class MainWindow : Window {
         catch(Exception ex){Report(ex);}
     }
     private async void ChooseSourceFile(object sender,RoutedEventArgs e) {
-        try{var picker=new FileOpenPicker();picker.FileTypeFilter.Add(".h264");picker.FileTypeFilter.Add(".h265");picker.FileTypeFilter.Add(".264");picker.FileTypeFilter.Add(".265");WinRT.Interop.InitializeWithWindow.Initialize(picker,WinRT.Interop.WindowNative.GetWindowHandle(this));var file=await picker.PickSingleFileAsync();if(file==null)return;
-            SourcePath.Text=file.Path;SelectPlugin(InputChoice,"input.annexb");SelectText(CodecChoice,file.FileType.EndsWith("265")?"H265":"H264");SelectPlugin(SendCodecChoice,"codec.ffmpeg");SelectPlugin(ReceiveCodecChoice,"codec.ffmpeg");await UpdateDevicesAsync();}
+        try{var picker=new FileOpenPicker();foreach(string extension in new[]{".mp4",".mkv",".mov",".avi",".webm",".m4v",".ts",".mts",".wmv",".h264",".h265",".264",".265"})picker.FileTypeFilter.Add(extension);WinRT.Interop.InitializeWithWindow.Initialize(picker,WinRT.Interop.WindowNative.GetWindowHandle(this));var file=await picker.PickSingleFileAsync();if(file==null)return;
+            bool annex=new[]{".h264",".h265",".264",".265"}.Contains(file.FileType,StringComparer.OrdinalIgnoreCase);
+            applying=true;
+            try {
+                SourcePath.Text=file.Path;SelectPlugin(InputChoice,annex?"input.annexb":"input.mediafile");
+                string codec=annex?(file.FileType.EndsWith("265")?"H265":"H264"):(SelectedText(CodecChoice)=="H265"?"H265":"H264");
+                SelectText(CodecChoice,codec);SelectTag(EncoderChoice,codec=="H265"?"libx265":"libx264");
+                SelectPlugin(SendCodecChoice,"codec.ffmpeg");SelectPlugin(ReceiveCodecChoice,"codec.ffmpeg");AudioEnabled.IsChecked=!annex;
+                await UpdateDevicesAsync();UpdateCodecControls(codec);UpdateSourceControls();
+                Message.Text=annex?"Annex B映像を選択しました。解像度とFPSを元映像に合わせてください。":"動画を選択しました。ファイルの映像・音声を送信します。「選択した入力でループバック」で確認できます。";
+            } finally{applying=false;}}
         catch(Exception ex){Report(ex);}
     }
     private void Report(Exception ex){Message.Text=ex.Message;try{new FileLog(Path.Combine(dataDirectory,"dragonet.log")).Write(ex.ToString());}catch(IOException){}catch(UnauthorizedAccessException){}}
     private void UpdateStats() {
+        if(sender!=null && !sender.IsRunning && sender.Error==null)SendStatus.Text="送信完了 — 停止すると最初から再送できます";
         var b=new StringBuilder();var books=new List<(string,MetricBook)>();
         if(sender!=null)books.AddRange(sender.Books.Select(m=>("TX",m)));if(receiver!=null)books.AddRange(receiver.Books.Select(m=>("RX",m)));
         var active=books.Select(x=>x.Item2).ToHashSet();foreach(var key in previous.Keys.Where(k=>!active.Contains(k)).ToArray())previous.Remove(key);

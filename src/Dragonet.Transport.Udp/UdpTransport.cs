@@ -4,7 +4,7 @@ using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using Dragonet.Sdk;
 namespace Dragonet.Transport.Udp;
-public sealed class UdpTransport : PluginBase,ITransportPlugin {
+public sealed partial class UdpTransport : PluginBase,ITransportPlugin {
     public override PluginInfo Info=>new("transport.udp","UDP Unicast v1","1.0.0");
     public override IReadOnlyList<Capability> Capabilities=>[new("IPv4",true,"1200-byte datagrams; bounded reassembly; pacing"),new("Retransmit/FEC/RTT",false,"Protocol v2 extension required")];
     private readonly byte[] sendBuffer=new byte[PacketHeader.DatagramSize];
@@ -65,9 +65,10 @@ public sealed class UdpTransport : PluginBase,ITransportPlugin {
                 double now=clock.Elapsed.TotalMilliseconds;
                 if(got) {
                     var source=(IPEndPoint)result.RemoteEndPoint!;
-                    if(!PacketHeader.TryRead(data.AsSpan(0,result.ReceivedBytes),out _))Metrics.Add("invalid_packets");
+                    if(!PacketHeader.TryRead(data.AsSpan(0,result.ReceivedBytes),out var header))Metrics.Add("invalid_packets");
                     else if(peer==null || peer.Equals(source) || now-peerLast>1000) {
-                        peer=source;peerLast=now;assembly.Push(data.AsSpan(0,result.ReceivedBytes),now);
+                        peer=source;peerLast=now;
+                        if(assembly.Push(data.AsSpan(0,result.ReceivedBytes),now))Volatile.Write(ref videoPeer,new(source,header.StreamId));
                     } else Metrics.Add("foreign_peer_packets");
                 }
                 while(assembly.Take(now) is {} frame)yield return frame;
@@ -79,5 +80,5 @@ public sealed class UdpTransport : PluginBase,ITransportPlugin {
             receiving=false;receiverSocket=null;
         }
     }
-    public override async ValueTask StopAsync() {await base.StopAsync();sender?.Dispose();sender=null;receiverSocket?.Dispose();receiverSocket=null;}
+    public override async ValueTask StopAsync() {await base.StopAsync();sender?.Dispose();sender=null;receiverSocket?.Dispose();receiverSocket=null;audioReceiverSocket?.Dispose();audioReceiverSocket=null;Volatile.Write(ref videoPeer,null);}
 }

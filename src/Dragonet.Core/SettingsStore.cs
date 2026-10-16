@@ -7,6 +7,8 @@ public record AppSettings {
     public int PacingBps {get;init;}=900_000_000;
     public int JitterMs {get;init;}=30; public string Codec {get;init;}="H264";
     public int EncoderThreads {get;init;}=1; public int DecoderThreads {get;init;}=1;
+    public bool AudioEnabled {get;init;}=false;
+    public int AudioBufferMs {get;init;}=80;
     public string EncoderPreset {get;init;}="ultrafast";
     public int MaxBitrate {get;init;}=0; public int VbvBufferSize {get;init;}=0; public int GopFrames {get;init;}=0;
     public string Encoder {get;init;}="libx264"; public string Decoder {get;init;}="software";

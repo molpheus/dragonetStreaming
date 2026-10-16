@@ -19,6 +19,14 @@ internal static class NativeRuntime {
         if(!Compatible(codec,62,28) || !Compatible(util,60,26) || !Compatible(scale,9,5))
             throw new NotSupportedException($"FFmpeg 8.1 shared libraries required (avcodec 62.28.100+, avutil 60.26.100+, swscale 9.5.100+ with matching ABI majors); found {Version(codec)}, {Version(util)}, {Version(scale)}.");
     }
+    public static void LoadMedia(string path) {
+        Load(path);
+        try {
+            uint format=ffmpeg.avformat_version(),resample=ffmpeg.swresample_version();
+            if(!Compatible(format,62,12) || !Compatible(resample,6,3))
+                throw new NotSupportedException($"FFmpeg 8.1 media input requires avformat 62.12.100+ and swresample 6.3.100+; found {Version(format)}, {Version(resample)}.");
+        }catch(DllNotFoundException e){throw new NotSupportedException("動画ファイル入力にはavformat-62.dllとswresample-6.dllも必要です。FFmpeg 8.1 shared一式のフォルダーを選択してください。",e);}
+    }
     private static bool Compatible(uint version,int major,int minor)=>version>>16==major && version>=((uint)major<<16 | (uint)minor<<8 | 100u);
     private static string Version(uint version)=>$"{version>>16}.{(version>>8)&255}.{version&255}";
     public static unsafe void Check(int result) {

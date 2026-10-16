@@ -38,6 +38,16 @@ FFmpegプラグインは`PluginSettings.Values["decoderThreads"]`を受け取り
 
 FFmpegの低遅延エンコード設定は`preset`（CPU用、既定ultrafast）、`maxBitrate`（bps、既定0）、`vbvBufferSize`（bit、既定0）、`gop`（フレーム、既定0）です。`EncoderTuning`でホストとプラグインの入力を検証します。maxBitrate/vbvBufferSizeは両方0または両方正値とし、最大値はそれぞれ800,000,000、maxBitrateは目標bitrate以上です。gopは0〜600で、0は従来のmax(1,FPS/2)へ変換します。AVCodecContextのrc_max_rate/rc_buffer_size/gop_sizeに適用し、GPU固有のレート制御モードは従来のままです。CPUではpresetを変更してもtune=zerolatency、B=0、先読み=0を維持します。実行中変更はできません。
 
+## オプションの音声契約
+
+既存映像インターフェースは変更せず、`IAudioInputPlugin`、`IAudioOutputPlugin`、`IAudioTransportPlugin`を追加しています。映像のみのv1プラグインはそのまま利用できます。音声を有効にしたホストは音声対応Transportと入出力を要求し、対応していなければ開始時に拒否します。
+
+AudioPacketは48kHz/mono/PCM16LEの240サンプル（480byte）を所有する管理配列です。入力はReadAudioAsyncの返却で配列を渡します。TransportとOutputは呼び出し中の借用で、後で使う場合はコピーします。TimestampUsは送信側QPCをマイクロ秒へ換算した値、VideoClockFrequencyは同じ送信側Stopwatch.Frequencyです。映像のCaptureTimestampは従来のticksのまま、受信側は送信側周波数を使って変換します。音声のStreamIdはSenderSessionが映像と同じ値を設定します。
+
+PlaybackPositionは再生中の送信元時刻、StreamId、送信側時計周波数と、観測した受信側Stopwatch時刻です。受信Coreはこの位置を基準に映像を表示します。音声が届かない場合は待機を打ち切り、映像だけの表示を継続してav_clock_unavailableに記録します。AudioBufferMs=40〜500（既定80）、映像ポート+1が音声ポートです。
+
+ファイル入力用のオプション契約IMediaFileInputはIInputPluginとIAudioInputPluginを兼ね、SourceFormat（送信用の寸法・FPS・Codec）とHasAudioを公開します。ホストは入力初期化後にSourceFormatをエンコーダー・Transportへ渡し、HasAudio=falseの場合はマイクへフォールバックしません。映像・音声の両方を読む場合もライフサイクルを二重に呼ばず、映像EOF後に音声タスクの完了も待ちます。audioEnabled=falseのとき音声デコードは省略できます。
+
 ## 停止・アンロード
 
 ホストはCancellationTokenで取得・送受信を停止し、全ワーカーをjoinしてからStop/Disposeします。プラグインはCOM、AVCodecContext、AVFrame、AVPacket、Socket、所有バッファを解放し、スレッド・イベント購読を残してはいけません。ALC.Unload後、型・インスタンス・UI選択肢への参照をすべて外したときGCがアンロードを完了します。管理プラグインについてGCまで確認する自動テストがあります。

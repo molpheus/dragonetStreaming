@@ -6,6 +6,16 @@ using Dragonet.Sdk;
 using Xunit;
 namespace Dragonet.Tests;
 public class PipelineTests {
+    [Fact] public async Task MediaFileUsesOneLifecycleAndWaitsForItsAudioTail() {
+        var file=new FakeMediaFile();var codec=new FakeCodec(false);var transport=new FakeAudioTransport();
+        await using var sender=new SenderSession(file,codec,transport);
+        await sender.StartAsync(new AppSettings{Width=16,Height=16,AudioEnabled=true});
+        Assert.Equal(1,file.Initializations);Assert.Equal(1,file.Starts);
+        Assert.Equal(file.SourceFormat,codec.InitializedSettings!.Format);
+        Assert.Equal(file.SourceFormat,sender.ActiveFormat);
+        using var cancel=new CancellationTokenSource(TimeSpan.FromSeconds(3));while(sender.IsRunning)await Task.Delay(5,cancel.Token);
+        Assert.Null(sender.Error);Assert.Equal(1,transport.AudioPackets);
+    }
     [Fact] public async Task SenderPassesLowLatencyTuningToCodec() {
         var codec=new FakeCodec(false);
         await using var sender=new SenderSession(new FakeInput(false),codec,new FakeTransport([]));
@@ -60,6 +70,23 @@ public class PipelineTests {
     private abstract class FakePlugin:PluginBase {
         public override PluginInfo Info=>new("test.fake","Fake test fixture","1.0");public override IReadOnlyList<Capability> Capabilities=>[];
         protected static VideoFrame Frame(ulong id,bool key,CodecId codec=CodecId.H264)=>new(new PooledBuffer(codec==CodecId.Bgra?16*16*4:100),new(1,id,Stopwatch.GetTimestamp(),codec,key,16,16,30,Stopwatch.GetTimestamp()));
+    }
+    private sealed class FakeMediaFile:FakePlugin,IMediaFileInput {
+        public int Initializations,Starts;public VideoFormat SourceFormat=>new(352,198,24,CodecId.H264);public bool HasAudio=>true;
+        public bool IsCompressed=>false;public IReadOnlyList<string> Devices=>[];
+        public override ValueTask InitializeAsync(PluginSettings settings,CancellationToken token=default){Initializations++;return base.InitializeAsync(settings,token);}
+        public override ValueTask StartAsync(CancellationToken token=default){Starts++;return base.StartAsync(token);}
+        public async IAsyncEnumerable<VideoFrame> ReadAsync([EnumeratorCancellation]CancellationToken token){await Task.CompletedTask;yield break;}
+        public async IAsyncEnumerable<AudioPacket> ReadAudioAsync([EnumeratorCancellation]CancellationToken token) {
+            await Task.Delay(50,token);yield return new(0,1,AudioFormat.NowUs,Stopwatch.Frequency,new byte[AudioFormat.PacketBytes]);
+        }
+    }
+    private sealed class FakeAudioTransport:FakePlugin,ITransportPlugin,IAudioTransportPlugin {
+        public int AudioPackets;
+        public ValueTask SendAsync(VideoFrame frame,IPEndPoint endpoint,CancellationToken token)=>ValueTask.CompletedTask;
+        public ValueTask SendAudioAsync(AudioPacket packet,IPEndPoint endpoint,CancellationToken token){Assert.NotEqual(0u,packet.StreamId);AudioPackets++;return ValueTask.CompletedTask;}
+        public async IAsyncEnumerable<VideoFrame> ReceiveAsync(IPEndPoint bind,[EnumeratorCancellation]CancellationToken token){await Task.CompletedTask;yield break;}
+        public async IAsyncEnumerable<AudioPacket> ReceiveAudioAsync(IPEndPoint bind,[EnumeratorCancellation]CancellationToken token){await Task.CompletedTask;yield break;}
     }
     private sealed class FakeInput(bool compressed=true):FakePlugin,IInputPlugin {
         public bool IsCompressed=>compressed;public IReadOnlyList<string> Devices=>[];
