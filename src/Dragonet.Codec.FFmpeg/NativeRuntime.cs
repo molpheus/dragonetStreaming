@@ -21,12 +21,30 @@ internal static class NativeRuntime {
     }
     private static bool Compatible(uint version,int major,int minor)=>version>>16==major && version>=((uint)major<<16 | (uint)minor<<8 | 100u);
     private static string Version(uint version)=>$"{version>>16}.{(version>>8)&255}.{version&255}";
-    public static unsafe void Check(int result) {
-        if(result>=0)return;byte* text=stackalloc byte[256];ffmpeg.av_strerror(result,text,256);
-        throw new InvalidOperationException(System.Runtime.InteropServices.Marshal.PtrToStringUTF8((nint)text)??$"FFmpeg error {result}");
+    // Some Windows socket errno values have no av_strerror text in shared builds.
+    internal static string? KnownError(int result, bool windows) => (windows, result) switch {
+        (true, -138) or (false, -110) => "Connection or communication timed out (ETIMEDOUT)",
+        (true, -107) or (false, -111) => "Connection refused (ECONNREFUSED)",
+        (true, -108) or (false, -104) => "Connection reset (ECONNRESET)",
+        (true, -100) or (false, -98) => "Address already in use (EADDRINUSE)",
+        _ => null
+    };
+    public static unsafe void Check(int result, string operation = "FFmpeg") {
+        if(result>=0)return;
+        string? detail=KnownError(result,OperatingSystem.IsWindows());
+        if(detail==null) {
+            byte* text=stackalloc byte[256];ffmpeg.av_strerror(result,text,256);
+            detail=System.Runtime.InteropServices.Marshal.PtrToStringUTF8((nint)text)??"Unknown native error";
+        }
+        throw new NativeOperationException(result,operation,detail);
     }
     public static string? Probe(string name) {
         try {Load("");return HasEncoder(name)?null:"Encoder absent from FFmpeg build";}catch(Exception e){return e.Message;}
     }
     public static unsafe bool HasEncoder(string name)=>ffmpeg.avcodec_find_encoder_by_name(name)!=null;
+}
+
+internal sealed class NativeOperationException(int code,string operation,string detail)
+    : IOException($"{operation}: {detail} (FFmpeg error {code})") {
+    public int ErrorCode { get; }=code;
 }

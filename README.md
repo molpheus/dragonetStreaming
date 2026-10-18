@@ -74,6 +74,10 @@ dotnet src/Dragonet.Headless/bin/Release/net10.0/Dragonet.Headless.dll loopback 
 
 H.264/H.265ではFFmpeg 8.1 sharedライブラリを用意し、`--codec H264` / `--codec H265`を使います。別配置は`--native-path`で指定します。GUI本体はLinuxで起動・XAMLビルドできません。
 
+## SRT・RTMPメディアトランスポート
+
+`Dragonet.Codec.FFmpeg` の追加エントリー `transport.ffmpeg` は、SDKの `IMediaTransportPlugin` からSRT/MPEG-TS・RTMP(S)/FLVのH.264映像とAAC音声を送受信します。FFmpeg 8.1 shared DLLをプラグイン内で使用し、ffmpeg.exeは起動しません。設定・所有権・制限・検証は [MEDIA_TRANSPORT.md](MEDIA_TRANSPORT.md) を参照してください。既存の独自UDP用ITransportPluginとは別の、URLベースの映像音声APIです。Dragonet検証アプリのUDP操作画面は変更していません。
+
 ## 実装と制約
 
 外部DLLロード・API検査、JSON設定、ログ、独自UDP（1200-byte上限）、有限メモリ再構築、期限・欠落・重複・順序検査、ペーシング、キーフレーム復旧、BGRA診断、FFmpeg H.264/H.265、WinUI CPUプレビューを実装しています。

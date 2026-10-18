@@ -1,0 +1,27 @@
+# SRT / RTMP media transport plugin
+
+The `Dragonet.Codec.FFmpeg` DLL exports two independent plugin entries: `codec.ffmpeg` and `transport.ffmpeg`. The latter implements SDK `IMediaTransportPlugin`. Both entries share one native binding context and nativePath. No external executable is used. Existing UDP and codec interfaces are unchanged.
+
+## Contract
+
+Initialize with a H264 VideoFormat and PluginSettings. Set direction=send or receive and url=srt://... or rtmp(s)://.... Start, send video/audio or enumerate received media, stop/dispose. Tokens interrupt connect/probe/read/write. One send video operation or receiving iterator is active per instance. Stop/dispose after disposing the receiving enumerator. Send methods borrow memory only for the duration of the call; every returned MediaFrame is owned by the consumer and must be disposed.
+
+Video input is packed CPU BGRA, even dimensions up to 3840x2160 at 1..60fps. Encoders and tuning reuse codec.ffmpeg (H264, zero B frames/lookahead). Audio input is interleaved PCM16 with audioRate=32000/44100/48000/96000 and audioChannels=1/2. Audio output is interleaved stereo float32 at 48kHz. Audio is encoded to AAC at audioBitrate=32000..512000 bps. A bounded one-second microphone FIFO drops old audio; an empty FIFO generates silence. Send video continuously to drive the common video/audio timeline. Missing microphone data generates silent AAC. Stop interrupts I/O and closes the container; graceful end-of-file recording is not the purpose of this live transport.
+
+SRT uses MPEG-TS. RTMP/RTMPS use FLV. H264/AAC reception only; other codec streams fail explicitly. RTMP listen=1 accepts one publisher. It is not a multi-client relay server. Credentials and protocol options belong to the URL; SRT supports caller/listener through the native protocol's mode parameter. An RTMPS server and its trust configuration must be provided by the deployment.
+
+Settings also include nativePath, encoder, bitrate, preset, maxBitrate, vbvBufferSize, gop, encoderThreads, decoderThreads; fpsNumerator/fpsDenominator preserve fractional container timing. Optional settings: gainDb, probeSize, analyzeDurationMs, noBuffer, receiveDelayMs, maxInterleaveMs, muxDelayMs, flushPackets, pesPayloadSize, writeVideoPesLength. Probe and analyze sizes control native demuxing; settings are frozen until stop/reinitialize.
+
+FFmpeg 8.1 shared dependencies now include avformat-62 and swresample-6 in addition to avcodec-62, avutil-60, swscale-9 and distribution dependencies. Preserve all shared DLLs from the matching build.
+
+## Verification
+
+`dotnet test tests/Dragonet.Tests -c Release` includes discovery/disposal without loading native DLLs, URL validation and media setting limits. VeloStream's --transport-test performs actual native SRT/RTMP H264+AAC loopback with tone/silence, fractional FPS, 44.1kHz stereo resampling, and cancellation while waiting for connection. --simultaneous-send-test checks NDI/SRT/RTMP concurrently and disconnect isolation. Remote RTMPS servers, real microphones/cameras, GPU throughput and sustained 4K performance require separate environment testing.
+
+## AAC timing and interleaving
+
+AAC encoding buffers input and may emit an initial negative DTS. Before enqueuing each video packet, the transport generates audio until the latest emitted AAC DTS reaches that video's timestamp (rounded up in the audio time base). This prevents maxInterleaveMs=1 from flushing video ahead of delayed AAC and making FLV reject an older audio packet at 60fps. Native AVIO flush failures are also checked immediately. VeloStream --rtmp-stress-test exercises changing-detail 1280x720/60fps with a wildcard listener and IPv4/localhost publishers for 18 seconds each.
+# Processing telemetry
+
+`FfmpegCodec` and `MediaTransport` implement the optional SDK `IProcessingTelemetry` interface. `ProcessingMeasured` reports per-operation wall-clock durations in milliseconds, allowing the host to aggregate exact interval sample counts rather than subtracting rolling averages. Stages include video encode/decode, codec color conversion, GPU readback, audio conversion/encode/decode, video/audio mux writes, network flush, demux packet wait and video bitstream conversion. `codec_total` includes nested codec stages; consumers must not sum it with its components. Demux includes incoming packet wait. These measurements do not represent sensor latency, pure network transit time or GPU-only execution time. Subscribe before streaming and unsubscribe on disposal; callbacks run synchronously and should be lightweight and non-throwing.
+
