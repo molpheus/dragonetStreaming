@@ -4,6 +4,8 @@
 |---|---|---|
 |.NET 10|SDK・Runtime|Microsoft/dotnetのMIT等。Runtime配布時はMicrosoftのライセンス・Third Party Noticesに従う|
 |FFmpeg.AutoGen 8.1.0|libavcodec等のC# binding|**当該NuGet内のLICENSE.txtはMIT**。docs/licensesに原文を保存|
+|NAudio.Wasapi / NAudio.Core 3.1.0|Windowsのマイク収録・音声再生|MIT。固定版のLICENSEをdocs/licensesと音声pluginに同梱|
+|System.Numerics.Tensors 9.0.0|NAudio.Coreの推移的依存|NuGet同梱のMIT LICENSEとThird Party Noticesをdocs/licensesと音声pluginに同梱|
 |FFmpeg 8.1 shared|native avcodec 62 / avutil 60 / swscale 9|一般にLGPL 2.1-or-later。構成でGPLへ変化。配布buildのconfigure、license、対応ソースを確認|
 |libx264 / libx265|ソフトウェアH.264/H.265|通常GPL等。FFmpegに含めるとGPL構成になる。商用ライセンス選択肢は配布元で確認|
 |GPU driver / NVENC・QSV・AMF runtime|GPUエンコード・D3D11VA|各ベンダー・OSの配布条件。GPU動作は当該PCで検証|

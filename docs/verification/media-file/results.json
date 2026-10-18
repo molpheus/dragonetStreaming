@@ -1,0 +1,45 @@
+{
+  "date": "2026-10-15",
+  "unitTests": 81,
+  "mediaTests": 21,
+  "winuiBuild": "passed",
+  "cases": [
+    {
+      "case": "unicode",
+      "displayedFrames": 24,
+      "txError": null,
+      "rxError": null,
+      "receivedAudioPackets": 201,
+      "softwareSync": {
+        "Samples": 24,
+        "Mean": 0.8335416666666667,
+        "Max": 1.905,
+        "P95": 1.495,
+        "P99": 1.905
+      }
+    },
+    {
+      "case": "offset",
+      "displayedFrames": 24,
+      "txError": null,
+      "rxError": null,
+      "receivedAudioPackets": 199,
+      "softwareSync": {
+        "Samples": 24,
+        "Mean": 1.0055833333333333,
+        "Max": 1.996,
+        "P95": 1.927,
+        "P99": 1.996
+      }
+    },
+    {
+      "case": "silent",
+      "displayedFrames": 5,
+      "txError": null,
+      "rxError": null,
+      "receivedAudioPackets": null,
+      "softwareSync": null
+    }
+  ],
+  "limitations": "Headless checksum output; physical lip sync and file picker operation were not measured."
+}

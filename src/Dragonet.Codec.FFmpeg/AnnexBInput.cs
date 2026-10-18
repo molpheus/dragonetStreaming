@@ -5,7 +5,7 @@ using FFmpeg.AutoGen;
 namespace Dragonet.Codec.FFmpeg;
 public sealed class AnnexBInput : PluginBase,IInputPlugin {
     public override PluginInfo Info=>new("input.annexb","H.264/H.265 Annex B file (no re-encode)","1.0.0");
-    public override IReadOnlyList<Capability> Capabilities=>[new("Annex B",true,"Complete access units via libavcodec parser; FPS and dimensions configured manually"),new("Devices/MP4/OBS socket",false,"Use an exported Annex B file; live capture adapter pending")];
+    public override IReadOnlyList<Capability> Capabilities=>[new("Annex B",true,"Complete access units via libavcodec parser; FPS and dimensions configured manually"),new("Devices/OBS socket",false,"Live capture adapter pending; use Video file with audio input for MP4/MKV")];
     public bool IsCompressed=>true;public IReadOnlyList<string> Devices=>["Annex B file"];
     public override ValueTask InitializeAsync(PluginSettings settings,CancellationToken token=default) {
         NativeRuntime.Load(settings.Get("nativePath"));

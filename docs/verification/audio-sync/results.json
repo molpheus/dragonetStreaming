@@ -1,0 +1,66 @@
+{
+  "date": "2026-10-15",
+  "unitTests": 80,
+  "windowsBuild": "passed",
+  "clockSkewSimulation": "10 minutes, +100ppm",
+  "cases": [
+    {
+      "case": "BGRA tone",
+      "presentedFrames": 148,
+      "txError": null,
+      "rxError": null,
+      "audioPackets": 995,
+      "sync": {
+        "Samples": 148,
+        "Mean": 1.0269256756756755,
+        "Max": 2,
+        "P95": 1.903,
+        "P99": 1.994
+      }
+    },
+    {
+      "case": "H264 tone",
+      "presentedFrames": 88,
+      "txError": null,
+      "rxError": null,
+      "audioPackets": 594,
+      "sync": {
+        "Samples": 88,
+        "Mean": 0.8951931818181815,
+        "Max": 1.987,
+        "P95": 1.827,
+        "P99": 1.987
+      }
+    },
+    {
+      "case": "H265 tone",
+      "presentedFrames": 88,
+      "txError": null,
+      "rxError": null,
+      "audioPackets": 592,
+      "sync": {
+        "Samples": 88,
+        "Mean": 1.0254204545454546,
+        "Max": 1.983,
+        "P95": 1.826,
+        "P99": 1.983
+      }
+    },
+    {
+      "case": "BGRA microphone",
+      "presentedFrames": 57,
+      "txError": null,
+      "rxError": null,
+      "audioPackets": 396,
+      "sync": {
+        "Samples": 57,
+        "Mean": 0.8968947368421055,
+        "Max": 1.954,
+        "P95": 1.914,
+        "P99": 1.954
+      }
+    }
+  ],
+  "physicalSpeakerTest": "1 second silence; 48480 samples; no audio packets",
+  "limitations": "No two-PC or physical lip-sync measurement; headless sync timing uses simulated playback clock."
+}

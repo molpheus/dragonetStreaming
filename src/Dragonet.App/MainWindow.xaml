@@ -9,7 +9,7 @@
 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <StackPanel Margin="0,0,0,14"><TextBlock Text="Dragonet Streaming" FontSize="26" FontWeight="Bold"/><TextBlock Text="WinUI 3 検証アプリ · BGRAテストはFFmpeg不要 · H.264/H.265は別途FFmpeg DLLが必要" Foreground="#A8BACD"/>
     <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,12,0,0">
-      <Button x:Name="LoopbackStart" AutomationProperties.AutomationId="LoopbackStart" Content="テスト映像でループバック" Click="StartLoopback" IsEnabled="False"/>
+      <Button x:Name="LoopbackStart" AutomationProperties.AutomationId="LoopbackStart" Content="選択した入力でループバック" Click="StartLoopback" IsEnabled="False"/>
       <Button x:Name="StopAll" AutomationProperties.AutomationId="StopAll" Content="すべて停止" Click="StopEverything" IsEnabled="False"/>
       <TextBlock x:Name="LoopbackStatus" AutomationProperties.AutomationId="LoopbackStatus" Text="準備中" VerticalAlignment="Center"/>
     </StackPanel>
@@ -19,7 +19,8 @@
     <TextBlock Text="送信設定" FontSize="20" FontWeight="Bold"/>
     <TextBlock Text="Input Plugin"/><ComboBox x:Name="InputChoice" SelectionChanged="InputChanged"/>
     <TextBlock Text="映像入力デバイス"/><ComboBox x:Name="DeviceChoice"/>
-    <TextBlock Text="圧縮済みファイル（Annex B）"/><TextBox x:Name="SourcePath"/><Button Content="圧縮済みファイルを選択" Click="ChooseSourceFile"/>
+    <TextBlock Text="動画ファイル（MP4 / MKVなど、Annex Bも可）"/><TextBox x:Name="SourcePath"/><Button Content="動画ファイルを選択" Click="ChooseSourceFile"/>
+    <TextBlock Text="MP4などはファイルの映像と音声を送信します。解像度・FPSは自動取得し、映像は選択したコーデックで再圧縮します。" Foreground="#A8BACD" FontSize="11"/>
     <TextBlock Text="Codec Plugin"/><ComboBox x:Name="SendCodecChoice"/>
     <TextBlock Text="Transport Plugin"/><ComboBox x:Name="SendTransportChoice"/>
     <TextBlock Text="コーデック"/><ComboBox x:Name="CodecChoice" SelectionChanged="CodecChanged"><ComboBoxItem Content="Bgra"/><ComboBoxItem Content="H264"/><ComboBoxItem Content="H265"/></ComboBox>
@@ -56,6 +57,10 @@
     <TextBlock x:Name="ReceiveStatus" Text="停止中" Foreground="#A8BACD"/>
     <Border Height="1" Background="#344454" Margin="0,18"/>
     <TextBlock Text="共有設定" FontSize="18"/>
+    <CheckBox x:Name="AudioEnabled" AutomationProperties.AutomationId="AudioEnabled" Content="音声を送受信する" Margin="0,8"/>
+    <TextBlock x:Name="AudioSourceSummary" Text="送信: Windowsの既定マイク ／ 受信: 既定の再生デバイス" Foreground="#A8BACD" FontSize="11"/>
+    <TextBlock Text="音声同期バッファ (ms / 40〜500)"/><TextBox x:Name="AudioBuffer" AutomationProperties.AutomationId="AudioBuffer"/>
+    <TextBlock Text="送受信の両側で有効にしてください。音声は映像ポート+1を使用します。映像を音声の再生位置に合わせます。変更は再開始後に適用。" Foreground="#A8BACD" FontSize="11"/>
     <TextBlock Text="FFmpeg 8.1 DLLフォルダー（H.264/H.265用）"/><TextBox x:Name="NativePath"/><Button Content="FFmpegフォルダーを選択" Click="ChooseNativeFolder"/>
     <Button Content="設定を保存" Click="SaveSettings"/>
     <TextBlock Text="Bフレーム=0 / 先読み=0。Native CodecとD3D11直接描画は未実装です。GPUモードは実機検証が必要です。" Foreground="#A8BACD" Margin="0,10"/>
