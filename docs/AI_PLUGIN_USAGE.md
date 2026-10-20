@@ -23,6 +23,7 @@
 |H264/H265符号化・復号化|`codec.ffmpeg` + FFmpeg 8.1 shared。GPU可否は`ICodecProbe`で実測|
 |GPU直接表示|`output.winui.d3d11` + `Decoder=d3d11va-direct`。WinUIホストが必要|
 |FFmpeg不要の映像診断|`input.test` + `codec.raw` + `transport.udp`, `Codec=Bgra`。ST 2110ではない|
+|SRT/RTMP(S)|`transport.ffmpeg` + `IMediaTransportPlugin`。CoreのSenderSession/ReceiverSessionとは別の契約。`docs/MEDIA_TRANSPORT.md`を参照|
 
 ## 守る契約
 

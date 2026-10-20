@@ -29,5 +29,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: WinUI-verification
-          path: artifacts/ui-smoke/
+          path: |
+            artifacts/ui-smoke/**/*.json
+            artifacts/ui-smoke/**/*.png
+            artifacts/ui-smoke/**/*.log
           if-no-files-found: warn

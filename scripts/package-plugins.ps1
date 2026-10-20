@@ -24,7 +24,7 @@ try {
         if(-not (Test-Path "$target/$($dir.Name).dll") -or -not (Test-Path "$target/$($dir.Name).deps.json")){throw "Incomplete plugin: $($dir.Name)"}
         $ids=@(Get-ChildItem "src/$($dir.Name)" -Filter *.cs | ForEach-Object {
             $content=Get-Content $_.FullName -Raw
-            foreach($m in [regex]::Matches($content,'PluginInfo Info\s*=>\s*new\("([^"]+)","([^"]+)","([^"]+)"')) {
+            foreach($m in [regex]::Matches($content,'PluginInfo Info\s*=>\s*new\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"')) {
                 [ordered]@{id=$m.Groups[1].Value;name=$m.Groups[2].Value;version=$m.Groups[3].Value;apiVersion=1}
             }
         })
@@ -34,7 +34,7 @@ try {
     Copy-Item docs/PLUGIN_BUNDLE_GUIDE.md "$bundle/README.md"
     Copy-Item docs/AI_PLUGIN_USAGE.md "$bundle/AI_README.md"
     Copy-Item docs/plugin-usage.json "$bundle/plugin-usage.json"
-    Copy-Item PLUGIN_API.md,ARCHITECTURE.md,THIRD_PARTY.md "$bundle/docs"
+    Copy-Item PLUGIN_API.md,ARCHITECTURE.md,THIRD_PARTY.md,MEDIA_TRANSPORT.md "$bundle/docs"
     Copy-Item docs/GPU_RENDERING.md,docs/AUDIO_IMPLEMENTATION_PLAN.md,docs/ST2110_MIGRATION.md "$bundle/docs"
     Copy-Item docs/PLUGIN_BUNDLE_GUIDE.md,docs/AI_PLUGIN_USAGE.md "$bundle/docs"
     # PLUGIN_API.md lives at repository root but under docs/ in the bundle.

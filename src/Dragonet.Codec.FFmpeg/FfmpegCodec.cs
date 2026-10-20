@@ -2,7 +2,9 @@ using System.Diagnostics;
 using Dragonet.Sdk;
 using FFmpeg.AutoGen;
 namespace Dragonet.Codec.FFmpeg;
-public sealed partial class FfmpegCodec : PluginBase,ICodecPlugin,ICodecProbe {
+public sealed partial class FfmpegCodec : PluginBase,ICodecPlugin,ICodecProbe,IProcessingTelemetry {
+    public event Action<ProcessingTiming>? ProcessingMeasured;
+    private void Measure(string stage,long start)=>ProcessingMeasured?.Invoke(new(stage,Stopwatch.GetElapsedTime(start).TotalMilliseconds));
     private nint encoder,decoder,input,output,packet,encodeScale,decodeScale,hwFrame;
     private CodecId decodeCodec;private string decoderMode="software";private int decoderThreads=1,encoderThreads=1;
     private EncoderTuning tuning=new();
@@ -75,19 +77,23 @@ public sealed partial class FfmpegCodec : PluginBase,ICodecPlugin,ICodecProbe {
     }
     public ValueTask<VideoFrame?> EncodeAsync(VideoFrame raw,CancellationToken token) {
         token.ThrowIfCancellationRequested();long start=Stopwatch.GetTimestamp();
-        try {var f=Encode(raw);Metrics.Add("encoded_frames");if(Settings.Get("encoder").EndsWith("_nvenc") || Settings.Get("encoder").EndsWith("_qsv") || Settings.Get("encoder").EndsWith("_amf")){Metrics.Add("gpu_encoded_frames");Metrics.Add("gpu_upload_frames");}Metrics.Time("encode_ms",Stopwatch.GetElapsedTime(start).TotalMilliseconds);return ValueTask.FromResult<VideoFrame?>(f);}
+        try {var f=Encode(raw);Metrics.Add("encoded_frames");if(Settings.Get("encoder").EndsWith("_nvenc") || Settings.Get("encoder").EndsWith("_qsv") || Settings.Get("encoder").EndsWith("_amf")){Metrics.Add("gpu_encoded_frames");Metrics.Add("gpu_upload_frames");}Metrics.Time("encode_ms",Stopwatch.GetElapsedTime(start).TotalMilliseconds);Measure("codec_total",start);return ValueTask.FromResult<VideoFrame?>(f);}
         catch(Exception e){LastError=e.Message;throw;}
     }
     private unsafe VideoFrame Encode(VideoFrame raw) {
         if(raw.Buffer.Kind!=MemoryKind.Cpu || raw.Metadata.Codec!=CodecId.Bgra || raw.Metadata.Width!=Settings.Format.Width || raw.Metadata.Height!=Settings.Format.Height || raw.Buffer.Length!=Settings.Format.Width*Settings.Format.Height*4)throw new ArgumentException("Matching BGRA CPU input required.");
         EnsureEncoder();var f=(AVFrame*)input;var ctx=(AVCodecContext*)encoder;var p=(AVPacket*)packet;
         NativeRuntime.Check(ffmpeg.av_frame_make_writable(f));
+        long colorAt=Stopwatch.GetTimestamp();
         fixed(byte* src=raw.Buffer.CpuMemory.Span) {
             byte*[] sources=[src,null,null,null];int[] strides=[raw.Metadata.Width*4,0,0,0];
             if(ffmpeg.sws_scale((SwsContext*)encodeScale,sources,strides,0,raw.Metadata.Height,f->data,f->linesize)!=raw.Metadata.Height)throw new InvalidOperationException("Incomplete color conversion.");
         }
+        Measure("codec_color_convert",colorAt);
+        long encodeAt=Stopwatch.GetTimestamp();
         f->pts=checked((long)raw.Metadata.FrameId);NativeRuntime.Check(ffmpeg.avcodec_send_frame(ctx,f));
         NativeRuntime.Check(ffmpeg.avcodec_receive_packet(ctx,p));
+        Measure("video_encode",encodeAt);
         try {
             if(p->size<=0 || p->size>8*1024*1024)throw new InvalidOperationException("Encoded packet exceeds transport limit.");
             var b=new PooledBuffer(p->size);new ReadOnlySpan<byte>(p->data,p->size).CopyTo(b.CpuMemory.Span);
@@ -110,25 +116,30 @@ public sealed partial class FfmpegCodec : PluginBase,ICodecPlugin,ICodecProbe {
     }
     public ValueTask<VideoFrame?> DecodeAsync(VideoFrame encoded,CancellationToken token) {
         token.ThrowIfCancellationRequested();long start=Stopwatch.GetTimestamp();
-        try {var frame=Decode(encoded);if(frame!=null)Metrics.Add("decoded_frames");Metrics.Time("decode_ms",Stopwatch.GetElapsedTime(start).TotalMilliseconds);return ValueTask.FromResult(frame);}
+        try {var frame=Decode(encoded);if(frame!=null)Metrics.Add("decoded_frames");Metrics.Time("decode_ms",Stopwatch.GetElapsedTime(start).TotalMilliseconds);Measure("codec_total",start);return ValueTask.FromResult(frame);}
         catch(Exception e){LastError=e.Message;throw;}
     }
     private unsafe VideoFrame? Decode(VideoFrame encoded) {
         if(encoded.Metadata.Codec is not (CodecId.H264 or CodecId.H265))throw new NotSupportedException("H.264/H.265 only.");
+        long decodeAt=Stopwatch.GetTimestamp();
         EnsureDecoder(encoded.Metadata.Codec);var ctx=(AVCodecContext*)decoder;var p=ffmpeg.av_packet_alloc();if(p==null)throw new OutOfMemoryException();
         try {
             NativeRuntime.Check(ffmpeg.av_new_packet(p,encoded.Buffer.Length));encoded.Buffer.CpuMemory.Span.CopyTo(new Span<byte>(p->data,p->size));
             p->pts=checked((long)encoded.Metadata.FrameId);NativeRuntime.Check(ffmpeg.avcodec_send_packet(ctx,p));
         } finally {ffmpeg.av_packet_free(&p);}
         var f=(AVFrame*)output;ffmpeg.av_frame_unref(f);int status=ffmpeg.avcodec_receive_frame(ctx,f);
+        Measure("video_decode",decodeAt);
         if(status==ffmpeg.AVERROR(ffmpeg.EAGAIN))return null;NativeRuntime.Check(status);
         try {
             if(f->width!=encoded.Metadata.Width || f->height!=encoded.Metadata.Height)throw new InvalidOperationException("Decoded dimensions disagree with packet metadata.");
             if((AVPixelFormat)f->format==AVPixelFormat.AV_PIX_FMT_D3D11) {
                 Metrics.Add("gpu_decoded_frames");
                 if(decoderMode=="d3d11va-direct"){Metrics.Add("gpu_texture_frames");return new(new D3D11Buffer(f),encoded.Metadata with{Codec=CodecId.Bgra});}
+                long transferAt=Stopwatch.GetTimestamp();
                 var cpu=(AVFrame*)hwFrame;ffmpeg.av_frame_unref(cpu);NativeRuntime.Check(ffmpeg.av_hwframe_transfer_data(cpu,f,0));f=cpu;Metrics.Add("gpu_readback_frames");
+                Measure("gpu_readback",transferAt);
             } else if(decoderMode.StartsWith("d3d11va"))throw new InvalidOperationException("Requested GPU decoding fell back to CPU; select software explicitly.");
+            long colorAt=Stopwatch.GetTimestamp();
             decodeScale=(nint)ffmpeg.sws_getCachedContext((SwsContext*)decodeScale,f->width,f->height,(AVPixelFormat)f->format,f->width,f->height,AVPixelFormat.AV_PIX_FMT_BGRA,(int)SwsFlags.SWS_FAST_BILINEAR,null,null,null);
             if(decodeScale==0)throw new InvalidOperationException("Pixel converter unavailable.");
             var b=new PooledBuffer(checked(f->width*f->height*4));
@@ -136,6 +147,7 @@ public sealed partial class FfmpegCodec : PluginBase,ICodecPlugin,ICodecProbe {
                 byte*[] dest=[dst,null,null,null];int[] strides=[f->width*4,0,0,0];
                 if(ffmpeg.sws_scale((SwsContext*)decodeScale,f->data,f->linesize,0,f->height,dest,strides)!=f->height)throw new InvalidOperationException("Incomplete decoded frame.");
             }
+            Measure("codec_color_convert",colorAt);
             Metrics.Add("cpu_bgra_bytes",b.Length);return new(b,encoded.Metadata with {Codec=CodecId.Bgra});}catch{b.Dispose();throw;}
         } finally {ffmpeg.av_frame_unref((AVFrame*)output);}
     }

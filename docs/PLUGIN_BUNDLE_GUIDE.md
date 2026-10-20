@@ -2,6 +2,8 @@
 
 このパッケージは、映像・多チャンネル音声の取得、圧縮、RTP送受信、表示・再生の実装を、.NETプラグインDLLとして組み込むためのものです。単一のネイティブDLLではありません。C#ホストからSDK/Coreを参照し、必要なプラグインを読み込みます。AIに渡す場合は、まず `AI_README.md`、次に `bundle-manifest.json` と `plugin-usage.json` を読ませてください。
 
+GitHubにはソースと資料を保存し、ビルド済みDLL・EXE・ZIPは公開しません。必要なパッケージはローカルでビルドします。SRT/RTMP(S)用の `transport.ffmpeg` もFFmpeg DLL内に含まれますが、RTPのCore Sessionとは別の `IMediaTransportPlugin` 契約です。詳細は `docs/MEDIA_TRANSPORT.md` を参照してください。
+
 ## 動作条件と配置
 
 - Windows x64、.NET 10。開発サンプルのビルドには.NET 10 SDKが必要です。
