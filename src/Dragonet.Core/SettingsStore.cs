@@ -6,6 +6,18 @@ public record AppSettings {
     public int SendPort {get;init;}=5000; public int ReceivePort {get;init;}=5000;
     public int PacingBps {get;init;}=900_000_000;
     public int JitterMs {get;init;}=30; public string Codec {get;init;}="H264";
+    public int RtpFrameBytes {get;init;}=131072;
+    public int RtpPayloadType {get;init;}=96;public string RtpParameterSets {get;init;}="";
+    public int RtpAudioPayloadType {get;init;}=97;
+    public string RtpAudioEncoding {get;init;}="L24";
+    public int RtpAudioChannels {get;init;}=1;
+    public int AudioMonitorPair {get;init;}=0;public double AudioGainDb {get;init;}=0;public bool AudioMute {get;init;}=false;public bool AudioOnly {get;init;}=false;public string AudioChannelOrder {get;init;}="";
+    public int AudioSendPort {get;init;}=0; public int AudioReceivePort {get;init;}=0;
+    public string AudioDestination {get;init;}="";
+    public string ReceiveGroup {get;init;}="";public string AudioReceiveGroup {get;init;}="";
+    public string LocalInterface {get;init;}="";
+    public string AudioInputDevice {get;init;}="";public string AudioOutputDevice {get;init;}="";
+    public string RtpClockMode {get;init;}="local";public string PtpMasterAddress {get;init;}="";public int PtpDomain {get;init;}=127;public string PtpExpectedIdentity {get;init;}="";
     public int EncoderThreads {get;init;}=1; public int DecoderThreads {get;init;}=1;
     public bool AudioEnabled {get;init;}=false;
     public int AudioBufferMs {get;init;}=80;
@@ -17,6 +29,7 @@ public record AppSettings {
     public string ReceiveTransportId {get;init;}="transport.udp";public string Device {get;init;}="Moving test pattern";
     public string OutputId {get;init;}="output.winui";public string SourcePath {get;init;}="";
     public string NativePath {get;init;}="";
+    public string CaptureFormatId {get;init;}="";
 }
 public static class SettingsStore {
     public static async Task SaveAsync(string path,AppSettings settings) {

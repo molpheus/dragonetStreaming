@@ -1,0 +1,17 @@
+{
+  "AudioOnly": true,
+  "AudioEnabled": true,
+  "TransportId": "transport.rtp2110",
+  "ReceiveTransportId": "transport.rtp2110",
+  "Codec": "H264",
+  "RtpAudioChannels": 8,
+  "RtpAudioEncoding": "L24",
+  "AudioChannelOrder": "SMPTE2110.(SGRP,SGRP)",
+  "AudioMonitorPair": -1,
+  "Destination": "127.0.0.1",
+  "SendPort": 18500,
+  "ReceivePort": 18500,
+  "AudioSendPort": 18502,
+  "AudioReceivePort": 18502,
+  "RtpClockMode": "local"
+}

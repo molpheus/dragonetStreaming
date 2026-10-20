@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <BundleRoot Condition="'$(BundleRoot)' == '' and Exists('$(MSBuildThisFileDirectory)../../lib/Dragonet.Sdk.dll')">$(MSBuildThisFileDirectory)../..</BundleRoot>
+    <BundleRoot Condition="'$(BundleRoot)' == ''">$(MSBuildThisFileDirectory)../../artifacts/Dragonet.PluginBundle</BundleRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Dragonet.Sdk"><HintPath>$(BundleRoot)/lib/Dragonet.Sdk.dll</HintPath></Reference>
+    <Reference Include="Dragonet.Core"><HintPath>$(BundleRoot)/lib/Dragonet.Core.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

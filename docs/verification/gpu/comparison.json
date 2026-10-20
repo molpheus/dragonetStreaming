@@ -1,0 +1,93 @@
+[
+  {
+    "txError": null,
+    "cpuSeconds": 7.5625,
+    "name": "cpu",
+    "rxError": null,
+    "frames": 149,
+    "validation": "decoded CPU BGRA checksum",
+    "decoder": "software",
+    "wallSeconds": 5.4000904,
+    "exitCode": 0,
+    "codec": "H264",
+    "encoder": "libx264"
+  },
+  {
+    "txError": null,
+    "cpuSeconds": 8.046875,
+    "name": "nvenc-cpu",
+    "rxError": null,
+    "frames": 149,
+    "validation": "decoded CPU BGRA checksum",
+    "decoder": "software",
+    "wallSeconds": 5.5167076,
+    "exitCode": 0,
+    "codec": "H264",
+    "encoder": "h264_nvenc"
+  },
+  {
+    "txError": null,
+    "cpuSeconds": 8.640625,
+    "name": "nvenc-readback",
+    "rxError": null,
+    "frames": 144,
+    "validation": "decoded CPU BGRA checksum",
+    "decoder": "d3d11va",
+    "wallSeconds": 5.5479444,
+    "exitCode": 0,
+    "codec": "H264",
+    "encoder": "h264_nvenc"
+  },
+  {
+    "txError": null,
+    "cpuSeconds": 7.40625,
+    "name": "nvenc-direct",
+    "rxError": null,
+    "frames": 145,
+    "validation": "GPU texture descriptors; no pixel readback or GUI display in this run",
+    "decoder": "d3d11va-direct",
+    "wallSeconds": 5.5390257,
+    "exitCode": 0,
+    "codec": "H264",
+    "encoder": "h264_nvenc"
+  },
+  {
+    "txError": null,
+    "cpuSeconds": 7.21875,
+    "name": "hevc-direct",
+    "rxError": null,
+    "frames": 145,
+    "validation": "GPU texture descriptors; no pixel readback or GUI display in this run",
+    "decoder": "d3d11va-direct",
+    "wallSeconds": 5.5410622,
+    "exitCode": 0,
+    "codec": "H265",
+    "encoder": "hevc_nvenc"
+  },
+  {
+    "txError": null,
+    "cpuSeconds": 7.859375,
+    "name": "qsv-direct",
+    "rxError": null,
+    "frames": 137,
+    "validation": "GPU texture descriptors; no pixel readback or GUI display in this run",
+    "decoder": "d3d11va-direct",
+    "wallSeconds": 6.1693864,
+    "exitCode": 0,
+    "codec": "H264",
+    "encoder": "h264_qsv"
+  },
+  {
+    "txError": null,
+    "cpuSeconds": 7.984375,
+    "name": "hevc-qsv-direct",
+    "rxError": null,
+    "frames": 137,
+    "validation": "GPU texture descriptors; no pixel readback or GUI display in this run",
+    "decoder": "d3d11va-direct",
+    "wallSeconds": 6.1541358,
+    "exitCode": 0,
+    "codec": "H265",
+    "encoder": "hevc_qsv"
+  }
+]

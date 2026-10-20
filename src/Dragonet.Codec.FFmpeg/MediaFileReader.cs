@@ -13,22 +13,23 @@ internal sealed unsafe class MediaFileReader : IDisposable {
     private bool sentFlush,finished,flushedAudio,haveAudioTime,limitVideo;private long nextVideoUs,lastVideoUs=-1;
     private int inputRate,inputChannels;private AVSampleFormat inputSampleFormat;
     private long audioBaseUs,audioSamples;private ulong audioSequence;
-    private byte[] partial=new byte[AudioFormat.PacketBytes];private int partialUsed;private long partialPts;
+    private readonly AudioPcmFormat audioFormat;private byte[] partial;private int partialUsed;private long partialPts;
     public VideoFormat Format {get;}
     public bool HasAudio {get;}
-    public MediaFileReader(string path,bool audio,int threads) {
-        this.audio=audio;
+    public MediaFileReader(string path,bool audio,int threads,AudioPcmFormat? pcmFormat=null) {
+        this.audio=audio;audioFormat=pcmFormat??AudioPcmFormat.Mono16;partial=new byte[audioFormat.PacketBytes];
         try {
             AVFormatContext* opened=null;NativeRuntime.Check(ffmpeg.avformat_open_input(&opened,path,null,null));format=opened;
             NativeRuntime.Check(ffmpeg.avformat_find_stream_info(format,null));
             int videoIndex=ffmpeg.av_find_best_stream(format,AVMediaType.AVMEDIA_TYPE_VIDEO,-1,-1,null,0);
-            if(videoIndex<0)throw new InvalidDataException("映像トラックが含まれる動画ファイルを選択してください。");
+            if(videoIndex<0 && !audio)throw new InvalidDataException("映像トラックが含まれる動画ファイルを選択してください。");
             int audioIndex=ffmpeg.av_find_best_stream(format,AVMediaType.AVMEDIA_TYPE_AUDIO,-1,videoIndex,null,0);HasAudio=audioIndex>=0;
-            var videoStream=format->streams[videoIndex];var parameters=videoStream->codecpar;
+            if(videoIndex>=0){var videoStream=format->streams[videoIndex];var parameters=videoStream->codecpar;
             if(parameters->width<16 || parameters->height<16 || parameters->width>3840 || parameters->height>2160)
                 throw new NotSupportedException("動画ファイルの解像度は16〜3840 × 16〜2160に対応しています。");
             var fps=ffmpeg.av_guess_frame_rate(format,videoStream,null);double rate=fps.num>0 && fps.den>0?(double)fps.num/fps.den:30;
             Format=new(parameters->width&~1,parameters->height&~1,Math.Clamp((int)Math.Round(rate),1,60));Format.Validate();limitVideo=rate>60;
+            }else Format=new(16,16,30);
             originUs=format->start_time;
             if(originUs==ffmpeg.AV_NOPTS_VALUE) {
                 long first=long.MaxValue;
@@ -98,7 +99,7 @@ internal sealed unsafe class MediaFileReader : IDisposable {
             if(!flushedAudio) {
                 flushedAudio=true;
                 if(resampler!=null)while(ConvertSamples(null,0)>0){}
-                if(partialUsed>0){audioPackets.Enqueue(new(0,++audioSequence,partialPts,Stopwatch.Frequency,partial));partial=new byte[AudioFormat.PacketBytes];partialUsed=0;}
+                if(partialUsed>0){audioPackets.Enqueue(new(0,++audioSequence,partialPts,Stopwatch.Frequency,partial){Format=audioFormat});partial=new byte[audioFormat.PacketBytes];partialUsed=0;}
             }
             break;
         }
@@ -108,10 +109,10 @@ internal sealed unsafe class MediaFileReader : IDisposable {
         int rate=frame->sample_rate,channels=frame->ch_layout.nb_channels;var sampleFormat=(AVSampleFormat)frame->format;
         if(rate<8000 || rate>384000 || channels<1 || channels>32)throw new NotSupportedException("Unsupported file audio format.");
         if(resampler==null) {
-            var mono=new AVChannelLayout();ffmpeg.av_channel_layout_default(&mono,AudioFormat.Channels);
+            var mono=new AVChannelLayout();ffmpeg.av_channel_layout_default(&mono,audioFormat.Channels);
             try {
                 SwrContext* created=null;
-                NativeRuntime.Check(ffmpeg.swr_alloc_set_opts2(&created,&mono,AVSampleFormat.AV_SAMPLE_FMT_S16,AudioFormat.SampleRate,&frame->ch_layout,sampleFormat,rate,0,null));
+                NativeRuntime.Check(ffmpeg.swr_alloc_set_opts2(&created,&mono,audioFormat.Bits==24?AVSampleFormat.AV_SAMPLE_FMT_S32:AVSampleFormat.AV_SAMPLE_FMT_S16,AudioFormat.SampleRate,&frame->ch_layout,sampleFormat,rate,0,null));
                 resampler=created;NativeRuntime.Check(ffmpeg.swr_init(resampler));
             } finally {ffmpeg.av_channel_layout_uninit(&mono);}
             inputRate=rate;inputChannels=channels;inputSampleFormat=sampleFormat;
@@ -119,7 +120,7 @@ internal sealed unsafe class MediaFileReader : IDisposable {
         long pts=FrameTime(haveAudioTime?audioBaseUs+audioSamples*1_000_000/AudioFormat.SampleRate:0);
         long delay=ffmpeg.swr_get_delay(resampler,inputRate)*1_000_000/inputRate;
         if(!haveAudioTime || Math.Abs(pts-delay-(audioBaseUs+audioSamples*1_000_000/AudioFormat.SampleRate))>100_000) {
-            if(haveAudioTime){ffmpeg.swr_close(resampler);NativeRuntime.Check(ffmpeg.swr_init(resampler));delay=0;partialUsed=0;partial=new byte[AudioFormat.PacketBytes];}
+            if(haveAudioTime){ffmpeg.swr_close(resampler);NativeRuntime.Check(ffmpeg.swr_init(resampler));delay=0;partialUsed=0;partial=new byte[audioFormat.PacketBytes];}
             audioBaseUs=pts-delay;audioSamples=0;haveAudioTime=true;
         }
         ConvertSamples(frame->extended_data,frame->nb_samples);
@@ -127,17 +128,18 @@ internal sealed unsafe class MediaFileReader : IDisposable {
     private int ConvertSamples(byte** source,int samples) {
         int capacity=checked((int)ffmpeg.av_rescale_rnd(ffmpeg.swr_get_delay(resampler,inputRate)+samples,AudioFormat.SampleRate,inputRate,AVRounding.AV_ROUND_UP)+32);
         if(capacity>AudioFormat.SampleRate*2)throw new InvalidDataException("File audio frame is too large.");
-        var data=new byte[capacity*2];int converted;
+        var data=new byte[capacity*audioFormat.Channels*(audioFormat.Bits==24?4:2)];int converted;
         fixed(byte* destination=data) {
             byte** output=stackalloc byte*[1];output[0]=destination;
             converted=ffmpeg.swr_convert(resampler,output,capacity,source,samples);NativeRuntime.Check(converted);
         }
         int skip=audioBaseUs<0?checked((int)Math.Clamp((long)Math.Ceiling(-audioBaseUs*AudioFormat.SampleRate/1_000_000.0)-audioSamples,0,converted)):0;
-        int offset=skip*2,length=converted*2;
+        if(audioFormat.Bits==24){var packed=new byte[converted*audioFormat.BlockAlign];for(int i=0;i<converted*audioFormat.Channels;i++)audioFormat.Write(packed.AsSpan(i*3),System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(i*4))>>8);data=packed;}
+        int offset=skip*audioFormat.BlockAlign,length=converted*audioFormat.BlockAlign;
         while(offset<length) {
-            if(partialUsed==0)partialPts=Math.Max(0,audioBaseUs+(audioSamples+offset/2)*1_000_000/AudioFormat.SampleRate);
+            if(partialUsed==0)partialPts=Math.Max(0,audioBaseUs+(audioSamples+offset/audioFormat.BlockAlign)*1_000_000/AudioFormat.SampleRate);
             int count=Math.Min(partial.Length-partialUsed,length-offset);data.AsSpan(offset,count).CopyTo(partial.AsSpan(partialUsed));partialUsed+=count;offset+=count;
-            if(partialUsed==partial.Length){audioPackets.Enqueue(new(0,++audioSequence,partialPts,Stopwatch.Frequency,partial));partial=new byte[AudioFormat.PacketBytes];partialUsed=0;}
+            if(partialUsed==partial.Length){audioPackets.Enqueue(new(0,++audioSequence,partialPts,Stopwatch.Frequency,partial){Format=audioFormat});partial=new byte[audioFormat.PacketBytes];partialUsed=0;}
         }
         audioSamples+=converted;return converted;
     }

@@ -1,0 +1,100 @@
+[
+  {
+    "Codec": "H264",
+    "Mode": "libx264",
+    "Available": true,
+    "Detail": "3 frames encoded by requested encoder",
+    "Milliseconds": 85.3216
+  },
+  {
+    "Codec": "H264",
+    "Mode": "h264_nvenc",
+    "Available": true,
+    "Detail": "3 frames encoded by requested encoder",
+    "Milliseconds": 96.4603
+  },
+  {
+    "Codec": "H264",
+    "Mode": "h264_qsv",
+    "Available": true,
+    "Detail": "3 frames encoded by requested encoder",
+    "Milliseconds": 730.5359
+  },
+  {
+    "Codec": "H264",
+    "Mode": "h264_amf",
+    "Available": false,
+    "Detail": "AMD AMF runtime (amfrt64.dll) is not installed.",
+    "Milliseconds": 1.6142
+  },
+  {
+    "Codec": "H264",
+    "Mode": "software",
+    "Available": true,
+    "Detail": "3 frames decoded by requested mode",
+    "Milliseconds": 9.5926
+  },
+  {
+    "Codec": "H264",
+    "Mode": "d3d11va",
+    "Available": true,
+    "Detail": "3 frames decoded by requested mode",
+    "Milliseconds": 152.1656
+  },
+  {
+    "Codec": "H264",
+    "Mode": "d3d11va-direct",
+    "Available": true,
+    "Detail": "3 frames decoded by requested mode",
+    "Milliseconds": 136.5131
+  },
+  {
+    "Codec": "H265",
+    "Mode": "libx265",
+    "Available": true,
+    "Detail": "3 frames encoded by requested encoder",
+    "Milliseconds": 13.5326
+  },
+  {
+    "Codec": "H265",
+    "Mode": "hevc_nvenc",
+    "Available": true,
+    "Detail": "3 frames encoded by requested encoder",
+    "Milliseconds": 68.5772
+  },
+  {
+    "Codec": "H265",
+    "Mode": "hevc_qsv",
+    "Available": true,
+    "Detail": "3 frames encoded by requested encoder",
+    "Milliseconds": 630.9579
+  },
+  {
+    "Codec": "H265",
+    "Mode": "hevc_amf",
+    "Available": false,
+    "Detail": "AMD AMF runtime (amfrt64.dll) is not installed.",
+    "Milliseconds": 1.2802
+  },
+  {
+    "Codec": "H265",
+    "Mode": "software",
+    "Available": true,
+    "Detail": "3 frames decoded by requested mode",
+    "Milliseconds": 13.8018
+  },
+  {
+    "Codec": "H265",
+    "Mode": "d3d11va",
+    "Available": true,
+    "Detail": "3 frames decoded by requested mode",
+    "Milliseconds": 144.9202
+  },
+  {
+    "Codec": "H265",
+    "Mode": "d3d11va-direct",
+    "Available": true,
+    "Detail": "3 frames decoded by requested mode",
+    "Milliseconds": 140.7436
+  }
+]

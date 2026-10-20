@@ -2,7 +2,7 @@ using System.Diagnostics;
 using Dragonet.Sdk;
 using FFmpeg.AutoGen;
 namespace Dragonet.Codec.FFmpeg;
-public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
+public sealed partial class FfmpegCodec : PluginBase,ICodecPlugin,ICodecProbe {
     private nint encoder,decoder,input,output,packet,encodeScale,decodeScale,hwFrame;
     private CodecId decodeCodec;private string decoderMode="software";private int decoderThreads=1,encoderThreads=1;
     private EncoderTuning tuning=new();
@@ -10,7 +10,7 @@ public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
     // Native presence is validated at initialization; hardware is validated by avcodec_open2.
     public override IReadOnlyList<Capability> Capabilities=>[new("H.264 / H.265",true,"Native FFmpeg 8.1 libraries required; availability verified at start"),
         new("Software encode/decode",true,"libx264 / libx265 when included in native build"),new("GPU encoding",true,"Explicit NVENC/QSV/AMF selection; start fails if unavailable"),
-        new("D3D11VA decode",OperatingSystem.IsWindows(),"GPU decode with CPU transfer; no zero-copy rendering"),new("B-frames/lookahead",false,"Initial one-frame API requires B=0 and lookahead=0")];
+        new("D3D11VA decode",OperatingSystem.IsWindows(),"GPU decode with CPU readback or retained D3D11 texture for direct GPU preview"),new("B-frames/lookahead",false,"Initial one-frame API requires B=0 and lookahead=0")];
     public override ValueTask InitializeAsync(PluginSettings settings,CancellationToken token=default) {
         if(!int.TryParse(settings.Get("encoderThreads","1"),out int encodeThreads) || encodeThreads<0 || encodeThreads>64)
             throw new ArgumentOutOfRangeException("encoderThreads","Encoder threads must be 0 (auto) or 1..64.");
@@ -23,8 +23,8 @@ public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
         decoderThreads=threads;
         encoderThreads=encodeThreads;
         decoderMode=settings.Get("decoder","software");
-        if(decoderMode!="software" && decoderMode!="d3d11va")throw new NotSupportedException("Decoder must be software or d3d11va.");
-        if(decoderMode=="d3d11va" && !OperatingSystem.IsWindows())throw new PlatformNotSupportedException("D3D11VA requires Windows.");
+        if(decoderMode is not("software" or "d3d11va" or "d3d11va-direct"))throw new NotSupportedException("Decoder must be software, d3d11va or d3d11va-direct.");
+        if(decoderMode.StartsWith("d3d11va") && !OperatingSystem.IsWindows())throw new PlatformNotSupportedException("D3D11VA requires Windows.");
         if(settings.Int("bframes",0)!=0 || settings.Int("lookahead",0)!=0)throw new NotSupportedException("B-frames and lookahead must be zero.");
         if(settings.Int("bitrate",8_000_000)<100_000 || settings.Int("bitrate",8_000_000)>800_000_000)throw new ArgumentOutOfRangeException(nameof(settings));
         return base.InitializeAsync(settings,token);
@@ -37,6 +37,10 @@ public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
     private unsafe void EnsureEncoder() {
         if(encoder!=0)return;var format=Settings.Format;
         string name=Settings.Get("encoder",format.Codec==CodecId.H265?"libx265":"libx264");
+        if(OperatingSystem.IsWindows() && name.EndsWith("_amf")) {
+            if(!System.Runtime.InteropServices.NativeLibrary.TryLoad("amfrt64.dll",out nint amf))throw new NotSupportedException("AMD AMF runtime (amfrt64.dll) is not installed.");
+            System.Runtime.InteropServices.NativeLibrary.Free(amf);
+        }
         var codec=ffmpeg.avcodec_find_encoder_by_name(name);if(codec==null)throw new NotSupportedException($"Encoder not installed: {name}");
         if(codec->id!=(format.Codec==CodecId.H265?AVCodecID.AV_CODEC_ID_HEVC:AVCodecID.AV_CODEC_ID_H264))throw new InvalidOperationException("Selected encoder and codec disagree.");
         var ctx=ffmpeg.avcodec_alloc_context3(codec);if(ctx==null)throw new OutOfMemoryException();
@@ -58,7 +62,7 @@ public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
                 ffmpeg.av_dict_set(&opts,"x265-params",$"repeat-headers=1:bframes=0:rc-lookahead=0:pools={pool}:frame-threads=1:wpp={(encoderThreads==1?0:1)}:log-level=error",0);
             }
             else if(name.EndsWith("_nvenc",StringComparison.Ordinal)){ctx->pix_fmt=AVPixelFormat.AV_PIX_FMT_NV12;ffmpeg.av_dict_set(&opts,"preset","p1",0);ffmpeg.av_dict_set(&opts,"tune","ull",0);ffmpeg.av_dict_set(&opts,"zerolatency","1",0);ffmpeg.av_dict_set(&opts,"rc-lookahead","0",0);ffmpeg.av_dict_set(&opts,"delay","0",0);}
-            else if(name.EndsWith("_qsv",StringComparison.Ordinal)){ctx->pix_fmt=AVPixelFormat.AV_PIX_FMT_NV12;ffmpeg.av_dict_set(&opts,"async_depth","1",0);ffmpeg.av_dict_set(&opts,"look_ahead","0",0);}
+            else if(name.EndsWith("_qsv",StringComparison.Ordinal)){ctx->pix_fmt=AVPixelFormat.AV_PIX_FMT_NV12;ffmpeg.av_dict_set(&opts,"async_depth","1",0);ffmpeg.av_dict_set(&opts,name.StartsWith("hevc_")?"look_ahead_depth":"look_ahead","0",0);}
             else if(name.EndsWith("_amf",StringComparison.Ordinal)){ctx->pix_fmt=AVPixelFormat.AV_PIX_FMT_NV12;ffmpeg.av_dict_set(&opts,"usage","ultralowlatency",0);}
             else throw new NotSupportedException("Unsupported encoder settings; use libx264/libx265 or *_nvenc/qsv/amf.");
             NativeRuntime.Check(ffmpeg.avcodec_open2(ctx,codec,&opts));
@@ -71,7 +75,7 @@ public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
     }
     public ValueTask<VideoFrame?> EncodeAsync(VideoFrame raw,CancellationToken token) {
         token.ThrowIfCancellationRequested();long start=Stopwatch.GetTimestamp();
-        try {var f=Encode(raw);Metrics.Add("encoded_frames");Metrics.Time("encode_ms",Stopwatch.GetElapsedTime(start).TotalMilliseconds);return ValueTask.FromResult<VideoFrame?>(f);}
+        try {var f=Encode(raw);Metrics.Add("encoded_frames");if(Settings.Get("encoder").EndsWith("_nvenc") || Settings.Get("encoder").EndsWith("_qsv") || Settings.Get("encoder").EndsWith("_amf")){Metrics.Add("gpu_encoded_frames");Metrics.Add("gpu_upload_frames");}Metrics.Time("encode_ms",Stopwatch.GetElapsedTime(start).TotalMilliseconds);return ValueTask.FromResult<VideoFrame?>(f);}
         catch(Exception e){LastError=e.Message;throw;}
     }
     private unsafe VideoFrame Encode(VideoFrame raw) {
@@ -99,7 +103,7 @@ public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
         ctx->thread_type=ffmpeg.FF_THREAD_SLICE;
         ctx->max_pixels=3840*2160;ctx->flags|=ffmpeg.AV_CODEC_FLAG_LOW_DELAY;
         try {
-            if(decoderMode=="d3d11va")NativeRuntime.Check(ffmpeg.av_hwdevice_ctx_create(&ctx->hw_device_ctx,AVHWDeviceType.AV_HWDEVICE_TYPE_D3D11VA,null,null,0));
+            if(decoderMode.StartsWith("d3d11va")){NativeRuntime.Check(ffmpeg.av_hwdevice_ctx_create(&ctx->hw_device_ctx,AVHWDeviceType.AV_HWDEVICE_TYPE_D3D11VA,null,null,0));ctx->get_format=hardwareFormat;}
             NativeRuntime.Check(ffmpeg.avcodec_open2(ctx,codec,null));
             output=(nint)ffmpeg.av_frame_alloc();hwFrame=(nint)ffmpeg.av_frame_alloc();if(output==0 || hwFrame==0)throw new OutOfMemoryException();
         } catch {FreeDecoder();throw;}
@@ -121,8 +125,10 @@ public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
         try {
             if(f->width!=encoded.Metadata.Width || f->height!=encoded.Metadata.Height)throw new InvalidOperationException("Decoded dimensions disagree with packet metadata.");
             if((AVPixelFormat)f->format==AVPixelFormat.AV_PIX_FMT_D3D11) {
-                var cpu=(AVFrame*)hwFrame;ffmpeg.av_frame_unref(cpu);NativeRuntime.Check(ffmpeg.av_hwframe_transfer_data(cpu,f,0));f=cpu;Metrics.Add("gpu_decoded_frames");
-            } else if(decoderMode=="d3d11va")throw new InvalidOperationException("Requested GPU decoding fell back to CPU; select software explicitly.");
+                Metrics.Add("gpu_decoded_frames");
+                if(decoderMode=="d3d11va-direct"){Metrics.Add("gpu_texture_frames");return new(new D3D11Buffer(f),encoded.Metadata with{Codec=CodecId.Bgra});}
+                var cpu=(AVFrame*)hwFrame;ffmpeg.av_frame_unref(cpu);NativeRuntime.Check(ffmpeg.av_hwframe_transfer_data(cpu,f,0));f=cpu;Metrics.Add("gpu_readback_frames");
+            } else if(decoderMode.StartsWith("d3d11va"))throw new InvalidOperationException("Requested GPU decoding fell back to CPU; select software explicitly.");
             decodeScale=(nint)ffmpeg.sws_getCachedContext((SwsContext*)decodeScale,f->width,f->height,(AVPixelFormat)f->format,f->width,f->height,AVPixelFormat.AV_PIX_FMT_BGRA,(int)SwsFlags.SWS_FAST_BILINEAR,null,null,null);
             if(decodeScale==0)throw new InvalidOperationException("Pixel converter unavailable.");
             var b=new PooledBuffer(checked(f->width*f->height*4));
@@ -130,7 +136,7 @@ public sealed class FfmpegCodec : PluginBase,ICodecPlugin {
                 byte*[] dest=[dst,null,null,null];int[] strides=[f->width*4,0,0,0];
                 if(ffmpeg.sws_scale((SwsContext*)decodeScale,f->data,f->linesize,0,f->height,dest,strides)!=f->height)throw new InvalidOperationException("Incomplete decoded frame.");
             }
-            return new(b,encoded.Metadata with {Codec=CodecId.Bgra});}catch{b.Dispose();throw;}
+            Metrics.Add("cpu_bgra_bytes",b.Length);return new(b,encoded.Metadata with {Codec=CodecId.Bgra});}catch{b.Dispose();throw;}
         } finally {ffmpeg.av_frame_unref((AVFrame*)output);}
     }
     public ValueTask ResetDecoderAsync() {FreeDecoder();Metrics.Add("decoder_resets");return ValueTask.CompletedTask;}

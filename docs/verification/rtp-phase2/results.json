@@ -1,0 +1,835 @@
+{
+  "runs": {
+    "h265-l16": {
+      "frames": 117,
+      "tx": [
+        {
+          "Seconds": 4.0320015,
+          "Counters": {
+            "audio_sent_packets": 799,
+            "input_frames": 120,
+            "sent_frames": 119
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0342806,
+          "Counters": {
+            "input_frames": 120
+          },
+          "Timings": {
+            "input_ms": {
+              "Samples": 120,
+              "Mean": 0.11916666666666664,
+              "Max": 0.7519,
+              "P95": 0.2027,
+              "P99": 0.4782
+            }
+          }
+        },
+        {
+          "Seconds": 4.0365277,
+          "Counters": {
+            "encoded_frames": 119
+          },
+          "Timings": {
+            "encode_ms": {
+              "Samples": 119,
+              "Mean": 3.1128050420168067,
+              "Max": 19.9497,
+              "P95": 15.5071,
+              "P99": 18.2787
+            }
+          }
+        },
+        {
+          "Seconds": 4.036551,
+          "Counters": {
+            "sent_packets": 15708,
+            "rtp_ip_bytes": 15597568,
+            "audio_sent_bytes": 431676,
+            "audio_sent_packets": 3997,
+            "sent_frames": 119,
+            "sent_bytes": 15157744
+          },
+          "Timings": {
+            "rtp_send_lateness_ms": {
+              "Samples": 15708,
+              "Mean": 5.450605957031251,
+              "Max": 22.9031,
+              "P95": 17.1751,
+              "P99": 18.9635
+            },
+            "st2110_21_software_cinst_packets": {
+              "Samples": 15708,
+              "Mean": 15.259765625,
+              "Max": 16,
+              "P95": 16,
+              "P99": 16
+            }
+          }
+        },
+        {
+          "Seconds": 4.0369429,
+          "Counters": {
+            "queue_dropped": 1
+          },
+          "Timings": {
+            "queue_ms": {
+              "Samples": 119,
+              "Mean": 4.536963025210085,
+              "Max": 28.7523,
+              "P95": 28.2883,
+              "P99": 28.5252
+            }
+          }
+        },
+        {
+          "Seconds": 4.0370006,
+          "Counters": {},
+          "Timings": {}
+        }
+      ],
+      "clock": "local-unsynchronized",
+      "txError": null,
+      "rxError": null,
+      "rx": [
+        {
+          "Seconds": 4.2288146,
+          "Counters": {
+            "audio_received_packets": 785,
+            "received_frames": 119,
+            "presented_frames": 117,
+            "dependency_resets": 1
+          },
+          "Timings": {
+            "av_sync_error_ms": {
+              "Samples": 117,
+              "Mean": 0.7919059829059829,
+              "Max": 1.999,
+              "P95": 1.872,
+              "P99": 1.964
+            },
+            "receive_to_present_ms": {
+              "Samples": 117,
+              "Mean": 77.59900341880342,
+              "Max": 84.488,
+              "P95": 84.3585,
+              "P99": 84.4206
+            }
+          }
+        },
+        {
+          "Seconds": 4.2296805,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_foreign_packets": 72,
+            "audio_received_bytes": 423900,
+            "received_frames": 119,
+            "received_bytes": 15157744,
+            "audio_rtp_received_packets": 3925,
+            "rtp_received_packets": 15708
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.2296695,
+          "Counters": {
+            "decoded_frames": 118,
+            "decoder_resets": 1
+          },
+          "Timings": {
+            "decode_ms": {
+              "Samples": 118,
+              "Mean": 0.5616974576271188,
+              "Max": 8.9511,
+              "P95": 2.5923,
+              "P99": 2.7178
+            }
+          }
+        },
+        {
+          "Seconds": 4.2320841,
+          "Counters": {
+            "displayed_frames": 117
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.2296728,
+          "Counters": {
+            "audio_received_packets": 785,
+            "audio_rendered_samples": 202560,
+            "audio_checksum": 47077679
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.22318,
+          "Counters": {},
+          "Timings": {
+            "queue_ms": {
+              "Samples": 118,
+              "Mean": 18.152500000000007,
+              "Max": 25.7063,
+              "P95": 24.8041,
+              "P99": 25.4474
+            }
+          }
+        }
+      ]
+    },
+    "multicast-av": {
+      "frames": 118,
+      "tx": [
+        {
+          "Seconds": 4.0324515,
+          "Counters": {
+            "audio_sent_packets": 799,
+            "input_frames": 120,
+            "sent_frames": 119
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0349299,
+          "Counters": {
+            "input_frames": 120
+          },
+          "Timings": {
+            "input_ms": {
+              "Samples": 120,
+              "Mean": 0.11027416666666669,
+              "Max": 0.6344,
+              "P95": 0.1271,
+              "P99": 0.3014
+            }
+          }
+        },
+        {
+          "Seconds": 4.0373953,
+          "Counters": {
+            "encoded_frames": 120
+          },
+          "Timings": {
+            "encode_ms": {
+              "Samples": 120,
+              "Mean": 0.7557741666666666,
+              "Max": 6.0635,
+              "P95": 1.1989,
+              "P99": 1.2821
+            }
+          }
+        },
+        {
+          "Seconds": 4.0374305,
+          "Counters": {
+            "sent_packets": 15772,
+            "rtp_ip_bytes": 15676129,
+            "audio_sent_bytes": 623688,
+            "audio_sent_packets": 3998,
+            "sent_frames": 119,
+            "sent_bytes": 15234513
+          },
+          "Timings": {
+            "rtp_send_lateness_ms": {
+              "Samples": 15772,
+              "Mean": 0.054695117187499906,
+              "Max": 1.4916,
+              "P95": 0.0609,
+              "P99": 0.4491
+            },
+            "st2110_21_software_cinst_packets": {
+              "Samples": 15772,
+              "Mean": 1.2255859375,
+              "Max": 6,
+              "P95": 3,
+              "P99": 5
+            }
+          }
+        },
+        {
+          "Seconds": 4.0378111,
+          "Counters": {},
+          "Timings": {
+            "queue_ms": {
+              "Samples": 120,
+              "Mean": 14.502825833333334,
+              "Max": 15.9804,
+              "P95": 15.2956,
+              "P99": 15.6478
+            }
+          }
+        },
+        {
+          "Seconds": 4.0378681,
+          "Counters": {},
+          "Timings": {}
+        }
+      ],
+      "clock": "local-unsynchronized",
+      "txError": null,
+      "rxError": null,
+      "rx": [
+        {
+          "Seconds": 4.68967,
+          "Counters": {
+            "audio_received_packets": 788,
+            "received_frames": 119,
+            "presented_frames": 118,
+            "dependency_resets": 1
+          },
+          "Timings": {
+            "av_sync_error_ms": {
+              "Samples": 118,
+              "Mean": 0.9491949152542374,
+              "Max": 1.982,
+              "P95": 1.861,
+              "P99": 1.947
+            },
+            "receive_to_present_ms": {
+              "Samples": 118,
+              "Mean": 69.46739830508474,
+              "Max": 71.9955,
+              "P95": 70.8643,
+              "P99": 71.4253
+            }
+          }
+        },
+        {
+          "Seconds": 4.6905812,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_foreign_packets": 58,
+            "audio_received_bytes": 614640,
+            "received_frames": 119,
+            "received_bytes": 15234513,
+            "audio_rtp_received_packets": 3940,
+            "rtp_received_packets": 15772
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.6905694,
+          "Counters": {
+            "decoded_frames": 119,
+            "decoder_resets": 1
+          },
+          "Timings": {
+            "decode_ms": {
+              "Samples": 119,
+              "Mean": 0.32637478991596647,
+              "Max": 8.4947,
+              "P95": 0.826,
+              "P99": 0.8821
+            }
+          }
+        },
+        {
+          "Seconds": 4.6929466,
+          "Counters": {
+            "displayed_frames": 118
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.6905719,
+          "Counters": {
+            "audio_received_packets": 788,
+            "audio_rendered_samples": 224640,
+            "audio_checksum": 47295204
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.6843722,
+          "Counters": {},
+          "Timings": {
+            "queue_ms": {
+              "Samples": 119,
+              "Mean": 3.7588991596638652,
+              "Max": 6.077,
+              "P95": 5.0072,
+              "P99": 5.5782
+            }
+          }
+        }
+      ]
+    },
+    "sdp-receive": {
+      "frames": 178,
+      "tx": null,
+      "clock": null,
+      "txError": null,
+      "rxError": null,
+      "rx": [
+        {
+          "Seconds": 8.1889874,
+          "Counters": {
+            "audio_received_packets": 1177,
+            "received_frames": 178,
+            "presented_frames": 178,
+            "dependency_resets": 1
+          },
+          "Timings": {
+            "av_sync_error_ms": {
+              "Samples": 178,
+              "Mean": 1.0085112359550559,
+              "Max": 1.997,
+              "P95": 1.932,
+              "P99": 1.984
+            },
+            "receive_to_present_ms": {
+              "Samples": 178,
+              "Mean": 62.9891550561798,
+              "Max": 67.3642,
+              "P95": 64.2564,
+              "P99": 65.2008
+            }
+          }
+        },
+        {
+          "Seconds": 8.1954371,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_foreign_packets": 63,
+            "audio_received_bytes": 918684,
+            "received_frames": 178,
+            "received_bytes": 45350840,
+            "audio_rtp_received_packets": 5889,
+            "rtp_received_packets": 46814
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 8.1954409,
+          "Counters": {
+            "decoded_frames": 178,
+            "decoder_resets": 1
+          },
+          "Timings": {
+            "decode_ms": {
+              "Samples": 178,
+              "Mean": 1.8359629213483153,
+              "Max": 12.4573,
+              "P95": 2.4001,
+              "P99": 4.2782
+            }
+          }
+        },
+        {
+          "Seconds": 8.1961516,
+          "Counters": {
+            "displayed_frames": 178
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 8.1954414,
+          "Counters": {
+            "audio_received_packets": 1177,
+            "audio_rendered_samples": 392880,
+            "audio_checksum": 8545455
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 8.1888234,
+          "Counters": {},
+          "Timings": {
+            "queue_ms": {
+              "Samples": 178,
+              "Mean": 0.6986191011235957,
+              "Max": 4.9199,
+              "P95": 1.6259,
+              "P99": 2.6976
+            }
+          }
+        }
+      ]
+    },
+    "shadowcast-av-final": {
+      "frames": 176,
+      "tx": [
+        {
+          "Seconds": 6.8750314,
+          "Counters": {
+            "input_frames": 178,
+            "audio_sent_packets": 1197,
+            "sent_frames": 176
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 6.8772744,
+          "Counters": {
+            "capture_frames": 179
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 6.8771826,
+          "Counters": {
+            "encoded_frames": 177
+          },
+          "Timings": {
+            "encode_ms": {
+              "Samples": 177,
+              "Mean": 3.749355932203391,
+              "Max": 11.4188,
+              "P95": 4.0411,
+              "P99": 5.8768
+            }
+          }
+        },
+        {
+          "Seconds": 6.8794522,
+          "Counters": {
+            "sent_packets": 46392,
+            "rtp_ip_bytes": 46260343,
+            "audio_sent_bytes": 934284,
+            "audio_sent_packets": 5989,
+            "sent_frames": 176,
+            "sent_bytes": 44961367
+          },
+          "Timings": {
+            "rtp_send_lateness_ms": {
+              "Samples": 46392,
+              "Mean": 0.6903881835937501,
+              "Max": 4.1474,
+              "P95": 2.2462,
+              "P99": 3.4773
+            },
+            "st2110_21_software_cinst_packets": {
+              "Samples": 46392,
+              "Mean": 13.77734375,
+              "Max": 16,
+              "P95": 16,
+              "P99": 16
+            }
+          }
+        },
+        {
+          "Seconds": 6.8798232,
+          "Counters": {
+            "queue_dropped": 1
+          },
+          "Timings": {
+            "queue_ms": {
+              "Samples": 177,
+              "Mean": 10.347685875706215,
+              "Max": 11.3864,
+              "P95": 10.6824,
+              "P99": 10.7199
+            }
+          }
+        },
+        {
+          "Seconds": 6.8799226,
+          "Counters": {
+            "audio_nonzero_samples": 272582,
+            "audio_captured_packets": 1198,
+            "audio_capture_discontinuities": 1
+          },
+          "Timings": {
+            "audio_capture_peak_dbfs": {
+              "Samples": 1198,
+              "Mean": -72.0042207649687,
+              "Max": -69.48114499602985,
+              "P95": -70.30899869919436,
+              "P99": -70.30899869919436
+            }
+          }
+        }
+      ],
+      "clock": "local-unsynchronized",
+      "txError": null,
+      "rxError": null,
+      "rx": [
+        {
+          "Seconds": 7.3681385,
+          "Counters": {
+            "audio_received_packets": 1167,
+            "received_frames": 176,
+            "presented_frames": 176,
+            "dependency_resets": 1
+          },
+          "Timings": {
+            "av_sync_error_ms": {
+              "Samples": 176,
+              "Mean": 0.9956306818181822,
+              "Max": 11.24,
+              "P95": 1.872,
+              "P99": 1.981
+            },
+            "receive_to_present_ms": {
+              "Samples": 176,
+              "Mean": 74.48329261363637,
+              "Max": 77.5914,
+              "P95": 75.5646,
+              "P99": 75.7383
+            }
+          }
+        },
+        {
+          "Seconds": 7.3692274,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_foreign_packets": 150,
+            "audio_received_bytes": 910884,
+            "received_frames": 176,
+            "received_bytes": 44961367,
+            "rtp_incomplete_frames": 1,
+            "audio_rtp_received_packets": 5839,
+            "rtp_received_packets": 46392
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 7.3692109,
+          "Counters": {
+            "decoded_frames": 176,
+            "decoder_resets": 1
+          },
+          "Timings": {
+            "decode_ms": {
+              "Samples": 176,
+              "Mean": 0.9375056818181818,
+              "Max": 9.584,
+              "P95": 1.0642,
+              "P99": 2.1472
+            }
+          }
+        },
+        {
+          "Seconds": 7.9084916,
+          "Counters": {
+            "displayed_frames": 176
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 7.3692166,
+          "Counters": {
+            "audio_received_packets": 1167,
+            "audio_rendered_samples": 353280,
+            "audio_checksum": 72137127
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 7.3629432,
+          "Counters": {},
+          "Timings": {
+            "queue_ms": {
+              "Samples": 176,
+              "Mean": 11.671114204545459,
+              "Max": 14.6851,
+              "P95": 12.7139,
+              "P99": 12.8182
+            }
+          }
+        }
+      ]
+    },
+    "file-av": {
+      "frames": 177,
+      "tx": [
+        {
+          "Seconds": 6.0465606,
+          "Counters": {
+            "audio_sent_packets": 1190,
+            "input_frames": 179,
+            "sent_frames": 178
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 6.048933,
+          "Counters": {
+            "file_video_frames": 179,
+            "file_audio_packets": 1191
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 6.0488445,
+          "Counters": {
+            "encoded_frames": 179
+          },
+          "Timings": {
+            "encode_ms": {
+              "Samples": 179,
+              "Mean": 4.071250837988825,
+              "Max": 8.7606,
+              "P95": 4.4287,
+              "P99": 5.276
+            }
+          }
+        },
+        {
+          "Seconds": 6.0512241,
+          "Counters": {
+            "sent_packets": 46814,
+            "rtp_ip_bytes": 46661632,
+            "audio_sent_bytes": 928668,
+            "audio_sent_packets": 5953,
+            "sent_frames": 178,
+            "sent_bytes": 45350840
+          },
+          "Timings": {
+            "rtp_send_lateness_ms": {
+              "Samples": 46814,
+              "Mean": 0.879094189453125,
+              "Max": 4.3831,
+              "P95": 2.3507,
+              "P99": 3.7302
+            },
+            "st2110_21_software_cinst_packets": {
+              "Samples": 46814,
+              "Mean": 14.73681640625,
+              "Max": 16,
+              "P95": 16,
+              "P99": 16
+            }
+          }
+        },
+        {
+          "Seconds": 6.0516159,
+          "Counters": {},
+          "Timings": {
+            "queue_ms": {
+              "Samples": 179,
+              "Mean": 18.914472067039114,
+              "Max": 22.1636,
+              "P95": 20.024,
+              "P99": 21.8393
+            }
+          }
+        }
+      ],
+      "clock": "local-unsynchronized",
+      "txError": null,
+      "rxError": null,
+      "rx": [
+        {
+          "Seconds": 6.1692562,
+          "Counters": {
+            "audio_received_packets": 1178,
+            "received_frames": 178,
+            "presented_frames": 177,
+            "dependency_resets": 1
+          },
+          "Timings": {
+            "av_sync_error_ms": {
+              "Samples": 177,
+              "Mean": 0.9616666666666667,
+              "Max": 1.996,
+              "P95": 1.927,
+              "P99": 1.978
+            },
+            "receive_to_present_ms": {
+              "Samples": 177,
+              "Mean": 63.53294858757061,
+              "Max": 66.9121,
+              "P95": 64.5576,
+              "P99": 64.8382
+            }
+          }
+        },
+        {
+          "Seconds": 6.1702983,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_foreign_packets": 62,
+            "audio_received_bytes": 918996,
+            "received_frames": 178,
+            "received_bytes": 45350840,
+            "audio_rtp_received_packets": 5891,
+            "rtp_received_packets": 46814
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 6.170271,
+          "Counters": {
+            "decoded_frames": 178,
+            "decoder_resets": 1
+          },
+          "Timings": {
+            "decode_ms": {
+              "Samples": 178,
+              "Mean": 1.207306741573034,
+              "Max": 6.713,
+              "P95": 1.4007,
+              "P99": 2.2292
+            }
+          }
+        },
+        {
+          "Seconds": 6.268337,
+          "Counters": {
+            "displayed_frames": 177
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 6.1702663,
+          "Counters": {
+            "audio_received_packets": 1178,
+            "audio_rendered_samples": 295680,
+            "audio_checksum": 8568375
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 6.1648283,
+          "Counters": {},
+          "Timings": {
+            "queue_ms": {
+              "Samples": 178,
+              "Mean": 1.108363483146067,
+              "Max": 4.2405,
+              "P95": 2.0456,
+              "P99": 2.2042
+            }
+          }
+        }
+      ]
+    }
+  },
+  "gui": {
+    "sdpImport": true,
+    "audioMissingSlots": 0,
+    "previewContent": "black source; content motion unverified",
+    "hdmiAudioSelected": true,
+    "displayedFramesObserved": 288,
+    "stopRestart": true,
+    "settingsSavedAndRestored": true,
+    "closeWhileRunning": true
+  },
+  "environment": "Windows / same PC / software timestamps",
+  "date": "2026-10-20",
+  "externalReceiver": {
+    "videoFrames": 30,
+    "audio": "48kHz mono PCM (L24 RTP)",
+    "video": "H264 / 1920x1080 / 30fps / PT112",
+    "seconds": 1,
+    "application": "FFmpeg 8.1.2",
+    "exitCode": 0
+  },
+  "limitations": [
+    "No real PTP grandmaster or hardware timestamp validation",
+    "No NIC egress timing conformance measurement",
+    "No broadcast equipment or second PC interop",
+    "No physical listening or glass-to-glass AV synchronization measurement",
+    "No ST 2110 compliance claim"
+  ],
+  "tests": {
+    "core": 126,
+    "ffmpeg": 21,
+    "total": 159,
+    "passed": true,
+    "capture": 12
+  }
+}

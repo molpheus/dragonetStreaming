@@ -9,17 +9,26 @@
 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <StackPanel Margin="0,0,0,14"><TextBlock Text="Dragonet Streaming" FontSize="26" FontWeight="Bold"/><TextBlock Text="WinUI 3 検証アプリ · BGRAテストはFFmpeg不要 · H.264/H.265は別途FFmpeg DLLが必要" Foreground="#A8BACD"/>
     <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,12,0,0">
-      <Button x:Name="LoopbackStart" AutomationProperties.AutomationId="LoopbackStart" Content="選択した入力でループバック" Click="StartLoopback" IsEnabled="False"/>
+      <Button x:Name="DiagnosticStart" AutomationProperties.AutomationId="DiagnosticStart" Content="BGRA診断を開始" Click="StartDiagnostic" IsEnabled="False"/>
+      <Button x:Name="LoopbackStart" AutomationProperties.AutomationId="LoopbackStart" Content="現在の設定でループバック" Click="StartLoopback" IsEnabled="False"/>
+      <Button x:Name="RtpStart" Content="RTP移行でループバック" Click="StartRtpLoopback" IsEnabled="False"/>
       <Button x:Name="StopAll" AutomationProperties.AutomationId="StopAll" Content="すべて停止" Click="StopEverything" IsEnabled="False"/>
       <TextBlock x:Name="LoopbackStatus" AutomationProperties.AutomationId="LoopbackStatus" Text="準備中" VerticalAlignment="Center"/>
     </StackPanel>
+    <TextBlock Text="BGRA診断: テスト映像・320×180 / 15fps・音声なしへ切替。現在の設定でループバック: 入力・圧縮設定を保持し、送信先をこのPCの受信ポートへ変更します。" Foreground="#A8BACD" FontSize="12" Margin="0,4,0,0"/>
   </StackPanel>
   <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="290"/><ColumnDefinition Width="290"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,18,0"><StackPanel>
     <TextBlock Text="送信設定" FontSize="20" FontWeight="Bold"/>
     <TextBlock Text="Input Plugin"/><ComboBox x:Name="InputChoice" SelectionChanged="InputChanged"/>
-    <TextBlock Text="映像入力デバイス"/><ComboBox x:Name="DeviceChoice"/>
-    <TextBlock Text="動画ファイル（MP4 / MKVなど、Annex Bも可）"/><TextBox x:Name="SourcePath"/><Button Content="動画ファイルを選択" Click="ChooseSourceFile"/>
+    <TextBlock Text="映像入力デバイス"/><ComboBox x:Name="DeviceChoice" SelectionChanged="DeviceChanged"/>
+    <StackPanel x:Name="CaptureOptions" Visibility="Collapsed">
+     <Button x:Name="RefreshDevices" Content="機器一覧を更新" Click="RefreshInputDevices"/>
+     <TextBlock Text="機器の対応形式"/><ComboBox x:Name="CaptureFormatChoice" AutomationProperties.AutomationId="CaptureFormatChoice" SelectionChanged="CaptureFormatChanged"/>
+     <TextBlock x:Name="CaptureSummary" Text="機器を選択してください。" Foreground="#A8BACD" FontSize="11"/>
+     <TextBlock Text="Windowsが認識するカメラ・HDMIキャプチャ機器用。対応形式の確認時に機器を一時的に開きます。音声入力は共有設定の一覧から選択します。HDMI音声は対応する音声入力を指定してください。" Foreground="#A8BACD" FontSize="11"/>
+    </StackPanel>
+    <TextBlock Text="動画ファイル（MP4 / MKVなど、Annex Bも可）"/><TextBox x:Name="SourcePath"/><Button AutomationProperties.AutomationId="ChooseSourceFile" Content="動画ファイルを選択" Click="ChooseSourceFile"/>
     <TextBlock Text="MP4などはファイルの映像と音声を送信します。解像度・FPSは自動取得し、映像は選択したコーデックで再圧縮します。" Foreground="#A8BACD" FontSize="11"/>
     <TextBlock Text="Codec Plugin"/><ComboBox x:Name="SendCodecChoice"/>
     <TextBlock Text="Transport Plugin"/><ComboBox x:Name="SendTransportChoice"/>
@@ -37,34 +46,50 @@
     <TextBlock Text="最大ビットレートとVBVは両方指定。例: 8Mbps / 800kbitで約100ms分。小さすぎると画質が下がります。" Foreground="#A8BACD" FontSize="11"/>
     <TextBlock Text="キーフレーム最大間隔 (フレーム / 0=約0.5秒、1〜600)"/><TextBox x:Name="GopFrames" AutomationProperties.AutomationId="GopFrames"/>
     <TextBlock Text="変更は次回の送信開始時に適用。圧縮済み入力ではエンコード設定を使用しません。" Foreground="#A8BACD" FontSize="11"/>
-    <TextBlock Text="UDPペーシング上限 (bps / 1M〜900M)"/><TextBox x:Name="Pacing"/>
-    <TextBlock Text="送信先IPv4"/><TextBox x:Name="Destination"/>
-    <TextBlock Text="送信先ポート"/><TextBox x:Name="SendPort"/>
+    <TextBlock Text="UDPペーシング上限 (bps / 1M〜900M)"/><TextBox x:Name="Pacing" AutomationProperties.AutomationId="Pacing"/>
+    <TextBlock Text="送信先IPv4"/><TextBox x:Name="Destination" AutomationProperties.AutomationId="Destination"/>
+    <TextBlock Text="送信先ポート"/><TextBox x:Name="SendPort" AutomationProperties.AutomationId="SendPort"/>
     <StackPanel Orientation="Horizontal"><Button x:Name="SendStart" AutomationProperties.AutomationId="SendStart" IsEnabled="False" Content="送信開始" Click="StartSend"/><Button x:Name="SendStop" AutomationProperties.AutomationId="SendStop" Content="送信停止" Click="StopSend" IsEnabled="False"/></StackPanel>
-    <TextBlock x:Name="SendStatus" Text="停止中" Foreground="#A8BACD"/>
+    <TextBlock x:Name="SendStatus" AutomationProperties.AutomationId="SendStatus" Text="停止中" Foreground="#A8BACD"/>
    </StackPanel></ScrollViewer>
    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="0,0,18,0"><StackPanel>
     <TextBlock Text="受信設定" FontSize="20" FontWeight="Bold"/>
-    <TextBlock Text="受信ポート"/><TextBox x:Name="ReceivePort"/>
+    <TextBlock Text="受信ポート"/><TextBox x:Name="ReceivePort" AutomationProperties.AutomationId="ReceivePort"/>
     <TextBlock Text="Transport Plugin"/><ComboBox x:Name="ReceiveTransportChoice"/>
     <TextBlock Text="Codec Plugin"/><ComboBox x:Name="ReceiveCodecChoice"/>
     <TextBlock Text="Output Plugin"/><ComboBox x:Name="OutputChoice"/>
-    <TextBlock Text="デコーダー"/><ComboBox x:Name="DecoderChoice"><ComboBoxItem Content="software" Tag="software"/><ComboBoxItem Content="D3D11VA (GPU→CPU / 未検証)" Tag="d3d11va"/></ComboBox>
+    <TextBlock Text="デコーダー"/><ComboBox x:Name="DecoderChoice"><ComboBoxItem Content="software" Tag="software"/><ComboBoxItem Content="D3D11VA (GPU→CPU)" Tag="d3d11va"/><ComboBoxItem Content="D3D11VA (GPU直接描画)" Tag="d3d11va-direct"/></ComboBox>
     <NumberBox x:Name="DecoderThreads" AutomationProperties.AutomationId="DecoderThreads" Header="デコード CPU スレッド数（0=自動 / 1〜64）" Minimum="0" Maximum="64" SmallChange="1" SpinButtonPlacementMode="Compact" Value="1" Margin="0,3,0,7"/>
     <TextBlock Text="変更は次回の受信開始時に適用。実際の並列度は映像・デコーダーに依存します。" Foreground="#A8BACD" FontSize="11"/>
     <TextBlock Text="再構築期限 (ms / 1〜500)"/><TextBox x:Name="Jitter"/>
     <StackPanel Orientation="Horizontal"><Button x:Name="ReceiveStart" AutomationProperties.AutomationId="ReceiveStart" IsEnabled="False" Content="受信開始" Click="StartReceive"/><Button x:Name="ReceiveStop" AutomationProperties.AutomationId="ReceiveStop" Content="受信停止" Click="StopReceive" IsEnabled="False"/></StackPanel>
-    <TextBlock x:Name="ReceiveStatus" Text="停止中" Foreground="#A8BACD"/>
+    <TextBlock x:Name="ReceiveStatus" AutomationProperties.AutomationId="ReceiveStatus" Text="停止中" Foreground="#A8BACD"/>
     <Border Height="1" Background="#344454" Margin="0,18"/>
     <TextBlock Text="共有設定" FontSize="18"/>
+    <TextBlock Text="SDPファイルのパス"/><TextBox x:Name="SdpPath"/><Button x:Name="ImportSdpButton" Content="SDPから受信設定を読み込む" Click="ImportSdp"/>
+    <TextBlock Text="使用するローカルIPv4（空欄で自動）"/><TextBox x:Name="LocalInterface"/>
+    <TextBlock Text="映像の受信マルチキャストグループ（空欄でユニキャスト）"/><TextBox x:Name="ReceiveGroup"/>
+    <TextBlock Text="映像Payload Type（96〜127）"/><TextBox x:Name="RtpPayloadType" Text="96"/>
+    <TextBlock Text="参照時計"/><ComboBox x:Name="ClockMode"><ComboBoxItem Content="ローカル時計（未同期）" Tag="local"/><ComboBoxItem Content="PTPv2 ソフトウェア追従" Tag="ptp"/></ComboBox>
+    <TextBlock Text="PTP親時計のIPv4 / ドメイン（同期時はローカルIPv4も指定）"/><TextBox x:Name="PtpMaster"/><TextBox x:Name="PtpDomain" Text="127"/>
+    <TextBlock Text="PTPは指定した親時計へ追従します。ハードウェア精度・ST 2110適合は未検証。同期不能・同期喪失時は停止します。" FontSize="11" Foreground="#A8BACD"/>
+    <TextBlock Text="RTP移行: 固定フレーム予算（IP byte）"/><TextBox x:Name="RtpFrameBytes" Text="131072"/>
+    <TextBlock Text="送受信で同じ予算を指定します。SDPに予算がない受信は0（自動）です。予算×FPS×8がIP帯域です。送信開始時に設定フォルダーへsender.sdpを保存します。規格適合は未検証。" FontSize="11" Foreground="#A8BACD"/>
     <CheckBox x:Name="AudioEnabled" AutomationProperties.AutomationId="AudioEnabled" Content="音声を送受信する" Margin="0,8"/>
-    <TextBlock x:Name="AudioSourceSummary" Text="送信: Windowsの既定マイク ／ 受信: 既定の再生デバイス" Foreground="#A8BACD" FontSize="11"/>
+    <CheckBox x:Name="AudioOnly" Content="音声のみで送受信（RTP）" Click="AudioOnlyChanged"/><TextBlock Text="音声入力（ファイル入力ではファイル音声を使用）"/><ComboBox x:Name="AudioInputChoice" SelectionChanged="AudioDeviceChanged"/>
+    <TextBlock Text="音声出力"/><ComboBox x:Name="MonitorPair"><ComboBoxItem Content="全チャンネルをそのまま出力" Tag="0"/><ComboBoxItem Content="モニター CH1-2" Tag="1"/><ComboBoxItem Content="モニター CH3-4" Tag="2"/><ComboBoxItem Content="モニター CH5-6" Tag="3"/><ComboBoxItem Content="モニター CH7-8" Tag="4"/><ComboBoxItem Content="メーターのみ（音を出さない）" Tag="-1"/></ComboBox><ComboBox x:Name="AudioOutputChoice" SelectionChanged="AudioDeviceChanged"/><Button Content="音声機器一覧を更新" Click="RefreshAudioDevices"/>
+    <TextBlock Text="音声の宛先IPv4（空欄で映像と同じ）"/><TextBox x:Name="AudioDestination"/>
+    <TextBlock Text="音声送信 / 受信ポート（0で自動）"/><TextBox x:Name="AudioSendPort" Text="0"/><TextBox x:Name="AudioReceivePort" Text="0"/>
+    <TextBlock Text="音声受信マルチキャストグループ"/><TextBox x:Name="AudioReceiveGroup"/>
+    <TextBlock Text="RTP音声 Payload Type / チャンネル数（1〜8、分離を維持）"/><TextBox x:Name="RtpAudioPayloadType" Text="97"/><TextBox x:Name="RtpAudioChannels" Text="1"/>
+    <TextBlock Text="RTP音声形式（48kHz / 1ms / 1〜8ch）"/><ComboBox x:Name="AudioEncoding"><ComboBoxItem Content="L24"/><ComboBoxItem Content="L16"/></ComboBox>
+    <TextBlock Text="チャンネル順序（空欄で U01〜U08）"/><TextBox x:Name="ChannelOrder" PlaceholderText="例: SMPTE2110.(51,ST)"/><TextBlock Text="送信音量（dB / -60〜+20）"/><NumberBox x:Name="AudioGain" Minimum="-60" Maximum="20" Value="0" ValueChanged="AudioGainChanged"/><CheckBox x:Name="AudioMute" Content="送信をミュート" Click="AudioMuteChanged"/><TextBlock x:Name="AudioLevels" Text="音声レベル: 待機中" FontSize="11" TextWrapping="Wrap"/><TextBlock x:Name="AudioSourceSummary" Text="送信: Windowsの既定マイク ／ 受信: 既定の再生デバイス" Foreground="#A8BACD" FontSize="11"/>
     <TextBlock Text="音声同期バッファ (ms / 40〜500)"/><TextBox x:Name="AudioBuffer" AutomationProperties.AutomationId="AudioBuffer"/>
-    <TextBlock Text="送受信の両側で有効にしてください。音声は映像ポート+1を使用します。映像を音声の再生位置に合わせます。変更は再開始後に適用。" Foreground="#A8BACD" FontSize="11"/>
+    <TextBlock Text="送受信の両側で有効にしてください。自動ポートはRTPでは映像+2、旧UDPでは映像+1です。映像を音声の再生位置に合わせます。変更は再開始後に適用。" Foreground="#A8BACD" FontSize="11"/>
     <TextBlock Text="FFmpeg 8.1 DLLフォルダー（H.264/H.265用）"/><TextBox x:Name="NativePath"/><Button Content="FFmpegフォルダーを選択" Click="ChooseNativeFolder"/>
-    <Button Content="設定を保存" Click="SaveSettings"/>
-    <TextBlock Text="Bフレーム=0 / 先読み=0。Native CodecとD3D11直接描画は未実装です。GPUモードは実機検証が必要です。" Foreground="#A8BACD" Margin="0,10"/>
-    <Expander Header="プラグインの対応状況"><TextBlock x:Name="CapabilityText" FontSize="11" Foreground="#A8BACD"/></Expander>
+    <Button AutomationProperties.AutomationId="SaveSettings" Content="設定を保存" Click="SaveSettings"/>
+    <TextBlock Text="Bフレーム=0 / 先読み=0。Native Codecは未実装です。GPU直接描画ではデコーダーと出力の両方をGPU用に選択してください。" Foreground="#A8BACD" Margin="0,10"/>
+    <Button Content="GPU方式を検証" Click="ProbeGpu"/><TextBlock x:Name="GpuResults" TextWrapping="Wrap" FontSize="11"/><Expander Header="プラグインの対応状況"><TextBlock x:Name="CapabilityText" FontSize="11" Foreground="#A8BACD"/></Expander>
    </StackPanel></ScrollViewer>
    <Grid Grid.Column="2"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="290"/></Grid.RowDefinitions>
     <Border Background="#080C11" CornerRadius="8" Padding="8"><ContentControl x:Name="Preview"><TextBlock Text="受信プレビュー" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#61768D"/></ContentControl></Border>

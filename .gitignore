@@ -8,3 +8,14 @@ settings.json
 native/
 
 **/.mono/
+
+# Build products stay local; do not commit compiled plugins or bundles.
+*.dll
+*.exe
+*.pdb
+*.zip
+*.nupkg
+*.snupkg
+*.obj
+*.lib
+*.exp

@@ -1,0 +1,49 @@
+{
+  "verifiedUtc": "2026-10-20T12:33:42.8677516Z",
+  "archiveSha256": "97d0b69ba6a50909a8eb3ce845fa077e329a7be5666c0762b34803a326238081",
+  "hashVerifiedFiles": 72,
+  "pluginAssemblies": 9,
+  "catalogEntries": 12,
+  "winUIOutputRuntimeTested": false,
+  "ffmpegNativeIncluded": false,
+  "runs": [
+    {
+      "mode": "audio",
+      "passed": true,
+      "Frames": 0,
+      "Packets": 499,
+      "nonzeroChannels": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "txError": null,
+      "rxError": null,
+      "sdp": "v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=Dragonet ST 2110 migration - conformance not certified\r\nt=0 0\r\nm=audio 18502 RTP/AVP 97\r\nc=IN IP4 127.0.0.1\r\na=rtpmap:97 L24/48000/8\r\na=fmtp:97 channel-order=SMPTE2110.(SGRP,SGRP)\r\na=ptime:1\r\na=maxptime:1\r\na=x-dragonet-clock:local-unsynchronized\r\n"
+    },
+    {
+      "mode": "video",
+      "passed": true,
+      "Frames": 75,
+      "Packets": 0,
+      "nonzeroChannels": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "txError": null,
+      "rxError": null,
+      "sdp": null
+    }
+  ]
+}

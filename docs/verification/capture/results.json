@@ -1,0 +1,47 @@
+{
+  "date": "2026-10-18",
+  "platform": "Windows x64",
+  "automatedTests": {
+    "capturePassed": 12,
+    "corePassed": 90,
+    "mediaPassed": 21
+  },
+  "capture": {
+    "syntheticAudio": {
+      "audioReceived": 545,
+      "frames": 83,
+      "durationRequestedSeconds": 3,
+      "txError": null,
+      "syncErrorMaxMs": 22.782,
+      "rxError": null
+    },
+    "format": {
+      "Width": 1920,
+      "Height": 1080,
+      "Fps": 30,
+      "Codec": 1
+    },
+    "videoOnly": {
+      "rxError": null,
+      "frames": 143,
+      "txError": null,
+      "durationRequestedSeconds": 5
+    }
+  },
+  "gui": {
+    "method": "computer-use",
+    "firstObservedFrames": 58,
+    "restartObservedFrames": 88,
+    "firstObservedFps": 17.3,
+    "restartObservedFps": 29.6,
+    "stopRestartPassed": true
+  },
+  "limitations": [
+    "Same PC only",
+    "One USB video source",
+    "No dedicated HDMI device tested",
+    "No physical disconnection or access-denial test",
+    "No physical audio/video latency measurement",
+    "No long-duration or 4K60 verification"
+  ]
+}

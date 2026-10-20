@@ -1,0 +1,55 @@
+{
+  "date": "2026-10-18",
+  "scope": "This PC only",
+  "gui": {
+    "filePickerIssue": "Automated text input did not update the selected path; media selection test interrupted and removed from final script",
+    "passed": true,
+    "settingsRestartPassed": true,
+    "filePickerFixtureSelectionPassed": false
+  },
+  "continuousCapture": {
+    "rxError": null,
+    "displayedFrames": 17269,
+    "durationRequestedSeconds": 600,
+    "memory": {
+      "lastWorkingSetBytes": 182452224,
+      "warmWorkingSetBytes": 181739520,
+      "lastSampleSeconds": 600.57,
+      "warmPrivateBytes": 178012160,
+      "warmSampleSeconds": 60.07,
+      "sampleIntervalSeconds": 10,
+      "lastPrivateBytes": 178343936
+    },
+    "capturedFrames": 17270,
+    "txError": null
+  },
+  "concurrentOpen": {
+    "exitCode": 1,
+    "rxError": null,
+    "txError": "キャプチャ機器が停止しました: ハードウェア リソースがないため、ハードウェア MFT はストリーミングを開始できませんでした。 (0xC00D3704)",
+    "frames": 0
+  },
+  "recovery": {
+    "rxError": null,
+    "txError": null,
+    "frames": 83
+  },
+  "realWasapiOutput": {
+    "frames": 24,
+    "fixture": "av-bframes-44100.mp4",
+    "txError": null,
+    "rxError": null,
+    "softwareSyncMaxMs": 2,
+    "audioReceived": 201,
+    "videoOutput": "checksum"
+  },
+  "remaining": [
+    "GUI fixture selection and replay",
+    "Physical audio/display synchronization",
+    "Dedicated HDMI capture hardware",
+    "Two-PC LAN",
+    "Physical unplug and reconnect",
+    "Real access-denial scenario",
+    "Multi-hour stability"
+  ]
+}

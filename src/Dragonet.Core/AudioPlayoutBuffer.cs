@@ -8,15 +8,17 @@ public sealed class AudioPlayoutBuffer {
     private readonly object gate=new();
     private readonly SortedDictionary<long,AudioPacket> packets=[];
     private readonly int delayUs;
+    public AudioPcmFormat Format {get;}
     private uint stream;private long sourceStart,deviceStart,frequency,lastArrivalUs;private bool anchored;
     private double rate=1,deviceSum,sourceSum,previousDeviceMean,previousSourceMean;
     private int observations,lateRun;private long lastObservedSource;
     public MetricBook Metrics {get;}
-    public AudioPlayoutBuffer(int delayMs,MetricBook? metrics=null) {
+    public AudioPlayoutBuffer(int delayMs,MetricBook? metrics=null,AudioPcmFormat? format=null) {
+        Format=format??AudioPcmFormat.Mono16;
         if(delayMs<40 || delayMs>500)throw new ArgumentOutOfRangeException(nameof(delayMs));delayUs=delayMs*1000;Metrics=metrics??new();
     }
     public void Push(AudioPacket packet,long deviceNowUs,long localNowUs) {
-        if(packet.Data.Length!=AudioFormat.PacketBytes || packet.StreamId==0 || packet.VideoClockFrequency<=0 || packet.TimestampUs<0)
+        if(packet.Format!=Format || packet.Data.Length!=Format.PacketBytes || packet.StreamId==0 || packet.VideoClockFrequency<=0 || packet.TimestampUs<0)
             throw new ArgumentException("Invalid PCM audio packet.");
         lock(gate) {
             if(!anchored || stream!=packet.StreamId || localNowUs-lastArrivalUs>1_000_000) {
@@ -58,10 +60,10 @@ public sealed class AudioPlayoutBuffer {
         lock(gate)return anchored?new(stream,SourceTime(deviceUs),frequency,observedTimestamp):null;
     }
     public void Render(Span<byte> destination,long deviceStartUs) {
-        if(destination.Length%AudioFormat.BlockAlign!=0)throw new ArgumentException("PCM sample alignment required.");
+        if(destination.Length%Format.BlockAlign!=0)throw new ArgumentException("PCM sample alignment required.");
         destination.Clear();lock(gate) {
             if(!anchored)return;
-            long start=SourceTime(deviceStartUs);int frames=destination.Length/AudioFormat.BlockAlign;
+            long start=SourceTime(deviceStartUs);int frames=destination.Length/Format.BlockAlign;
             long end=SourceTime(deviceStartUs+(long)frames*1_000_000/AudioFormat.SampleRate);
             int filled=0;
             foreach(var (pts,packet) in packets) {
@@ -71,9 +73,12 @@ public sealed class AudioPlayoutBuffer {
                 for(int i=first;i<last;i++) {
                     double sample=(start-pts+i*1_000_000.0/AudioFormat.SampleRate*rate)*AudioFormat.SampleRate/1_000_000.0;
                     sample=Math.Clamp(sample,0,AudioFormat.PacketFrames-1);int index=(int)sample;
-                    short a=BinaryPrimitives.ReadInt16LittleEndian(packet.Data.AsSpan(index*2));
-                    short b=BinaryPrimitives.ReadInt16LittleEndian(packet.Data.AsSpan(Math.Min(index+1,AudioFormat.PacketFrames-1)*2));
-                    BinaryPrimitives.WriteInt16LittleEndian(destination[(i*2)..],(short)Math.Round(a+(b-a)*(sample-index)));filled++;
+                    for(int channel=0;channel<Format.Channels;channel++) {
+                        int a=Format.Read(packet.Data.AsSpan(index*Format.BlockAlign+channel*Format.SampleBytes));
+                        int b=Format.Read(packet.Data.AsSpan(Math.Min(index+1,AudioFormat.PacketFrames-1)*Format.BlockAlign+channel*Format.SampleBytes));
+                        Format.Write(destination[(i*Format.BlockAlign+channel*Format.SampleBytes)..],(int)Math.Round(a+(b-a)*(sample-index)));
+                    }
+                    filled++;
                 }
             }
             foreach(var key in packets.Keys.TakeWhile(t=>t+5_000<=end).ToArray())packets.Remove(key);

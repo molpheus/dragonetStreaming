@@ -1,5 +1,7 @@
 # プラグインSDK v1
 
+配布物と組み込み手順は[プラグインDLL利用ガイド](docs/PLUGIN_BUNDLE_GUIDE.md)、AIが読む入口は[AI向け利用契約](docs/AI_PLUGIN_USAGE.md)を参照してください。`scripts/package-plugins.ps1` が資料・DLL・契約ソース・実行サンプルを一緒にパッケージ化します。
+
 SDKアセンブリのバージョン1.0.0.0とPluginInfo.ApiVersion=1に一致するプラグインを受け入れます。互換性が変わる契約追加時はAPIまたはSDKアセンブリバージョンを更新してください。
 
 ## DLLの配置と検出
@@ -42,13 +44,21 @@ FFmpegの低遅延エンコード設定は`preset`（CPU用、既定ultrafast）
 
 既存映像インターフェースは変更せず、`IAudioInputPlugin`、`IAudioOutputPlugin`、`IAudioTransportPlugin`を追加しています。映像のみのv1プラグインはそのまま利用できます。音声を有効にしたホストは音声対応Transportと入出力を要求し、対応していなければ開始時に拒否します。
 
-AudioPacketは48kHz/mono/PCM16LEの240サンプル（480byte）を所有する管理配列です。入力はReadAudioAsyncの返却で配列を渡します。TransportとOutputは呼び出し中の借用で、後で使う場合はコピーします。TimestampUsは送信側QPCをマイクロ秒へ換算した値、VideoClockFrequencyは同じ送信側Stopwatch.Frequencyです。映像のCaptureTimestampは従来のticksのまま、受信側は送信側周波数を使って変換します。音声のStreamIdはSenderSessionが映像と同じ値を設定します。
+AudioPacketは48kHz・240 sample frames（5ms）の管理PCM配列を所有します。Formatに1〜8chと16/24bitを持ち、PCMはinterleaved signed little-endianです。既定は従来のmono16/480byte、8ch24bitは5760byteです。入力はReadAudioAsyncの返却で配列を渡します。TransportとOutputは呼び出し中の借用で、後で使う場合はコピーします。TimestampUsは送信側QPCをマイクロ秒へ換算した値、VideoClockFrequencyは同じ送信側Stopwatch.Frequencyです。映像のCaptureTimestampは従来のticksのまま、受信側は送信側周波数を使って変換します。音声のStreamIdはSenderSessionが映像と同じ値を設定します。
 
-PlaybackPositionは再生中の送信元時刻、StreamId、送信側時計周波数と、観測した受信側Stopwatch時刻です。受信Coreはこの位置を基準に映像を表示します。音声が届かない場合は待機を打ち切り、映像だけの表示を継続してav_clock_unavailableに記録します。AudioBufferMs=40〜500（既定80）、映像ポート+1が音声ポートです。
+PlaybackPositionは再生中の送信元時刻、StreamId、送信側時計周波数と、観測した受信側Stopwatch時刻です。受信Coreはこの位置を基準に映像を表示します。音声が届かない場合は待機を打ち切り、映像だけの表示を継続してav_clock_unavailableに記録します。AudioBufferMs=40〜500（既定80）、既定音声ポートはDNETが映像+1、RTPが映像+2で明示指定も可能です。
 
 ファイル入力用のオプション契約IMediaFileInputはIInputPluginとIAudioInputPluginを兼ね、SourceFormat（送信用の寸法・FPS・Codec）とHasAudioを公開します。ホストは入力初期化後にSourceFormatをエンコーダー・Transportへ渡し、HasAudio=falseの場合はマイクへフォールバックしません。映像・音声の両方を読む場合もライフサイクルを二重に呼ばず、映像EOF後に音声タスクの完了も待ちます。audioEnabled=falseのとき音声デコードは省略できます。
 
-## 停止・アンロード
+## オプションのWindowsキャプチャ契約
+
+`IVideoCaptureInput`は既存IInputPluginを変更せず追加するオプション契約です。`GetDevicesAsync`は`VideoCaptureDevice(Id,Name)`、`GetFormatsAsync(deviceId)`は`VideoCaptureFormat`（形式ID、寸法、FPSの分子・分母、サブタイプ）を返します。ホストは表示名ではなくIDを保存し、`device`と`captureFormat`で初期化へ渡します。従来の映像プラグインはこの契約を実装する必要がありません。
+
+初期化後の`SourceFormat`は、選択した形式の実寸法・切り上げた整数FPS・送信コーデックです。Coreはこれでエンコーダーを設定します。取得時刻はフレームごとのQPCを保持するため、29.97fps等の入力間隔を整数FPSに再配置しません。形式は偶数寸法・最大3840×2160・1〜60fpsに制限します。
+
+WindowsプラグインIDは`input.windows.capture`。同期的な`Devices`は使わず、ホストは非同期列挙を使います。コンストラクター・Capabilitiesでは機器を開かず、形式列挙時のみ一時的に開いて終了時に解放します。ReadAsyncは単一消費者で、正常停止はEOF、失敗や無映像は例外、呼出側取消はOperationCanceledExceptionとして通知します。返したフレームの所有権は呼出側へ移り、未消費フレームは入力が破棄します。
+
+## 停止・アンロード（共通）
 
 ホストはCancellationTokenで取得・送受信を停止し、全ワーカーをjoinしてからStop/Disposeします。プラグインはCOM、AVCodecContext、AVFrame、AVPacket、Socket、所有バッファを解放し、スレッド・イベント購読を残してはいけません。ALC.Unload後、型・インスタンス・UI選択肢への参照をすべて外したときGCがアンロードを完了します。管理プラグインについてGCまで確認する自動テストがあります。
 
@@ -64,3 +74,20 @@ dotnet build samples/Dragonet.SampleInput -c Release
 ```
 
 再送/FECや直接GPU描画を追加する際は、新しいTransport/Output DLLを同じSDK契約で選択できます。プロトコルの変更はバージョンを更新し、旧受信機への暗黙互換を避けてください。
+# RTP接続情報のオプション契約
+
+`IRtpSessionTransport : ITransportPlugin`は`CreateSessionDescription(IPEndPoint)`でSDPを返します。送信入力の実形式でTransportを初期化した後に呼びます。既存プラグインのAPI v1は変更せず、DNET Transportには実装を要求しません。`SenderSession.SessionDescription`からGUI/CLIが出力できます。ローカル時計の移行モードはPTP同期やST 2110適合をSDPへ宣言しません。`RtpFrameBytes`はIPヘッダー込みの固定フレーム予算としてCoreから`rtpFrameBytes`キーで渡します。
+
+## RTP拡張契約（2026-10-20）
+
+`IAudioDeviceProvider.GetAudioDevicesAsync(output, token)`は安定IDと表示名を返す任意契約。Coreから`microphoneDevice`/`speakerDevice`を渡し、WASAPIは明示機器の不在をエラーにする。`IRtpClockStatus.ClockStatus`はローカル未同期またはPTP software followerの状態を公開する。SDPはTransport開始・PTP lockの後に生成する。
+
+RTP Transportは`IAudioTransportPlugin`も実装し、内部の48kHz・1〜8ch PCM16/24・5msをL16/L24・1msへ変換する。映像90kHzと音声48kHzは同じ`IMediaReferenceClock`へ対応付ける。音声RTP timestampは初期参照時刻以降、ブロックsequenceと実サンプル数で進め、取得時刻の揺れをパケット重複にしない。
+
+Core設定キーは`rtpPayloadType`/`rtpParameterSets`、`rtpAudioPayloadType`/`rtpAudioEncoding`/`rtpAudioChannels`、`audioPort`/`audioDestination`、`receiveGroup`/`audioReceiveGroup`/`localInterface`、`rtpClockMode`/`ptpMasterAddress`/`ptpDomain`/`ptpExpectedIdentity`。音声portは明示値を優先し、既定はRTP映像+2、DNET映像+1。受信専用のframe budget=0はSDPに固定予算がない場合の有限自動受信。SDKの`RtpSessionDescription.Parse`とCoreの`RtpSettings.ImportSdp`が入力を検査する。
+
+## GPU拡張契約
+
+ID3D11VideoBufferはUseTexture(Action<D3D11Texture>)内でだけtextureとarray sliceを借用します。CPUメモリは利用不可、NativeHandleは0です。AVFrame cloneでpoolとdeviceを所有し、Disposeで一度だけ解放。callback全体をFFmpeg device lockで守り、同期・非同期いずれもcallback外へpointerを持ち出してはいけません。IGpuVideoOutput.AcceptsGpuTexturesでホストがdirect decoderと出力の組合せを開始前に検証します。ICodecProbeは実際の3フレームによる方式判定結果を返します。GpuDeviceLostExceptionではホストがdecoderを再生成しkeyframe待ちへ移行し、4回目の喪失で停止。詳細はdocs/GPU_RENDERING.md。
+
+audioChannels/audioBitsが入出力へ渡る。audioOnlyは映像なし、audioChannelOrderはSDPのSMPTE2110.(...)、audioMonitorPairは0=全ch、1〜4=ローカル選択ペア、-1=メーターのみ。AudioPacketの既存コンストラクター/Deconstructは変更せずFormat init propertyを追加した。旧DNET wireは変更せずmono16以外を拒否する。

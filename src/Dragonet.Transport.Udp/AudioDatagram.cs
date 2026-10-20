@@ -6,7 +6,7 @@ namespace Dragonet.Transport.Udp;
 public static class AudioDatagram {
     public const int HeaderSize=64,Size=HeaderSize+AudioFormat.PacketBytes;
     public static byte[] Write(AudioPacket packet) {
-        if(packet.StreamId==0 || packet.Sequence==0 || packet.TimestampUs<0 || packet.VideoClockFrequency<1 || packet.VideoClockFrequency>1_000_000_000_000 || packet.Data.Length!=AudioFormat.PacketBytes)
+        if(packet.Format!=AudioPcmFormat.Mono16 || packet.StreamId==0 || packet.Sequence==0 || packet.TimestampUs<0 || packet.VideoClockFrequency<1 || packet.VideoClockFrequency>1_000_000_000_000 || packet.Data.Length!=AudioFormat.PacketBytes)
             throw new ArgumentException("Invalid audio packet.");
         var bytes=new byte[Size];var b=bytes.AsSpan();
         BinaryPrimitives.WriteUInt32BigEndian(b,0x444E4554);b[4]=2;b[5]=1;b[6]=HeaderSize;

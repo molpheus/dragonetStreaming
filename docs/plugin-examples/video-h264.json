@@ -1,0 +1,23 @@
+{
+  "InputId": "input.test",
+  "CodecId": "codec.ffmpeg",
+  "ReceiveCodecId": "codec.ffmpeg",
+  "TransportId": "transport.rtp2110",
+  "ReceiveTransportId": "transport.rtp2110",
+  "OutputId": "output.winui",
+  "Codec": "H264",
+  "Encoder": "libx264",
+  "Decoder": "software",
+  "Width": 1280,
+  "Height": 720,
+  "Fps": 30,
+  "Bitrate": 8000000,
+  "RtpFrameBytes": 131072,
+  "RtpPayloadType": 96,
+  "AudioEnabled": false,
+  "Destination": "127.0.0.1",
+  "SendPort": 18510,
+  "ReceivePort": 18510,
+  "NativePath": "",
+  "RtpClockMode": "local"
+}

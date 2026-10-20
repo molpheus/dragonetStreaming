@@ -1,0 +1,139 @@
+{
+  "notVerified": [
+    "physical listening and audio content identification",
+    "GUI/UDP routing of HDMI audio",
+    "physical A/V synchronization",
+    "4K/60fps",
+    "physical latency",
+    "physical unplug/reconnect",
+    "multi-hour operation",
+    "two-PC network"
+  ],
+  "date": "2026-10-19",
+  "format": "1920x1080@30/1:NV12",
+  "headless": {
+    "requestedDurationSeconds": 15,
+    "exitCode": 0,
+    "captureFrames": 448,
+    "displayedFrames": 447,
+    "rxError": null,
+    "txError": null
+  },
+  "scope": "same-PC UDP loopback, software H264, audio disabled",
+  "gui": {
+    "liveHdmiImageVisible": true,
+    "profile": "work/shadowcast-verification/gui-profile",
+    "observations": "work/shadowcast-verification/gui-observations.json",
+    "firstObservedDisplayedFrames": 86,
+    "restartObservedCaptureFrames": 121,
+    "restartObservedDisplayedFps": 28.9,
+    "errorMessageObserved": false,
+    "closeWhileCapturingPassed": true,
+    "restartPassed": true,
+    "selectedDeviceAndFormatConfirmed": true,
+    "processExited": true,
+    "restartObservedDisplayedFrames": 120,
+    "stopPassed": true
+  },
+  "deviceName": "ShadowCast 2 Pro (VideoRecord)",
+  "mediaFilesRecorded": false,
+  "audioProbe": {
+    "active": true,
+    "seconds": 10,
+    "isDefaultInput": false,
+    "guiHdmiAudioRoutingImplemented": false,
+    "rmsPcm16": 1184.4249909074738,
+    "error": null,
+    "audibleContentConfirmed": false,
+    "samples": 479520,
+    "deviceName": "HDMI (ShadowCast 2 Pro)",
+    "packets": 1998,
+    "peakPcm16": 6952,
+    "captureFormat": "48000 Hz mono PCM16",
+    "windowsFormat": "48000Hz stereo float32",
+    "awaitingSourceSound": false,
+    "playbackProbe": {
+      "directPluginConnection": true,
+      "playbackProcessingPassed": true,
+      "audibleContentConfirmed": false,
+      "outputCounters": {
+        "audio_received_packets": 1998,
+        "audio_rendered_samples": 479520,
+        "audio_resyncs": 1,
+        "audio_queued_packets": 1998,
+        "audio_silence_samples": 4280,
+        "audio_played_samples": 480994
+      },
+      "outputError": null
+    },
+    "nativeStereoProbe": {
+      "peaks": [
+        0.000244140625,
+        0.0003662109375
+      ],
+      "format": "32 bit IEEEFloat: 48000Hz 2 channels",
+      "awaitingSourceHdmiOutputCheck": false,
+      "frames": 478560,
+      "mute": false,
+      "volume": 1,
+      "error": null,
+      "rms": [
+        0.00011444661457759302,
+        0.00019692099312508066
+      ],
+      "seconds": 10
+    },
+    "endpointRecheck": {
+      "sameEndpointIdAsPreviousProbe": true,
+      "userConfirmedHdmiOutput": true,
+      "endpointName": "HDMI (ShadowCast 2 Pro)",
+      "pnpMediaDeviceStatus": "OK",
+      "causeOfLowSignal": "undetermined",
+      "inputMismatchObserved": false,
+      "pnpAudioEndpointStatus": "OK",
+      "pnpMediaDeviceName": "ShadowCast 2 Pro"
+    },
+    "simultaneousVideoProbe": {
+      "audioContentConfirmed": false,
+      "audioError": null,
+      "audioPackets": 1998,
+      "outputError": null,
+      "audioPeakPcm16": 10,
+      "audioRmsPcm16": 3.8019850745595836,
+      "displayedFrames": 446,
+      "txError": null,
+      "rxError": null
+    },
+    "latestSoundRetry": {
+      "physicalListeningConfirmed": false,
+      "rawReport": "work/shadowcast-verification/audio-capture.json",
+      "rmsPcm16": 1184.4249909074738,
+      "packets": 1998,
+      "peakDbfs": -13.466803430382157,
+      "peakPcm16": 6952,
+      "samples": 479520,
+      "inputError": null,
+      "rmsDbfs": -28.838847454016445,
+      "directPluginPlaybackPassed": true,
+      "seconds": 10,
+      "clearAudioSignalConfirmed": true,
+      "outputError": null
+    }
+  },
+  "operationModeRecheck": {
+    "deviceSelectedFromDropdown": true,
+    "errorLogPresent": false,
+    "audioSourceSummary": "Windows default microphone",
+    "processExited": true,
+    "observations": "work/shadowcast-verification/operation-mode-observations.json",
+    "stopped": true,
+    "audioInputSelectorAvailable": false,
+    "firstObservedDisplayedFrames": 83,
+    "audioCheckboxToggled": true,
+    "restarted": true,
+    "microphoneCaptureStarted": false,
+    "closedWhileCapturing": true,
+    "restartObservedDisplayedFrames": 101,
+    "videoStarted": true
+  }
+}

@@ -11,7 +11,7 @@ public sealed class WinUiOutput : PluginBase,IOutputPlugin {
     private readonly DispatcherQueue dispatcher=DispatcherQueue.GetForCurrentThread()??throw new InvalidOperationException("Create WinUI output on the UI thread.");
     private WriteableBitmap? bitmap;private Stream? pixels;
     public override PluginInfo Info=>new("output.winui","WinUI 3 CPU preview","1.0.0");
-    public override IReadOnlyList<Capability> Capabilities=>[new("BGRA preview",true,"WinUI WriteableBitmap; at most one pending presentation"),new("D3D11 zero-copy",false,"Direct GPU presentation is not implemented")];
+    public override IReadOnlyList<Capability> Capabilities=>[new("BGRA preview",true,"WinUI WriteableBitmap; at most one pending presentation"),new("D3D11 zero-copy",false,"Select the separate WinUI GPU preview output for direct D3D11 presentation")];
     public object View=>view;
     public async ValueTask PresentAsync(VideoFrame frame,CancellationToken token) {
         if(frame.Buffer.Kind!=MemoryKind.Cpu || frame.Metadata.Codec!=CodecId.Bgra || frame.Buffer.Length!=frame.Metadata.Width*frame.Metadata.Height*4)throw new ArgumentException("Matching CPU BGRA frame required.");
@@ -24,7 +24,7 @@ public sealed class WinUiOutput : PluginBase,IOutputPlugin {
         if(bitmap==null || bitmap.PixelWidth!=m.Width || bitmap.PixelHeight!=m.Height) {
             pixels?.Dispose();bitmap=new(m.Width,m.Height);pixels=bitmap.PixelBuffer.AsStream();view.Source=bitmap;
         }
-        pixels!.Position=0;pixels.Write(frame.Buffer.CpuMemory.Span);bitmap.Invalidate();Metrics.Add("displayed_frames");
+        pixels!.Position=0;pixels.Write(frame.Buffer.CpuMemory.Span);bitmap.Invalidate();Metrics.Add("displayed_frames");Metrics.Add("cpu_present_copy_bytes",frame.Buffer.Length);
     }
     private async Task DispatchAsync(Action action,CancellationToken token=default) {
         token.ThrowIfCancellationRequested();

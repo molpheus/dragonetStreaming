@@ -1,0 +1,789 @@
+{
+  "externalReceiver": {
+    "sampleRate": 48000,
+    "channels": 8,
+    "application": "FFmpeg 8.1.2",
+    "seconds": 1,
+    "exitCode": 0
+  },
+  "gui": {
+    "gainAfterDb": -6,
+    "audioOnly": true,
+    "channels": 8,
+    "meterAfterDbfs": -32,
+    "monitorPair": 1,
+    "meterBeforeDbfs": -38,
+    "order": "SMPTE2110.(SGRP,SGRP)",
+    "encoding": "L24",
+    "settingsSaved": true,
+    "unmuteRestoresAllChannels": true,
+    "gainBeforeDb": -12,
+    "stopRestart": true,
+    "muteAllChannels": true
+  },
+  "tests": {
+    "ffmpeg": 24,
+    "capture": 12,
+    "total": 188,
+    "failed": 0,
+    "core": 152
+  },
+  "audioProfile": "48kHz / 1ms / 1..8ch / L16 or L24",
+  "hardware": {
+    "sourceChannels": 2,
+    "physical8chVerified": false,
+    "source": "HDMI (ShadowCast 2 Pro)"
+  },
+  "runs": {
+    "file-eight-av": {
+      "rx": [
+        {
+          "Seconds": 5.1535767,
+          "Counters": {
+            "audio_received_packets": 589,
+            "received_frames": 90,
+            "presented_frames": 90,
+            "dependency_resets": 1
+          },
+          "Timings": {
+            "av_sync_error_ms": {
+              "Samples": 90,
+              "Mean": 0.9822555555555553,
+              "Max": 1.999,
+              "P95": 1.922,
+              "P99": 1.999
+            },
+            "receive_to_present_ms": {
+              "Samples": 90,
+              "Mean": 74.45758333333333,
+              "Max": 76.9123,
+              "P95": 75.9654,
+              "P99": 76.9123
+            }
+          }
+        },
+        {
+          "Seconds": 5.1547074,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_foreign_packets": 54,
+            "audio_received_bytes": 3429144,
+            "received_frames": 90,
+            "received_bytes": 22930200,
+            "audio_rtp_received_packets": 2946,
+            "rtp_received_packets": 23670
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 5.1546749,
+          "Counters": {
+            "cpu_bgra_bytes": 82944000,
+            "decoded_frames": 90,
+            "decoder_resets": 1
+          },
+          "Timings": {
+            "decode_ms": {
+              "Samples": 90,
+              "Mean": 0.3929222222222221,
+              "Max": 6.3654,
+              "P95": 0.5144,
+              "P99": 6.3654
+            }
+          }
+        },
+        {
+          "Seconds": 5.244928,
+          "Counters": {
+            "displayed_frames": 90
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 5.1505177,
+          "Counters": {},
+          "Timings": {
+            "queue_ms": {
+              "Samples": 90,
+              "Mean": 8.627765555555555,
+              "Max": 10.9505,
+              "P95": 10.0445,
+              "P99": 10.9505
+            }
+          }
+        },
+        {
+          "Seconds": 5.1546581,
+          "Counters": {
+            "audio_received_packets": 589,
+            "audio_energy_ch7": 37669120958,
+            "audio_energy_ch5": 37672324717,
+            "audio_energy_ch6": 37664520122,
+            "audio_rendered_samples": 246960,
+            "audio_energy_ch3": 37691566248,
+            "audio_energy_ch4": 37680894682,
+            "audio_energy_ch1": 37700042955,
+            "audio_energy_ch2": 37701360532,
+            "audio_checksum": 432042339,
+            "audio_energy_ch8": 37640789060
+          },
+          "Timings": {}
+        }
+      ],
+      "clock": "local-unsynchronized",
+      "frames": 90,
+      "rxError": null,
+      "rxLevels": null,
+      "txLevels": null,
+      "tx": [
+        {
+          "Seconds": 5.0306165,
+          "Counters": {
+            "audio_sent_packets": 600,
+            "input_frames": 90,
+            "sent_frames": 90
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 5.0333405,
+          "Counters": {
+            "file_video_frames": 90,
+            "file_audio_packets": 600
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 5.0332259,
+          "Counters": {
+            "encoded_frames": 90
+          },
+          "Timings": {
+            "encode_ms": {
+              "Samples": 90,
+              "Mean": 0.6990755555555555,
+              "Max": 3.9809,
+              "P95": 0.7999,
+              "P99": 3.9809
+            }
+          }
+        },
+        {
+          "Seconds": 5.0355441,
+          "Counters": {
+            "sent_packets": 23670,
+            "rtp_ip_bytes": 23592960,
+            "audio_sent_bytes": 3492000,
+            "audio_sent_packets": 3000,
+            "sent_frames": 90,
+            "sent_bytes": 22930200
+          },
+          "Timings": {
+            "rtp_send_lateness_ms": {
+              "Samples": 23670,
+              "Mean": 0.015521142578124963,
+              "Max": 0.9817,
+              "P95": 0.0121,
+              "P99": 0.3807
+            },
+            "st2110_21_software_cinst_packets": {
+              "Samples": 23670,
+              "Mean": 1.54248046875,
+              "Max": 9,
+              "P95": 5,
+              "P99": 7
+            }
+          }
+        },
+        {
+          "Seconds": 5.0358389,
+          "Counters": {},
+          "Timings": {
+            "queue_ms": {
+              "Samples": 90,
+              "Mean": 10.811066666666667,
+              "Max": 13.2229,
+              "P95": 11.6836,
+              "P99": 13.2229
+            }
+          }
+        }
+      ],
+      "txError": null
+    },
+    "ffmpeg-incoming": {
+      "rx": [
+        {
+          "Seconds": 8.0196308,
+          "Counters": {
+            "audio_received_packets": 600
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 8.02304,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_received_bytes": 3492000,
+            "audio_rtp_received_packets": 3000,
+            "audio_rtp_missing_blocks": 0
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 8.0230357,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 8.0237952,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 8.0229849,
+          "Counters": {
+            "audio_received_packets": 600,
+            "audio_energy_ch7": 28335883352,
+            "audio_energy_ch5": 28327688225,
+            "audio_energy_ch6": 28317665232,
+            "audio_rendered_samples": 384720,
+            "audio_energy_ch3": 28339749966,
+            "audio_energy_ch4": 28335905407,
+            "audio_energy_ch1": 28353546445,
+            "audio_energy_ch2": 28354270718,
+            "audio_checksum": 406127110,
+            "audio_energy_ch8": 28299384051
+          },
+          "Timings": {}
+        }
+      ],
+      "rxError": null,
+      "txError": null,
+      "frames": 0,
+      "clock": "local-unsynchronized",
+      "rxLevels": [
+        -27.958937887883945,
+        -27.958808456954568,
+        -27.958808456954568,
+        -27.959067320742044,
+        -27.958808456954568,
+        -27.959067320742044,
+        -27.958808456954568,
+        -27.959377967470985
+      ],
+      "tx": null
+    },
+    "eight-multicast": {
+      "rx": [
+        {
+          "Seconds": 4.132371,
+          "Counters": {
+            "audio_received_packets": 799
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.1333644,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_received_bytes": 4653672,
+            "audio_rtp_received_packets": 3998
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.1333516,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.1340763,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.1332787,
+          "Counters": {
+            "audio_received_packets": 799,
+            "audio_energy_ch7": 60037072210,
+            "audio_energy_ch5": 60000564595,
+            "audio_energy_ch6": 59983189858,
+            "audio_rendered_samples": 198000,
+            "audio_energy_ch3": 60029892409,
+            "audio_energy_ch4": 60015781713,
+            "audio_energy_ch1": 60049942981,
+            "audio_energy_ch2": 60050392648,
+            "audio_checksum": 573546625,
+            "audio_energy_ch8": 59944401558
+          },
+          "Timings": {}
+        }
+      ],
+      "clock": "local-unsynchronized",
+      "frames": 0,
+      "rxError": null,
+      "rxLevels": null,
+      "txLevels": null,
+      "tx": [
+        {
+          "Seconds": 4.0128371,
+          "Counters": {
+            "audio_sent_packets": 799
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0151787,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0151868,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0151866,
+          "Counters": {
+            "audio_sent_bytes": 4653672,
+            "audio_sent_packets": 3998
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0151853,
+          "Counters": {},
+          "Timings": {}
+        }
+      ],
+      "txError": null
+    },
+    "eight-muted": {
+      "rx": [
+        {
+          "Seconds": 2.1326628,
+          "Counters": {
+            "audio_received_packets": 399
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 2.1335832,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_received_bytes": 2324508,
+            "audio_rtp_received_packets": 1997
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 2.1335712,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 2.1343103,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 2.1335261,
+          "Counters": {
+            "audio_received_packets": 399,
+            "audio_energy_ch7": 0,
+            "audio_energy_ch5": 0,
+            "audio_energy_ch6": 0,
+            "audio_rendered_samples": 102000,
+            "audio_energy_ch3": 0,
+            "audio_energy_ch4": 0,
+            "audio_energy_ch1": 0,
+            "audio_energy_ch2": 0,
+            "audio_checksum": 0,
+            "audio_energy_ch8": 0
+          },
+          "Timings": {}
+        }
+      ],
+      "clock": "local-unsynchronized",
+      "frames": 0,
+      "rxError": null,
+      "rxLevels": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "txLevels": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "tx": [
+        {
+          "Seconds": 2.0140941,
+          "Counters": {
+            "audio_sent_packets": 399
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 2.0163858,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 2.0163864,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 2.0163797,
+          "Counters": {
+            "audio_sent_bytes": 2324508,
+            "audio_sent_packets": 1997
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 2.0163805,
+          "Counters": {},
+          "Timings": {}
+        }
+      ],
+      "txError": null
+    },
+    "eight-monitor": {
+      "rx": [
+        {
+          "Seconds": 4.1774295,
+          "Counters": {
+            "audio_received_packets": 799
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.1783387,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_received_bytes": 4653672,
+            "audio_rtp_received_packets": 3998
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.1783264,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.1790752,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.178315,
+          "Counters": {
+            "audio_received_packets": 799,
+            "audio_rendered_samples": 191040,
+            "audio_resyncs": 1,
+            "audio_queued_packets": 799,
+            "audio_silence_samples": 644,
+            "audio_played_samples": 197760
+          },
+          "Timings": {}
+        }
+      ],
+      "clock": "local-unsynchronized",
+      "frames": 0,
+      "rxError": null,
+      "rxLevels": null,
+      "txLevels": null,
+      "tx": [
+        {
+          "Seconds": 4.0189414,
+          "Counters": {
+            "audio_sent_packets": 799
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0209856,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0209791,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0209784,
+          "Counters": {
+            "audio_sent_bytes": 4653672,
+            "audio_sent_packets": 3998
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0209741,
+          "Counters": {},
+          "Timings": {}
+        }
+      ],
+      "txError": null
+    },
+    "eight-audio-final": {
+      "rx": [
+        {
+          "Seconds": 4.1346366,
+          "Counters": {
+            "audio_received_packets": 799
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.135619,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_received_bytes": 4654836,
+            "audio_rtp_received_packets": 3999
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.1356073,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.1363292,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.1355307,
+          "Counters": {
+            "audio_received_packets": 799,
+            "audio_energy_ch7": 60012320544,
+            "audio_energy_ch5": 59981731404,
+            "audio_energy_ch6": 59959212996,
+            "audio_rendered_samples": 198000,
+            "audio_energy_ch3": 60012261527,
+            "audio_energy_ch4": 59997048791,
+            "audio_energy_ch1": 60036053964,
+            "audio_energy_ch2": 60038227099,
+            "audio_checksum": 573376246,
+            "audio_energy_ch8": 59917210234
+          },
+          "Timings": {}
+        }
+      ],
+      "clock": "local-unsynchronized",
+      "frames": 0,
+      "rxError": null,
+      "rxLevels": null,
+      "txLevels": null,
+      "tx": [
+        {
+          "Seconds": 4.0156693,
+          "Counters": {
+            "audio_sent_packets": 799
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0180547,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0180551,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0180546,
+          "Counters": {
+            "audio_sent_bytes": 4654836,
+            "audio_sent_packets": 3999
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 4.0180514,
+          "Counters": {},
+          "Timings": {}
+        }
+      ],
+      "txError": null
+    },
+    "independent-receive": {
+      "rx": [
+        {
+          "Seconds": 7.0173937,
+          "Counters": {
+            "audio_received_packets": 799
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 7.0204278,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_received_bytes": 4654836,
+            "audio_rtp_received_packets": 3999
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 7.0204317,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 7.0211178,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 7.0203955,
+          "Counters": {
+            "audio_received_packets": 799,
+            "audio_energy_ch7": 61366752684,
+            "audio_energy_ch5": 61334476049,
+            "audio_energy_ch6": 61315391922,
+            "audio_rendered_samples": 336720,
+            "audio_energy_ch3": 61361789175,
+            "audio_energy_ch4": 61347606179,
+            "audio_energy_ch1": 61381486986,
+            "audio_energy_ch2": 61378942676,
+            "audio_checksum": 586247306,
+            "audio_energy_ch8": 61278049838
+          },
+          "Timings": {}
+        }
+      ],
+      "clock": null,
+      "frames": 0,
+      "rxError": null,
+      "rxLevels": null,
+      "txLevels": null,
+      "tx": null,
+      "txError": null
+    },
+    "shadow-stereo-final": {
+      "rx": [
+        {
+          "Seconds": 3.1891372,
+          "Counters": {
+            "audio_received_packets": 597
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 3.1900446,
+          "Counters": {
+            "audio_rtp_missing_slots": 0,
+            "audio_received_bytes": 896400,
+            "audio_rtp_received_packets": 2988
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 3.190033,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 3.1907774,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 3.1899915,
+          "Counters": {
+            "audio_received_packets": 597,
+            "audio_rendered_samples": 152640,
+            "audio_energy_ch1": 48871648569,
+            "audio_energy_ch2": 50313267167,
+            "audio_checksum": 103134504
+          },
+          "Timings": {}
+        }
+      ],
+      "clock": "local-unsynchronized",
+      "frames": 0,
+      "rxError": null,
+      "rxLevels": [
+        -20.543626389285162,
+        -19.9756475172135
+      ],
+      "txLevels": [
+        -20.203285216311713,
+        -20.031334986972503
+      ],
+      "tx": [
+        {
+          "Seconds": 3.0673832,
+          "Counters": {
+            "audio_sent_packets": 597
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 3.0694355,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 3.0694367,
+          "Counters": {},
+          "Timings": {}
+        },
+        {
+          "Seconds": 3.0694292,
+          "Counters": {
+            "audio_sent_bytes": 896400,
+            "audio_sent_packets": 2988
+          },
+          "Timings": {}
+        },
+        {
+          "Seconds": 3.0694302,
+          "Counters": {
+            "audio_nonzero_samples": 283759,
+            "audio_captured_packets": 598,
+            "audio_capture_discontinuities": 1
+          },
+          "Timings": {
+            "audio_capture_peak_dbfs": {
+              "Samples": 598,
+              "Mean": -22.04198029046841,
+              "Max": -12.080519391668467,
+              "P95": -16.865193675429307,
+              "P99": -13.231385696703512
+            }
+          }
+        }
+      ],
+      "txError": null
+    }
+  },
+  "date": "2026-10-20",
+  "limitations": [
+    "No physical 8-channel input/output validation",
+    "No real PTP/broadcast device/second PC conformance test",
+    "One audio flow only; 16..64 channels and 125us packets not implemented",
+    "Channel-order describes payload positions; no automatic speaker routing"
+  ]
+}

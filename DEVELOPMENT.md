@@ -10,10 +10,18 @@ dotnet test tests/Dragonet.Tests/Dragonet.Tests.csproj -c Release
 # FFmpegをネイティブDLLフォルダーに指定した映像テスト
 $env:DRAGONET_FFMPEG_PATH="C:\ffmpeg8\bin"
 dotnet test tests/Dragonet.MediaTests/Dragonet.MediaTests.csproj -c Release
+./scripts/test-media.ps1 -FFmpegDirectory C:\ffmpeg8\bin
 ./scripts/build.ps1 -FFmpegDirectory C:\ffmpeg8\bin
+dotnet test tests/Dragonet.CaptureTests/Dragonet.CaptureTests.csproj -c Release
 ```
 
 Windows実機がないLinuxでも共通部分のDragonet.Core.slnを検証できます。WinUI XAMLはWindows専用コンパイラーが必要です。通常のSDK/UDPテストはFFmpegのロード不要です。MediaTestsは依存不足なら失敗し、成功した扱いにはしません。
+
+`Dragonet.Input.Windows`と`Dragonet.CaptureTests`はWindows専用のため、`Dragonet.sln`にのみ含めています。`build.ps1`はWindows入力プラグインとデバイス不要のキャプチャテストをビルド・実行し、WinUI/Headlessの両方へWinRT依存DLLとともに配置します。`-SkipTests`ではテストを省略します。CaptureTestsは偽バックエンドによるライフサイクル・所有権・切断・タイムアウト・再開の検証であり、実カメラの検証とは区別します。
+
+Windows入力の実装資料: [MediaFrameReader](https://learn.microsoft.com/en-us/windows/apps/develop/camera/process-media-frames-with-mediaframereader)、[SystemRelativeTimeのQPC単位](https://learn.microsoft.com/en-us/uwp/api/windows.media.capture.frames.mediaframereference.systemrelativetime)、[SoftwareBitmap.CopyToBuffer](https://learn.microsoft.com/en-us/uwp/api/windows.graphics.imaging.softwarebitmap.copytobuffer)。
+
+Windowsの`test-media.ps1`は必要なshared DLLの存在を確認し、単一ビルドワーカー・共有コンパイラーなしでビルドしてからテストを実行します。60秒間テストの進行がない場合は打ち切り、結果を`artifacts/media-tests/media.trx`へ保存します。`build.ps1 -FFmpegDirectory ...`でも、`-SkipTests`がなければメディアテストを実行します。制限環境ではテストホストの起動・通信が停止する場合があるため、ビルド成功とテスト成功を分けて確認してください。テストが進まない場合は通常の実行環境で再確認します。
 
 ## 技術選定と確認資料
 
@@ -22,11 +30,13 @@ Windows実機がないLinuxでも共通部分のDragonet.Core.slnを検証でき
 - [FFmpeg.AutoGen公式リポジトリ](https://github.com/Ruslan-B/FFmpeg.AutoGen)を確認。8.1.0の.NET Standard 2.0/2.1 bindingを.NET 10から利用しビルド・実行互換を確認。8.1のABIを固定し、構造体のunsafe呼び出しは当該プラグインに隔離。CLI subprocessの映像処理ではなくlibavcodec/libswscaleを直接呼び出す。
 - [FFmpeg 8.1 avcodec.h](https://github.com/FFmpeg/FFmpeg/blob/n8.1/libavcodec/avcodec.h)と[APIchanges](https://github.com/FFmpeg/FFmpeg/blob/n8.1/doc/APIchanges)を確認。send/receive API、max_pixels、AVPacket/AVFrameの解放を使用。avcodec 62.28.100、avutil 60.26.100、swscale 9.5.100以上かつABI major一致を要求し、8.0や9.xの混入を拒否する。色変換フラグは8.1 bindingのSwsFlagsを使用する。
 - [Microsoft MFStartup公式仕様](https://learn.microsoft.com/windows/win32/api/mfapi/nf-mfapi-mfstartup)とそのSDK資料を確認。MFStartup(0x00020070) / MFShutdownだけをP/Invoke実装。MFTを動作可能とは表示しない。
-- GPUはハードウェア未検証。FFmpegのencoder発見とavcodec_open2の成功が必要。software fallbackで成功を装わない。QSV/AMF/NVENCの低遅延オプションが未処理で残れば起動失敗。
+- GPUは方式・構成別に検証結果を記録する。FFmpegのencoder発見とavcodec_open2の成功が必要。software fallbackで成功を装わない。QSV/AMF/NVENCの低遅延オプションが未処理で残れば起動失敗。
 
 FFmpeg.AutoGen 8.1.0のNuGet内LICENSE.txtはMITです。原文をdocs/licenses/FFmpeg.AutoGen-8.1.0.LICENSE.txtへ保存し、配布時にコピーします。native FFmpegと各コーデックのライセンスは別途確認します。
 
 ## 自動テストと実機テストの分離
+
+GUI試験は`DRAGONET_DATA_DIRECTORY`を結果フォルダー配下のprofileへ設定し、保存・再起動を検証します。未指定時の通常保存先は従来どおり`%LOCALAPPDATA%\Dragonet`です。試験終了時に環境変数を復元します。`scripts/ui-smoke.ps1`は通常設定を使わず、設定保存後に再起動して値を検査します。
 
 `Dragonet.Tests`: ヘッダー往復、分割/再構築、順序、欠落、重複、不正長/予約値、fuzz、予算、metadata衝突、再起動、外部DLL、互換性拒否、管理ALCアンロード、設定JSON、キュー所有権、実UDP停止/Plugin単独停止、圧縮入力バイパス、欠落後キーフレーム復旧。
 
@@ -60,3 +70,11 @@ seed=42。最大8192 datagramのpriority queue。ロス、0..指定値msのラ�
 GUIはWinUI 3へ移行しました。Windowsで`./scripts/build.ps1`を使ってself-contained配布フォルダーを発行します。全ソリューションのGUIビルドにはWindowsが必要です。LinuxではDragonet.Core.slnを使用します。
 
 公式資料は[unpackaged deployment](https://learn.microsoft.com/windows/apps/windows-app-sdk/deploy-unpackaged-apps)と[self-contained deployment](https://learn.microsoft.com/windows/apps/package-and-deploy/self-contained-deploy/deploy-self-contained-apps)を確認。ライブラリ側はself-contained設定にせず、ホストだけWindowsAppSDKSelfContainedを有効にしています。WinUI/WinRTの型はホストとOutputプラグインのALCで共有し、UI型の二重ロードを避けています。
+
+## RTP拡張の開発・検証
+
+`docs/ST2110_MIGRATION.md`にPTP follower、SDP import、L16/L24、NIC/group設定の範囲とCLI例を記載。`RtpExtensionTests`はSDP動的PT/音声/マルチキャスト、PCM符号/ダウンミックス、順序変更/欠落、共通参照時計、Wバッファ、PTP往復計算とモックleaderによる実UDP lock/Sync喪失を検証する。PTPテストは標準319/320を使わず専用高位ポートを使う。ソフトウェアの送信観測値を実NIC出口の規格適合と解釈しない。試験結果原本は`work/rtp-phase2/`（機器ID等を含むため非追跡）、公開集計は`docs/verification/rtp-phase2/results.json`。
+
+第3/4段階: build.ps1はVS C++ x64 Build Tools/Windows SDKも必要です。GPU寿命テストはDRAGONET_GPU_TESTS=1で明示有効化し、対応Windows GPUで実行。scripts/test-gpu.ps1で方式判定とCPU/GPU比較を再現できます。通常CIではGPUテストをskipし、実GPU成功に含めません。契約・復旧・測定制限はdocs/GPU_RENDERING.md。
+
+音声試験はdocs/AUDIO_IMPLEMENTATION_PLAN.mdを参照。MultichannelAudioTestsは1〜8ch PCM16/24と音声だけの実UDP、MultichannelFileTestsは音声のみの8ch WAV全バイト一致とstereo24の下位ビット保持を検査する。WASAPIの8ch物理確認は実機が必要で、2ch機器のmonitor pair検証とは別に扱う。

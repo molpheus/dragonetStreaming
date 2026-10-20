@@ -7,6 +7,21 @@ using Dragonet.Transport.Udp;
 using Xunit;
 namespace Dragonet.Tests;
 public class CoreTests {
+    [Theory]
+    [InlineData(1920,1080,30000,1001,true)][InlineData(3840,2160,60000,1001,true)]
+    [InlineData(1921,1080,30,1,false)][InlineData(3840,2162,30,1,false)]
+    [InlineData(1920,1080,0,0,false)][InlineData(1920,1080,1,2,false)][InlineData(1920,1080,61,1,false)]
+    public void CaptureFormatsRespectProtocolLimits(int width,int height,int numerator,int denominator,bool supported) {
+        var format=new VideoCaptureFormat("id",width,height,(uint)numerator,(uint)denominator,"NV12");Assert.Equal(supported,format.IsSupported);
+        if(supported)Assert.InRange(format.NominalFps,1,60);
+    }
+    [Fact] public async Task CaptureSelectionSettingsRoundTrip() {
+        var path=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+"/capture.json");
+        try {
+            var settings=new AppSettings{InputId="input.windows.capture",Device="source-id",CaptureFormatId="1920x1080@30000/1001:NV12"};
+            await SettingsStore.SaveAsync(path,settings);Assert.Equal(settings,await SettingsStore.LoadAsync(path));
+        }finally{Directory.Delete(Path.GetDirectoryName(path)!,true);}
+    }
     [Fact] public async Task SettingsRoundTrip() {
         var path=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+"/config.json");
         try {var s=new AppSettings{Width=3840,Height=2160,Fps=60,Encoder="hevc_nvenc",DecoderThreads=4,EncoderThreads=8,AudioEnabled=true,AudioBufferMs=120,EncoderPreset="veryfast",MaxBitrate=12000000,VbvBufferSize=1200000,GopFrames=60};await SettingsStore.SaveAsync(path,s);Assert.Equal(s,await SettingsStore.LoadAsync(path));}
@@ -17,7 +32,7 @@ public class CoreTests {
         Assert.Equal(1,settings!.DecoderThreads);
         Assert.Equal(1,settings.EncoderThreads);
         Assert.False(settings.AudioEnabled);Assert.Equal(80,settings.AudioBufferMs);
-        Assert.Equal("ultrafast",settings.EncoderPreset);
+        Assert.Equal("ultrafast",settings.EncoderPreset);Assert.Equal("",settings.CaptureFormatId);
         Assert.Equal(0,settings.MaxBitrate);Assert.Equal(0,settings.VbvBufferSize);Assert.Equal(0,settings.GopFrames);
     }
     [Fact] public void LoadExternalDllAndShareSdkIdentity() {

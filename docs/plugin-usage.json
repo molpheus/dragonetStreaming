@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "language": "ja-JP",
+  "host": {"framework": "net10.0", "platform": "win-x64", "referenceAssemblies": ["lib/Dragonet.Sdk.dll", "lib/Dragonet.Core.dll"], "abi": "managed-dotnet", "apiVersion": 1},
+  "entryDocument": "AI_README.md",
+  "exactTypes": "contracts/",
+  "sample": "samples/Dragonet.PluginHost/Program.cs",
+  "audio": {
+    "sampleRate": 48000, "channels": {"min": 1, "max": 8}, "bits": [16, 24],
+    "internal": {"sampleFramesPerBlock": 240, "durationMs": 5, "layout": "interleaved", "endianness": "little", "signed": true, "bytesPerBlock": "240 * channels * (bits / 8)"},
+    "rtp": {"encodings": ["L16", "L24"], "packetTimeMs": 1, "timestampRate": 48000, "timestampIncrement": 48, "flows": 1, "endianness": "big"},
+    "channelOrderExamples": {"2": "SMPTE2110.(ST)", "8": "SMPTE2110.(SGRP,SGRP)"},
+    "channelOrderSemantics": "labels-only-no-automatic-remapping"
+  },
+  "settings": {
+    "exactDefaultsSource": "contracts/SettingsStore.cs",
+    "AudioOnly": {"type": "boolean", "requires": {"AudioEnabled": true, "TransportId": "transport.rtp2110", "ReceiveTransportId": "transport.rtp2110"}},
+    "RtpAudioChannels": {"type": "integer", "min": 1, "max": 8, "default": 1},
+    "RtpAudioEncoding": {"enum": ["L16", "L24"], "default": "L24"},
+    "AudioGainDb": {"min": -60, "max": 20, "default": 0, "liveApi": "SenderSession.AudioControls.Set(double gainDb, bool muted)"},
+    "AudioMute": {"type": "boolean", "default": false},
+    "AudioMonitorPair": {"enum": [-1, 0, 1, 2, 3, 4], "default": 0, "meaning": {"-1": "meter-only", "0": "all-channels", "1": "CH1-2", "2": "CH3-4", "3": "CH5-6", "4": "CH7-8"}},
+    "AudioBufferMs": {"min": 40, "max": 500, "default": 80},
+    "AudioInputDevice": {"value": "stable ID returned by IAudioDeviceProvider", "empty": "default multimedia input"},
+    "AudioOutputDevice": {"value": "stable ID returned by IAudioDeviceProvider", "empty": "default multimedia output"},
+    "AudioSendPort": {"min": 0, "max": 65535, "zeroMeans": "SendPort+2 for RTP, +1 for DNET"},
+    "AudioReceivePort": {"min": 0, "max": 65535, "zeroMeans": "ReceivePort+2 for RTP, +1 for DNET"},
+    "RtpPayloadType": {"min": 96, "max": 127, "default": 96},
+    "RtpAudioPayloadType": {"min": 96, "max": 127, "default": 97},
+    "RtpFrameBytes": {"default": 131072, "sendMin": 8192, "sendMax": 1048576, "unit": "IPv4 bytes per video frame", "zero": "receive-only automatic finite budget", "wireBitrateFormula": "RtpFrameBytes * Fps * 8"},
+    "RtpClockMode": {"enum": ["local", "ptp"], "default": "local", "ptpRequires": ["LocalInterface", "PtpMasterAddress", "PtpDomain"]},
+    "NativePath": {"value": "absolute directory containing FFmpeg 8.1 shared native DLLs", "requiredFor": ["codec.ffmpeg", "input.mediafile", "input.annexb"]},
+    "Decoder": {"enum": ["software", "d3d11va", "d3d11va-direct"], "directRequires": "output.winui.d3d11"}
+  },
+  "constraints": {
+    "rtpAddressFamily": "IPv4", "multicast": "ASM", "legacyDnetAudio": "mono16-only",
+    "rtpVideoCodecs": ["H264", "H265"], "videoDimensions": {"min": 16, "maxWidth": 3840, "maxHeight": 2160, "evenOnly": true}, "fps": {"min": 1, "max": 60, "integerSessionValue": true},
+    "sourceSwitch": "restart-receiver-for-new-audio-only-endpoint-or-SSRC",
+    "nativeCodecImplemented": false, "conformanceCertified": false,
+    "unverified": ["physical-8-channel-IO", "second-PC", "real-PTP-grandmaster-precision", "NIC-egress-timing"],
+    "unsupported": ["more-than-8-channels", "multiple-audio-flows", "96kHz", "125us-RTP", "ST2110-31", "NMOS", "ST2022-7", "RTCP", "SSM", "arbitrary-channel-routing"]
+  }
+}

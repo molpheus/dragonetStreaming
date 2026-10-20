@@ -6,7 +6,7 @@ namespace Dragonet.Codec.FFmpeg;
 public sealed class MediaFileInput : PluginBase,IMediaFileInput {
     private MediaFileReader? video,audio;private long epoch;private bool readingVideo,readingAudio;
     public override PluginInfo Info=>new("input.mediafile","Video file with audio (FFmpeg)","1.0.0");
-    public override IReadOnlyList<Capability> Capabilities=>[new("Video + audio files",true,"MP4/MKV/MOV/WebM etc.; shared source PTS; BGRA + 48kHz mono PCM; native avformat/swresample required")];
+    public override IReadOnlyList<Capability> Capabilities=>[new("Video + audio files",true,"MP4/MKV/MOV/WebM etc.; shared source PTS; BGRA + 48kHz 1..8ch PCM16/24; native avformat/swresample required")];
     public bool IsCompressed=>false;
     public IReadOnlyList<string> Devices=>["Video file (embedded audio)"];
     public VideoFormat SourceFormat {get;private set;}=new(640,360,30);
@@ -17,16 +17,19 @@ public sealed class MediaFileInput : PluginBase,IMediaFileInput {
         NativeRuntime.LoadMedia(settings.Get("nativePath"));
         video?.Dispose();audio?.Dispose();video=audio=null;
         try {
+            if(settings.Get("audioOnly")=="true") {
+                audio=await Task.Run(()=>new MediaFileReader(path,true,settings.Int("decoderThreads",1),AudioPcmFormat.FromSettings(settings)),token);SourceFormat=settings.Format;HasAudio=true;return;
+            }
             // Separate local demuxers prevent a delayed/B-frame video decoder
             // from holding up audio. Both use the same container time origin.
             video=await Task.Run(()=>new MediaFileReader(path,false,settings.Int("decoderThreads",1)),token);
             SourceFormat=video.Format with{Codec=settings.Format.Codec};HasAudio=video.HasAudio;
             if(HasAudio && settings.Get("audioEnabled","true")=="true")
-                audio=await Task.Run(()=>new MediaFileReader(path,true,settings.Int("decoderThreads",1)),token);
+                audio=await Task.Run(()=>new MediaFileReader(path,true,settings.Int("decoderThreads",1),AudioPcmFormat.FromSettings(settings)),token);
         }catch{video?.Dispose();audio?.Dispose();video=audio=null;throw;}
     }
     public override async ValueTask StartAsync(CancellationToken token=default) {
-        if(video==null)throw new InvalidOperationException("Initialize file input first.");
+        if(video==null && audio==null)throw new InvalidOperationException("Initialize file input first.");
         await base.StartAsync(token);epoch=Stopwatch.GetTimestamp()+Stopwatch.Frequency/20;
     }
     private long Timestamp(long relativeUs)=>checked(epoch+(long)((Int128)Math.Max(0,relativeUs)*Stopwatch.Frequency/1_000_000));
@@ -58,7 +61,7 @@ public sealed class MediaFileInput : PluginBase,IMediaFileInput {
                 // actual audio track starts later; preserve that offset as silence.
                 while(nextUs+5_000<=item.TimestampUs) {
                     long silent=Timestamp(nextUs);await WaitAsync(silent,token);
-                    yield return new(0,++sequence,AudioFormat.ToMicroseconds(silent,Stopwatch.Frequency),Stopwatch.Frequency,new byte[AudioFormat.PacketBytes]);
+                    yield return new(0,++sequence,AudioFormat.ToMicroseconds(silent,Stopwatch.Frequency),Stopwatch.Frequency,new byte[AudioPcmFormat.FromSettings(Settings).PacketBytes]){Format=AudioPcmFormat.FromSettings(Settings)};
                     nextUs+=5_000;Metrics.Add("file_audio_silence_packets");
                 }
                 long capture=Timestamp(item.TimestampUs);await WaitAsync(capture,token);

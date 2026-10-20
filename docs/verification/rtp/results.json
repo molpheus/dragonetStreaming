@@ -1,0 +1,77 @@
+{
+  "externalReceiver": {
+    "H264Frames": 30,
+    "H265Frames": 30,
+    "receiverExitCodes": [
+      0,
+      0
+    ],
+    "implementation": "FFmpeg 8.1.2",
+    "samePc": true
+  },
+  "loopbacks": [
+    {
+      "codec": "H264",
+      "inputFrames": 600,
+      "sentFrames": 600,
+      "displayedFrames": 600,
+      "preEncodeQueueDropped": 0,
+      "sentIpBytes": 157286400,
+      "packets": 157800,
+      "frameIpBytes": 262144,
+      "packetsPerFrame": 263,
+      "fixedBudgetVerified": true,
+      "txError": null,
+      "rxError": null
+    },
+    {
+      "codec": "H265",
+      "inputFrames": 600,
+      "sentFrames": 587,
+      "displayedFrames": 587,
+      "preEncodeQueueDropped": 13,
+      "sentIpBytes": 153878528,
+      "packets": 154381,
+      "frameIpBytes": 262144,
+      "packetsPerFrame": 263,
+      "fixedBudgetVerified": true,
+      "txError": null,
+      "rxError": null
+    }
+  ],
+  "date": "2026-10-20",
+  "tests": {
+    "rtpIncludedInCore": 19,
+    "core": 110,
+    "ffmpeg": 21,
+    "capture": 12
+  },
+  "gui": {
+    "videoDisplayed": true,
+    "initialObservedDisplayedFrames": 151,
+    "closePassed": true,
+    "stopPassed": true,
+    "observations": "work/rtp-verification/gui-observations.json",
+    "restartObservedDisplayedFrames": 151,
+    "restartPassed": true,
+    "sdpGenerated": true
+  },
+  "clock": "local, unsynchronized",
+  "notImplementedOrVerified": [
+    "PTP / ST 2059",
+    "ST 2110-21 traffic model compliance",
+    "ST 2110-30 audio",
+    "SDP import and arbitrary PT selection",
+    "multicast and NIC selection",
+    "broadcast equipment interoperability",
+    "multi-PC and long-duration tests"
+  ],
+  "conformanceClaimed": false,
+  "target": "SMPTE ST 2110-22:2022 migration",
+  "finalSmoke": {
+    "uncalibratedCaptureLatencySuppressed": true,
+    "rxError": null,
+    "txError": null,
+    "frames": 89
+  }
+}

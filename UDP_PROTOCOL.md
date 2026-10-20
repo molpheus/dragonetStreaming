@@ -1,5 +1,7 @@
 # Dragonet UDP v1
 
+これは旧DNET方式の仕様。新しい圧縮映像RTP経路は[ST 2110-22移行仕様](docs/ST2110_MIGRATION.md)を参照。両方式は別プラグインとして選択し、同一ポート上で混在させない。
+
 IPv4 / UDP Unicast。UDPペイロード全体は最大1200バイト。固定ヘッダー64バイト、映像データ最大1136バイト。全整数はnetwork byte order（big endian）。IP/UDPヘッダーは1200バイトに含みません。
 
 |Offset|Bytes|内容|
