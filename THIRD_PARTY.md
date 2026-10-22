@@ -3,6 +3,7 @@
 |依存|用途・固定版|確認したライセンス/条件|
 |---|---|---|
 |.NET 10|SDK・Runtime|Microsoft/dotnetのMIT等。Runtime配布時はMicrosoftのライセンス・Third Party Noticesに従う|
+|OBS libobs 32.2.2|OBS用ソースAPI・Windows x64でビルド/結合試験|公式ヘッダーはGPL-2.0-or-later表記。OBS本体DLLは同梱しない。OBS向けアダプターの配布条件はOBS依存を含めて確認|
 |FFmpeg.AutoGen 8.1.0|libavcodec等のC# binding|**当該NuGet内のLICENSE.txtはMIT**。docs/licensesに原文を保存|
 |NAudio.Wasapi / NAudio.Core 3.1.0|Windowsのマイク収録・音声再生|MIT。固定版のLICENSEをdocs/licensesと音声pluginに同梱|
 |System.Numerics.Tensors 9.0.0|NAudio.Coreの推移的依存|NuGet同梱のMIT LICENSEとThird Party Noticesをdocs/licensesと音声pluginに同梱|

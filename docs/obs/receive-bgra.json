@@ -1,0 +1,12 @@
+{
+  "Width": 320,
+  "Height": 180,
+  "Fps": 15,
+  "Codec": "Bgra",
+  "ReceiveCodecId": "codec.raw",
+  "ReceiveTransportId": "transport.udp",
+  "ReceivePort": 5000,
+  "AudioEnabled": false,
+  "AudioOnly": false,
+  "Decoder": "software"
+}

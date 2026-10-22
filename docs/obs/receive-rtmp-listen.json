@@ -1,0 +1,15 @@
+{
+  "Width": 1280,
+  "Height": 720,
+  "Fps": 30,
+  "Codec": "H264",
+  "ReceiveTransportId": "transport.ffmpeg",
+  "MediaUrl": "rtmp://0.0.0.0:1935/live/dragonet",
+  "MediaListen": true,
+  "AudioEnabled": true,
+  "AudioOnly": false,
+  "AudioBufferMs": 80,
+  "Decoder": "software",
+  "DecoderThreads": 1,
+  "NativePath": "C:\\ffmpeg8\\bin"
+}

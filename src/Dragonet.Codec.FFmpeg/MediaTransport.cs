@@ -318,7 +318,8 @@ public sealed class MediaTransport : PluginBase, IMediaTransportPlugin, IProcess
                 using var encoded = new VideoFrame(new PooledBuffer(p->size), new(1, (ulong)videoCount++, 0, CodecId.H264, (p->flags & ffmpeg.AV_PKT_FLAG_KEY) != 0, par->width, par->height, 30));
                 new ReadOnlySpan<byte>(p->data, p->size).CopyTo(encoded.Buffer.CpuMemory.Span);
                 var decoded = video.DecodeAsync(encoded, lifetime!.Token).GetAwaiter().GetResult();
-                return decoded == null ? null : new MediaFrame(decoded, null);
+                long pts = p->pts != ffmpeg.AV_NOPTS_VALUE ? p->pts : p->dts;
+                return decoded == null ? null : new MediaFrame(decoded, null) { TimestampUs = pts == ffmpeg.AV_NOPTS_VALUE ? null : ffmpeg.av_rescale_q(pts, ctx->streams[(uint)videoIndex]->time_base, new AVRational { num = 1, den = 1_000_000 }) };
             }
             if (p->stream_index == audioIndex && audioCodec != 0)
             {
@@ -330,7 +331,8 @@ public sealed class MediaTransport : PluginBase, IMediaTransportPlugin, IProcess
                 long convertAt = Stopwatch.GetTimestamp();
                 byte[] pcm = ConvertAudio(f);
                 Measure("audio_convert", convertAt);
-                return new MediaFrame(null, pcm);
+                long pts = f->best_effort_timestamp != ffmpeg.AV_NOPTS_VALUE ? f->best_effort_timestamp : p->pts;
+                return new MediaFrame(null, pcm) { TimestampUs = pts == ffmpeg.AV_NOPTS_VALUE ? null : ffmpeg.av_rescale_q(pts, ctx->streams[(uint)audioIndex]->time_base, new AVRational { num = 1, den = 1_000_000 }) };
             }
             return null;
         }

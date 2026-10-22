@@ -37,6 +37,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dragonet.SampleInput", "sam
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dragonet.Transport.Rtp", "src\Dragonet.Transport.Rtp\Dragonet.Transport.Rtp.csproj", "{C08452FB-95C7-49EB-A9EE-1E5F0C0000BD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dragonet.ObsBridge", "src\Dragonet.ObsBridge\Dragonet.ObsBridge.csproj", "{4B799C6F-468D-49EA-86B6-D81152DB0B19}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -215,6 +217,18 @@ Global
 		{C08452FB-95C7-49EB-A9EE-1E5F0C0000BD}.Release|x64.Build.0 = Release|Any CPU
 		{C08452FB-95C7-49EB-A9EE-1E5F0C0000BD}.Release|x86.ActiveCfg = Release|Any CPU
 		{C08452FB-95C7-49EB-A9EE-1E5F0C0000BD}.Release|x86.Build.0 = Release|Any CPU
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19}.Debug|x64.Build.0 = Debug|Any CPU
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19}.Debug|x86.Build.0 = Debug|Any CPU
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19}.Release|x64.ActiveCfg = Release|Any CPU
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19}.Release|x64.Build.0 = Release|Any CPU
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19}.Release|x86.ActiveCfg = Release|Any CPU
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -234,5 +248,6 @@ Global
 		{6DF5521C-34EE-4647-B379-EB4772A18AD8} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{82E26216-835A-453C-BE1B-BD056F58F595} = {5D20AA90-6969-D8BD-9DCD-8634F4692FDA}
 		{C08452FB-95C7-49EB-A9EE-1E5F0C0000BD} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{4B799C6F-468D-49EA-86B6-D81152DB0B19} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

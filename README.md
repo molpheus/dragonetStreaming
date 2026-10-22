@@ -6,6 +6,8 @@ C# / .NET 10 / WinUI 3で、送受信設定、映像プレビュー、FPS・bitr
 
 GitHubにはソース・資料・ビルド手順を保存し、ビルド済みDLL・EXE・ZIPはアップロードしません。生成物はローカルの `artifacts/` に作成します。GitHub Actionsでも実行ファイル一式のアップロードは行いません。
 
+OBSの映像・音声ソースとして受信するWindows x64用アダプターを追加しました。Dragonet UDP/RTPとFFmpeg経由のRTMP受信に対応します。専用のビルド・配置・設定例と検証範囲は[OBS取り込み手順](docs/OBS_INPUT.md)を参照してください。
+
 ## 最初に画面で確認する
 
 1. ソースを取得し、Windowsで `./scripts/build.ps1` を実行します。

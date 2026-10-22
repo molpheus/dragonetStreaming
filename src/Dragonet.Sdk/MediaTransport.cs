@@ -5,6 +5,9 @@ public sealed class MediaFrame(VideoFrame? video, byte[]? audio) : IDisposable
 {
     public VideoFrame? Video { get; } = video;
     public ReadOnlyMemory<byte> Audio { get; } = audio ?? ReadOnlyMemory<byte>.Empty;
+    // Optional container presentation time in microseconds, common to video and audio.
+    // Negative AAC priming timestamps are valid. Older producers may leave this unset.
+    public long? TimestampUs { get; init; }
     public void Dispose() => Video?.Dispose();
 }
 
