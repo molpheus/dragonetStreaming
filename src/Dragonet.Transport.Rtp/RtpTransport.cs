@@ -51,7 +51,12 @@ public sealed partial class RtpTransport : PluginBase,IRtpSessionTransport,IAudi
             // No catch-up burst after a slow encoder. Late slots are skipped on the RTP timeline.
             nextFrame=Math.Max(nextFrame,(long)((Int128)(now-epoch)*Settings.Format.Fps/Stopwatch.Frequency));
             uint timestamp=MediaTimestamp.Encode(referenceClock,frame.Metadata.CaptureTimestamp,90000);
-            var packets=CompressedRtp.Packetize(frame.Buffer.CpuMemory.Span,frame.Metadata.Codec,sequence,timestamp,frame.Metadata.StreamId,FrameBytes,VideoPayloadType);
+            IReadOnlyList<byte[]> packets;
+            try {packets=CompressedRtp.Packetize(frame.Buffer.CpuMemory.Span,frame.Metadata.Codec,sequence,timestamp,frame.Metadata.StreamId,FrameBytes,VideoPayloadType);}
+            catch(InvalidDataException ex)when(ex.Message.Contains("fixed RTP frame budget",StringComparison.Ordinal)) {
+                Metrics.Add("rtp_frame_budget_exceeded");
+                throw new InvalidDataException($"{ex.Message} Encoded access unit: {frame.Buffer.Length} bytes; configured IP frame budget: {FrameBytes} bytes; frame ID: {frame.Metadata.FrameId}.",ex);
+            }
             sequence=unchecked((ushort)(sequence+packets.Count));long start=epoch+(long)((Int128)nextFrame*Stopwatch.Frequency/Settings.Format.Fps);
             int packetIndex=0;
             foreach(var packet in packets) {
