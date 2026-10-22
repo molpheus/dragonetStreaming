@@ -272,11 +272,14 @@ public sealed class MediaTransport : PluginBase, IMediaTransportPlugin, IProcess
             if (Settings.Get("listen") == "1") ffmpeg.av_dict_set(&opts, "listen", "1", 0);
             ffmpeg.av_dict_set(&opts, "probesize", Settings.Get("probeSize", "32768"), 0);
             ffmpeg.av_dict_set(&opts, "analyzeduration", ((long)Math.Max(0, Settings.Int("analyzeDurationMs", 1000)) * 1000).ToString(System.Globalization.CultureInfo.InvariantCulture), 0);
-            if (Settings.Get("noBuffer") == "1") ctx->flags |= ffmpeg.AVFMT_FLAG_NOBUFFER;
             if (Settings.Int("receiveDelayMs", -1) >= 0) ctx->max_delay = Settings.Int("receiveDelayMs", 0) * 1000;
             ffmpeg.av_dict_set(&opts, "rw_timeout", "10000000", 0);
             int opened = ffmpeg.avformat_open_input(&ctx, url, null, &opts); format = (nint)ctx; NativeRuntime.Check(opened, Settings.Get("listen") == "1" ? "listen/publish handshake" : "connect/play handshake");
             NativeRuntime.Check(ffmpeg.avformat_find_stream_info(ctx, null), "discover video/audio streams");
+            // Probing consumes the initial H.264 keyframe and its parameter sets.
+            // Keep those packets for the separate decoder; enabling NOBUFFER during
+            // probing discards them and decoding starts with an undecodable P-frame.
+            if (Settings.Get("noBuffer") == "1") ctx->flags |= ffmpeg.AVFMT_FLAG_NOBUFFER;
             videoIndex = ffmpeg.av_find_best_stream(ctx, AVMediaType.AVMEDIA_TYPE_VIDEO, -1, -1, null, 0); NativeRuntime.Check(videoIndex);
             var stream = ctx->streams[(uint)videoIndex]; var par = stream->codecpar;
             if (par->codec_id != AVCodecID.AV_CODEC_ID_H264) throw new NotSupportedException("Network transport currently supports H.264 video");
@@ -310,8 +313,8 @@ public sealed class MediaTransport : PluginBase, IMediaTransportPlugin, IProcess
             if (p->stream_index == videoIndex)
             {
                 long convertAt = Stopwatch.GetTimestamp();
-                var bsf = (AVBSFContext*)filter; NativeRuntime.Check(ffmpeg.av_bsf_send_packet(bsf, p));
-                status = ffmpeg.av_bsf_receive_packet(bsf, p); if (status == ffmpeg.AVERROR(ffmpeg.EAGAIN)) return null; NativeRuntime.Check(status);
+                var bsf = (AVBSFContext*)filter; NativeRuntime.Check(ffmpeg.av_bsf_send_packet(bsf, p), "submit video bitstream");
+                status = ffmpeg.av_bsf_receive_packet(bsf, p); if (status == ffmpeg.AVERROR(ffmpeg.EAGAIN)) return null; NativeRuntime.Check(status, "convert video bitstream");
                 Measure("video_bitstream_convert", convertAt);
                 var par = ctx->streams[(uint)videoIndex]->codecpar;
                 if (p->size <= 0 || p->size > 16 * 1024 * 1024) throw new InvalidDataException("Invalid filtered video packet");

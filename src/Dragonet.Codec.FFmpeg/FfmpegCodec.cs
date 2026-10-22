@@ -131,7 +131,7 @@ public sealed partial class FfmpegCodec : PluginBase,ICodecPlugin,ICodecProbe,IP
         Measure("video_decode",decodeAt);
         if(status==ffmpeg.AVERROR(ffmpeg.EAGAIN))return null;NativeRuntime.Check(status);
         try {
-            if(f->width!=encoded.Metadata.Width || f->height!=encoded.Metadata.Height)throw new InvalidOperationException("Decoded dimensions disagree with packet metadata.");
+            if(f->width!=encoded.Metadata.Width || f->height!=encoded.Metadata.Height)throw new InvalidOperationException($"Decoded dimensions disagree with packet metadata: decoded {f->width}x{f->height}, configured {encoded.Metadata.Width}x{encoded.Metadata.Height}, SSRC {encoded.Metadata.StreamId}, frame {encoded.Metadata.FrameId}. Re-import the current sender SDP and check the RTP destination port.");
             if((AVPixelFormat)f->format==AVPixelFormat.AV_PIX_FMT_D3D11) {
                 Metrics.Add("gpu_decoded_frames");
                 if(decoderMode=="d3d11va-direct"){Metrics.Add("gpu_texture_frames");return new(new D3D11Buffer(f),encoded.Metadata with{Codec=CodecId.Bgra});}

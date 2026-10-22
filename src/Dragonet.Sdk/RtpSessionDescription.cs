@@ -6,7 +6,9 @@ public sealed record RtpMediaDescription(string Kind,IPAddress Address,int Port,
 public sealed record RtpSessionDescription(RtpMediaDescription? Video,RtpMediaDescription? Audio,int Fps,int FrameIpBytes,string? PtpIdentity,int? PtpDomain) {
     public static RtpSessionDescription Parse(string text) {
         if(text.Length>65536)throw new InvalidDataException("SDP exceeds 64 KiB.");
-        var lines=text.Replace("\r","").Split('\n',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
+        // Windows text controls can return CR-only lines after paste. Deleting CR
+        // joins the entire SDP into one line and hides the required v=0 entry.
+        var lines=text.TrimStart('\uFEFF').Replace("\r\n","\n").Replace('\r','\n').Split('\n',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
         if(lines.Length>512 || !lines.Contains("v=0"))throw new InvalidDataException("Invalid SDP version or size.");
         IPAddress? sessionAddress=null;var media=new List<Section>();Section? current=null;string? sessionClock=null;
         foreach(string line in lines) {

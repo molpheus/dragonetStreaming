@@ -8,6 +8,22 @@ using Dragonet.Transport.Rtp;
 using Xunit;
 namespace Dragonet.Tests;
 public class RtpExtensionTests {
+    [Theory]
+    [InlineData("\r\n", false)]
+    [InlineData("\n", false)]
+    [InlineData("\r", false)]
+    [InlineData("\r\n", true)]
+    [InlineData("\r", true)]
+    public async Task ExportedSdpAcceptsEditorLineEndings(string newline, bool bom) {
+        await using var transport = new RtpTransport();
+        await transport.InitializeAsync(Config(true));
+        string exported = transport.CreateSessionDescription(new(IPAddress.Parse("239.20.20.20"),17904));
+        string pasted = (bom ? "\uFEFF" : "") + exported.Replace("\r\n", "\n").Replace('\r', '\n').Replace("\n", newline);
+        var imported = RtpSettings.ImportSdp(new(), pasted);
+        Assert.Equal(640, imported.Width); Assert.Equal(17904, imported.ReceivePort);
+        Assert.Equal(17906, imported.AudioReceivePort); Assert.Equal(112, imported.RtpPayloadType);
+        Assert.Equal(8192, imported.RtpFrameBytes); Assert.Equal("239.20.20.20", imported.ReceiveGroup);
+    }
     [Fact] public void AudioRtpCountsSamplesDespiteCaptureTimestampJitterAndPreservesDroppedBlocks() {
         var timeline=new AudioRtpTimeline();
         Assert.Equal(1000u,timeline.Assign(10,1000));
