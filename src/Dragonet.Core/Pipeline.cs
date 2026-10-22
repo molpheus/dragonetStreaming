@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net;
 using System.Security.Cryptography;
+using System.Threading.Channels;
 using Dragonet.Sdk;
 namespace Dragonet.Core;
 public abstract class PipelineSession : IAsyncDisposable {
@@ -66,6 +67,11 @@ public sealed partial class SenderSession(IInputPlugin input,ICodecPlugin codec,
                 }}catch(OperationCanceledException)when(stop.IsCancellationRequested){}catch(Exception e){Fault(e);}
             }
             ulong sentId=0;
+            // One waiting access unit plus the one in SendAsync. Reserve the
+            // waiting slot before encoding, so overload drops only raw input.
+            var packets=Channel.CreateBounded<VideoFrame>(new BoundedChannelOptions(1){
+                SingleWriter=true,SingleReader=true,FullMode=BoundedChannelFullMode.Wait
+            });
             Task produce=Task.Run(async()=> {
                 Exception? error=null;
                 try {await foreach(var frame in input.ReadAsync(stop.Token)) {
@@ -77,16 +83,48 @@ public sealed partial class SenderSession(IInputPlugin input,ICodecPlugin codec,
             });
             async Task Send(VideoFrame frame) {
                 using(frame) {
-                    using var packet=input.IsCompressed?null:await codec.EncodeAsync(frame,stop.Token);
-                    var encoded=packet??(input.IsCompressed?frame:null);if(encoded==null)return;
                     // Transport IDs count transmitted access units, not dropped raw capture frames.
-                    using var borrowed=new BorrowedFrame(encoded,encoded.Metadata with{StreamId=stream,FrameId=++sentId});
+                    using var borrowed=new BorrowedFrame(frame,frame.Metadata with{StreamId=stream,FrameId=++sentId});
                     await transport.SendAsync(borrowed.Frame,new(address,settings.SendPort),stop.Token);Metrics.Add("sent_frames");
                 }
             }
-            try {if(!input.IsCompressed)await foreach(var f in rawQueue.ReadAsync(stop.Token))await Send(f);await produce;if(media!=null)await audioJob;}
+            var encodeJob=input.IsCompressed?Task.CompletedTask:Task.Run(async()=> {
+                Exception? error=null;
+                try {
+                    await using var frames=rawQueue.ReadAsync(stop.Token).GetAsyncEnumerator(stop.Token);
+                    while(await packets.Writer.WaitToWriteAsync(stop.Token)) {
+                        // Take raw input only after reserving room for its encoded output.
+                        if(!await frames.MoveNextAsync())break;
+                        VideoFrame? packet=null;
+                        try {
+                            using(frames.Current)packet=await codec.EncodeAsync(frames.Current,stop.Token);
+                            if(packet==null)continue;
+                            packet.QueueEnteredTimestamp=Stopwatch.GetTimestamp();
+                            await packets.Writer.WriteAsync(packet,stop.Token);
+                            packet=null; // Ownership transferred to the sender.
+                        } finally {packet?.Dispose();}
+                    }
+                }catch(OperationCanceledException)when(stop.IsCancellationRequested){}
+                catch(Exception e){error=e;Fault(e);}
+                finally{packets.Writer.TryComplete(error);}
+            });
+            try {
+                if(!input.IsCompressed)await foreach(var packet in packets.Reader.ReadAllAsync(stop.Token)) {
+                    Metrics.Time("encoded_queue_ms",Stopwatch.GetElapsedTime(packet.QueueEnteredTimestamp).TotalMilliseconds);
+                    await Send(packet);
+                }
+                await produce;await encodeJob;if(media!=null)await audioJob;
+            }
             catch(OperationCanceledException)when(stop.IsCancellationRequested){}
-            catch(Exception e){Fault(e);}finally{stop.Cancel();await produce;await audioJob;rawQueue.Dispose();}
+            catch(Exception e){Fault(e);}
+            finally {
+                stop.Cancel();
+                try{await Task.WhenAll(produce,encodeJob,audioJob);}
+                finally {
+                    while(packets.Reader.TryRead(out var packet))packet.Dispose();
+                    rawQueue.Dispose();
+                }
+            }
         });
     }
     // A metadata view never owns the original buffer; only its enclosing using scope owns it.
