@@ -1,0 +1,33 @@
+name: Delete existing Actions artifacts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: delete-actions-artifacts
+  cancel-in-progress: false
+
+jobs:
+  delete-artifacts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Delete all existing workflow artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # Collect every page before deleting so pagination cannot skip artifacts.
+          gh api --paginate "repos/${GH_REPO}/actions/artifacts?per_page=100" \
+            --jq '.artifacts[].id' > "$RUNNER_TEMP/artifact-ids.txt"
+          deleted=0
+          while IFS= read -r artifact_id; do
+            gh api --method DELETE "repos/${GH_REPO}/actions/artifacts/${artifact_id}"
+            deleted=$((deleted + 1))
+          done < "$RUNNER_TEMP/artifact-ids.txt"
+          echo "Deleted ${deleted} workflow artifacts." >> "$GITHUB_STEP_SUMMARY"
