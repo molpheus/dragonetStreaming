@@ -1,5 +1,7 @@
 # WinUI 3テストアプリの操作確認
 
+通常のビルド・起動・送受信設定は[検証用アプリの利用ガイド](docs/VALIDATION_APPS.md)を参照してください。この文書は画面操作の確認項目、自動操作試験、検証済みの範囲をまとめたものです。
+
 ## テストアプリ
 
 `Dragonet.App`はMicrosoft.UI.Xamlを使用するWinUI 3アプリです。Microsoft.WindowsAppSDK 1.8.260921001を固定し、unpackaged / Windows App SDK self-contained / .NET self-contained / win-x64で発行します。WPFフロントエンドとWPF出力プラグインはWinUI版へ置き換えました。

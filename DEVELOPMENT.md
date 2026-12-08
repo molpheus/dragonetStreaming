@@ -1,5 +1,7 @@
 # 開発と検証
 
+ライブラリの組み込みは[プラグインDLL利用ガイド](docs/PLUGIN_BUNDLE_GUIDE.md)、WinUI・ヘッドレスCLIの操作は[検証用アプリの利用ガイド](docs/VALIDATION_APPS.md)を参照してください。この文書では開発環境とビルド・テスト手順を扱います。
+
 ## 環境
 
 Windows 11 x64、.NET 10 SDK、PowerShell。WinUI 3とMedia FoundationはWindows専用です。Windowsアプリ一式のビルドにはVisual Studio C++ x64ツール・Windows SDK・CMake 3.28以降が必要です。Visual StudioのGUIを起動せずCLIからビルドできます。global.jsonは10.0.100を基準にlatestFeatureへroll forwardします。FFmpeg 8.1対応の検証環境はWindows x64、SDK 10.0.402、runtime 10.0.13、FFmpeg 8.1.2 sharedです。過去のLinux/7.1.5測定値はPERFORMANCE.mdを参照してください。

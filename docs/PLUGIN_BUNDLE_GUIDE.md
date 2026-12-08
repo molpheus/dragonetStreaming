@@ -21,7 +21,7 @@ Dragonet.PluginBundle/
   plugin-usage.json            設定範囲・依存・非対応条件
   checksums.sha256.json        同梱ファイルのSHA-256
   lib/                        ホストが参照するSDK/Core
-  plugins/                    9個のプラグインアセンブリ
+  plugins/                    10個のプラグインアセンブリ
   contracts/                  SDK契約と設定・ローダーのC#ソース
   examples/                   AppSettings形式のJSON
   samples/Dragonet.PluginHost/ DLL参照だけの実行可能C#サンプル
@@ -60,7 +60,7 @@ WinUI出力を使うホストはUIスレッドで生成・操作し、既存GUI�
 
 ## 対応範囲
 
-圧縮映像はH.264/H.265、音声は48kHz・1〜8ch・L16/L24・1ms RTPの1フローです。ローカルPCMは5ms単位です。8chを2ch機器へ自動で縮約せず、モニターペアを選びます。チャンネル順序はラベル指定で、任意の配線変更機能はありません。
+圧縮映像はDNET/UDPでH.264/H.265・AV1・VP8・VP9、RTPでH.264/H.265に対応します。RTP音声は48kHz・1〜8ch・L16/L24・1msの1フローです。ローカルPCMは5ms単位です。8chを2ch機器へ自動で縮約せず、モニターペアを選びます。チャンネル順序はラベル指定で、任意の配線変更機能はありません。
 
 ST 2110-22/-30への移行用実装です。PTPはソフトウェアfollowerを提供しますが、放送機器との厳密な相互接続、実グランドマスター精度、NIC送出タイミング、実8ch機器の入出力は未検証です。`codec.native` は将来実装用で、符号化・復号化には選択しないでください。
 
