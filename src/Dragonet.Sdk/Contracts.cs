@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
 namespace Dragonet.Sdk;
-public enum CodecId : byte { Bgra = 0, H264 = 1, H265 = 2 }
+public enum CodecId : byte { Bgra = 0, H264 = 1, H265 = 2, Vp8 = 3, Vp9 = 4, Av1 = 5 }
 public enum MemoryKind { Cpu, D3D11Texture }
 public record PluginInfo(string Id, string Name, string Version, int ApiVersion = 1);
 public record Capability(string Name, bool Available, string Detail);

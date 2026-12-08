@@ -3,6 +3,8 @@ $ErrorActionPreference="Stop"
 $root=Split-Path $PSScriptRoot -Parent
 Push-Location $root
 try {
+    & "$PSScriptRoot/build-royaltyfree.ps1" -Configuration $Configuration
+    if(-not $SkipTests){& "$PSScriptRoot/test-royaltyfree.ps1" -Configuration $Configuration}
     & "$PSScriptRoot/build-d3d11.ps1"
     dotnet build Dragonet.Core.sln -c $Configuration -m:1 -nr:false -p:UseSharedCompilation=false
     if($LASTEXITCODE -ne 0){throw "Core build failed"}
@@ -29,7 +31,7 @@ try {
     dotnet build src/Dragonet.Output.WinUI/Dragonet.Output.WinUI.csproj -c $Configuration -r win-x64 -p:Platform=x64 -o artifacts/plugin-build/Dragonet.Output.WinUI -m:1 -nr:false -p:UseSharedCompilation=false
     if($LASTEXITCODE -ne 0){throw "WinUI output build failed"}
     foreach($hostDir in @("artifacts/Dragonet.WinUI","src/Dragonet.Headless/bin/$Configuration/net10.0")) {
-        $plugins=@("Dragonet.Transport.Udp","Dragonet.Transport.Rtp","Dragonet.Input.Test","Dragonet.Codec.Raw","Dragonet.Codec.FFmpeg","Dragonet.Codec.Native","Dragonet.Audio.Wasapi","Dragonet.Input.Windows")
+        $plugins=@("Dragonet.Transport.Udp","Dragonet.Transport.Rtp","Dragonet.Input.Test","Dragonet.Codec.Raw","Dragonet.Codec.FFmpeg","Dragonet.Codec.RoyaltyFree","Dragonet.Codec.Native","Dragonet.Audio.Wasapi","Dragonet.Input.Windows")
         if($hostDir -eq "artifacts/Dragonet.WinUI"){$plugins+= "Dragonet.Output.WinUI"}
         foreach($plugin in $plugins) {
             $src=if($plugin -eq "Dragonet.Output.WinUI"){Join-Path $root "artifacts/plugin-build/$plugin"}elseif($plugin -eq "Dragonet.Input.Windows"){Join-Path $root "src/$plugin/bin/$Configuration/net10.0-windows10.0.19041.0"}else{Join-Path $root "src/$plugin/bin/$Configuration/net10.0"}
@@ -49,6 +51,11 @@ try {
                 Copy-Item (Join-Path $src "FFmpeg.AutoGen.dll") $dest -Force
                 Copy-Item docs/licenses/FFmpeg.AutoGen-8.1.0.LICENSE.txt $dest -Force
                 if($FFmpegDirectory){$native=Join-Path $dest "native";New-Item -ItemType Directory -Force $native | Out-Null;Copy-Item (Join-Path $FFmpegDirectory "*.dll") $native -Force}
+            }
+            if($plugin -eq "Dragonet.Codec.RoyaltyFree") {
+                New-Item -ItemType Directory -Force "$dest/native" | Out-Null
+                Copy-Item artifacts/royaltyfree-native/DragonetRoyaltyFree.dll "$dest/native" -Force
+                Copy-Item docs/licenses/royaltyfree "$dest/licenses" -Recurse -Force
             }
         }
     }

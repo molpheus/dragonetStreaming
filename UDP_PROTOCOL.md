@@ -18,7 +18,7 @@ IPv4 / UDP Unicast。UDPペイロード全体は最大1200バイト。固定ヘ�
 |36|2|Width（偶数16..3840）|
 |38|2|Height（偶数16..2160）|
 |40|1|FPS（1..60）|
-|41|1|Codec ID: 0=BGRA, 1=H.264, 2=H.265|
+|41|1|Codec ID: 0=BGRA, 1=H.264, 2=H.265, 3=VP8, 4=VP9, 5=AV1|
 |42|2|Payload length。実データグラム長と一致必須|
 |44|2|Fragment index。0始まり|
 |46|2|Fragment count|

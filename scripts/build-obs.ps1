@@ -17,7 +17,8 @@ try {
     $bridge=Join-Path $out 'data/obs-plugins/obs-dragonet/bridge'
     dotnet publish src/Dragonet.ObsBridge -c $Configuration -r win-x64 --self-contained true -o $bridge
     if($LASTEXITCODE -ne 0){throw 'OBS receiver publish failed'}
-    foreach($plugin in @('Dragonet.Transport.Udp','Dragonet.Transport.Rtp','Dragonet.Codec.Raw','Dragonet.Codec.FFmpeg')) {
+    & "$PSScriptRoot/build-royaltyfree.ps1" -Configuration $Configuration
+    foreach($plugin in @('Dragonet.Transport.Udp','Dragonet.Transport.Rtp','Dragonet.Codec.Raw','Dragonet.Codec.FFmpeg','Dragonet.Codec.RoyaltyFree')) {
         dotnet build "src/$plugin" -c $Configuration
         if($LASTEXITCODE -ne 0){throw "Plugin build failed: $plugin"}
         $src=Join-Path $root "src/$plugin/bin/$Configuration/net10.0"
@@ -26,6 +27,11 @@ try {
         Copy-Item "$src/$plugin.dll","$src/$plugin.deps.json" $dest -Force
         if($plugin -eq 'Dragonet.Codec.FFmpeg') {
             Copy-Item "$src/FFmpeg.AutoGen.dll",'docs/licenses/FFmpeg.AutoGen-8.1.0.LICENSE.txt' $dest -Force
+        }
+        if($plugin -eq 'Dragonet.Codec.RoyaltyFree') {
+            New-Item -ItemType Directory -Force "$dest/native" | Out-Null
+            Copy-Item artifacts/royaltyfree-native/DragonetRoyaltyFree.dll "$dest/native" -Force
+            Copy-Item docs/licenses/royaltyfree "$dest/licenses" -Recurse -Force
         }
     }
     Copy-Item docs/obs/receive-*.json,docs/OBS_INPUT.md,docs/OBS_SETTINGS_JSON.md,docs/ST2110_MIGRATION.md,THIRD_PARTY.md $out -Force

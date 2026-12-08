@@ -2,7 +2,7 @@
 
 C# / .NET 10 / WinUI 3で、送受信設定、映像プレビュー、FPS・bitrate・処理時間を操作して確認するWindowsアプリです。SDK/CoreとInput・Codec・Transport・Outputの外部DLLは分離しています。
 
-他のアプリやAIから利用する場合は[プラグインDLL利用ガイド](docs/PLUGIN_BUNDLE_GUIDE.md)と[AI向け利用契約](docs/AI_PLUGIN_USAGE.md)を参照してください。`scripts/package-plugins.ps1` で、SDK/Core・9プラグインDLL・機械可読資料・実行サンプルをまとめたZIPを作成できます。
+他のアプリやAIから利用する場合は[プラグインDLL利用ガイド](docs/PLUGIN_BUNDLE_GUIDE.md)と[AI向け利用契約](docs/AI_PLUGIN_USAGE.md)を参照してください。`scripts/package-plugins.ps1` で、SDK/Core・10プラグインDLL・機械可読資料・実行サンプルをまとめたZIPを作成できます。
 
 GitHubにはソース・資料・ビルド手順を保存し、ビルド済みDLL・EXE・ZIPはアップロードしません。生成物はローカルの `artifacts/` に作成します。GitHub Actionsでも実行ファイル一式のアップロードは行いません。
 
@@ -10,7 +10,7 @@ OBSの映像・音声ソースとして受信するWindows x64用アダプター
 
 ## 最初に画面で確認する
 
-1. ソースを取得し、Windowsで `./scripts/build.ps1` を実行します。
+1. ソースを取得し、初回は `./scripts/build-royaltyfree.ps1 -InstallDependencies`、続いてWindowsで `./scripts/build.ps1` を実行します。
 2. `./artifacts/Dragonet.WinUI/Dragonet.App.exe` を起動します。
 3. **「BGRA診断を開始」** を押します。
 4. 移動するテスト映像と送受信・表示FPSを確認します。
@@ -26,6 +26,8 @@ Windowsのビルドと画面操作試験はGitHub Actionsで実行します。�
 
 ## Windowsでビルドして起動
 
+AV1・VP8・VP9もFFmpegを使わずに送受信できます。初回は `./scripts/build-royaltyfree.ps1 -InstallDependencies` で専用ライブラリをビルドしてください。GUIでコーデックを選び「現在の設定でループバック」で比較します。[比較手順](docs/ROYALTY_FREE_CODECS.md)と[ライセンス表示方法](docs/licenses/royaltyfree/README.md)を参照してください。
+
 Windows 11 x64に.NET 10 SDKを用意して、PowerShellでリポジトリのルートから実行します。WinUI XAMLコンパイラーはWindows専用です。Windows SDK BuildToolsはNuGetで固定しています。必要なnative build toolのエラーがある場合はVisual Studio Build ToolsとWindows SDKを確認してください。
 
 ```powershell
@@ -36,6 +38,8 @@ Windows 11 x64に.NET 10 SDKを用意して、PowerShellでリポジトリのル
 `build.ps1`は共通ビルドとテスト、WinUI self-contained発行、外部プラグイン配置まで行います。通常の`dotnet build`だけではプラグイン配置は完了しません。
 
 ## H.264/H.265の確認
+
+FFmpegを利用する前に、[FFmpegライセンス資料・目次](docs/licenses/ffmpeg/README.md)を参照してください。適用条件はFFmpegのビルド構成によって異なります。
 
 FFmpeg 8.1 x64 **sharedビルド** を別途用意します。avcodec-62.dll / avutil-60.dll / swscale-9.dllとその依存DLLが必要です。ffmpeg.exeだけのstaticビルドは使用できません。
 

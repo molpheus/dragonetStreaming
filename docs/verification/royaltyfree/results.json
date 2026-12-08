@@ -1,0 +1,118 @@
+{
+  "verifiedDate": "2026-12-08",
+  "platform": "Windows x64",
+  "framework": ".NET 10",
+  "libraries": {
+    "libaom": "3.15.3",
+    "libvpx": "1.16.0",
+    "vcpkgRevision": "828c4e248a7f60233c957a81b24559d30b2235dc"
+  },
+  "tests": {
+    "capturePassed": 12,
+    "royaltyFreePassed": 10,
+    "existingCorePassed": 194,
+    "skipped": 0
+  },
+  "comparison": [
+    {
+      "codec": "Vp8",
+      "width": 640,
+      "height": 360,
+      "fps": 30,
+      "targetBitrate": 2000000,
+      "encoderThreads": 1,
+      "decoderThreads": 1,
+      "durationSeconds": 10,
+      "sentFrames": 300,
+      "receivedFrames": 300,
+      "meanEncodeMs": 1.3520660000000002,
+      "meanDecodeMs": 0.8937983333333334,
+      "meanCompressedFrameBytes": 1412.16,
+      "payloadMbps": 0.3389184
+    },
+    {
+      "codec": "Vp9",
+      "width": 640,
+      "height": 360,
+      "fps": 30,
+      "targetBitrate": 2000000,
+      "encoderThreads": 1,
+      "decoderThreads": 1,
+      "durationSeconds": 10,
+      "sentFrames": 300,
+      "receivedFrames": 300,
+      "meanEncodeMs": 1.9395543333333327,
+      "meanDecodeMs": 1.3058103333333335,
+      "meanCompressedFrameBytes": 7725.346666666666,
+      "payloadMbps": 1.8540832
+    },
+    {
+      "codec": "Av1",
+      "width": 640,
+      "height": 360,
+      "fps": 30,
+      "targetBitrate": 2000000,
+      "encoderThreads": 1,
+      "decoderThreads": 1,
+      "durationSeconds": 10,
+      "sentFrames": 300,
+      "receivedFrames": 300,
+      "meanEncodeMs": 2.878636666666665,
+      "meanDecodeMs": 1.3918933333333339,
+      "meanCompressedFrameBytes": 3405.54,
+      "payloadMbps": 0.8173296
+    }
+  ],
+  "bundle": {
+    "hashVerifiedFiles": 94,
+    "pluginAssemblies": 10,
+    "runs": [
+      {
+        "mode": "audio",
+        "passed": true,
+        "Frames": 0,
+        "Packets": 499
+      },
+      {
+        "mode": "video",
+        "passed": true,
+        "Frames": 75,
+        "Packets": 0
+      },
+      {
+        "mode": "vp8",
+        "passed": true,
+        "Frames": 75,
+        "Packets": 0
+      },
+      {
+        "mode": "vp9",
+        "passed": true,
+        "Frames": 75,
+        "Packets": 0
+      },
+      {
+        "mode": "av1",
+        "passed": true,
+        "Frames": 75,
+        "Packets": 0
+      }
+    ],
+    "ffmpegNativeIncluded": false
+  },
+  "gui": {
+    "previewVerified": "Av1",
+    "codecChoicesVerified": [
+      "Vp8",
+      "Vp9",
+      "Av1"
+    ],
+    "licenseDialogVerified": true
+  },
+  "limitations": [
+    "same-PC synthetic video only",
+    "quality ranking and physical end-to-end latency not measured",
+    "new codecs use CPU and DNET/UDP; RTP not implemented",
+    "4K60, long-duration and second-PC performance not verified"
+  ]
+}

@@ -19,6 +19,9 @@ try {
     foreach($plugin in $manifest.plugins){
         if(-not (Test-Path (Join-Path $bundle $plugin.assembly))){throw "Missing plugin: $($plugin.assembly)"}
     }
+    foreach($required in @('native/DragonetRoyaltyFree.dll','licenses/libaom-3.15.3-NOTICES.txt','licenses/libvpx-1.16.0-NOTICES.txt','licenses/libvpx-PATENTS.txt')) {
+        if(-not (Test-Path "$bundle/plugins/Dragonet.Codec.RoyaltyFree/$required")){throw "Missing codec dependency or license: $required"}
+    }
     $project=Join-Path $bundle 'samples/Dragonet.PluginHost'
     dotnet build $project -c Release -m:1 -nr:false -p:UseSharedCompilation=false *> "$output/build.log"
     if($LASTEXITCODE -ne 0){throw "Sample build failed. See $output/build.log"}
@@ -30,11 +33,12 @@ try {
     $actual=@($entries | ForEach-Object {$_.Info.Id} | Sort-Object)
     if(Compare-Object $expected $actual){throw 'Catalog IDs differ from manifest'}
     $runs=@()
-    foreach($mode in @('audio','video')) {
-        $port=if($mode -eq 'audio'){18500}else{18510}
+    $port=18500
+    foreach($mode in @('audio','video','vp8','vp9','av1')) {
         dotnet $hostDll $mode $bundle $port > "$output/$mode.json"
         if($LASTEXITCODE -ne 0){throw "Packaged $mode loopback failed"}
         $runs+=Get-Content "$output/$mode.json" -Raw | ConvertFrom-Json
+        $port+=10
     }
     $result=[ordered]@{verifiedUtc=[DateTime]::UtcNow.ToString('O');archiveSha256=(Get-FileHash $ZipPath -Algorithm SHA256).Hash.ToLowerInvariant();hashVerifiedFiles=$hashes.Count;pluginAssemblies=$manifest.plugins.Count;catalogEntries=$entries.Count;winUIOutputRuntimeTested=$false;ffmpegNativeIncluded=$manifest.ffmpegNativeIncluded;runs=$runs}
     $result | ConvertTo-Json -Depth 12 | Set-Content "$output/results.json" -Encoding utf8

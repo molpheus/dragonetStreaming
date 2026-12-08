@@ -28,6 +28,17 @@ public partial class MainWindow : Window {
         AppWindow.Closing+=OnClosing;timer.Tick+=(_,_)=>{UpdateStats();UpdateButtons();};
     }
     private static AppSettings DiagnosticSettings()=>new(){Width=320,Height=180,Fps=15,Codec="Bgra",CodecId="codec.raw",ReceiveCodecId="codec.raw",OutputId="output.winui",JitterMs=100,PacingBps=150_000_000};
+    private async void ShowLicenses(object sender,RoutedEventArgs e) {
+        try {
+            string directory=Path.Combine(AppContext.BaseDirectory,"plugins","Dragonet.Codec.RoyaltyFree","licenses");
+            var content=new StringBuilder("AV1: libaom 3.15.3 / VP8・VP9: libvpx 1.16.0\n著作権表示・ライセンス・特許許諾文\n\n");
+            if(Directory.Exists(directory))foreach(string file in Directory.GetFiles(directory,"*.txt").Order())
+                content.AppendLine(Path.GetFileName(file)).AppendLine(await File.ReadAllTextAsync(file)).AppendLine();
+            else content.AppendLine("ライセンス資料がありません。scripts/build.ps1で配布ファイルを再配置してください。");
+            await new ContentDialog{XamlRoot=RootGrid.XamlRoot,Title="AV1 / VP8 / VP9 ライセンス",CloseButtonText="閉じる",
+                Content=new ScrollViewer{MaxHeight=480,Content=new TextBlock{Text=content.ToString(),TextWrapping=TextWrapping.Wrap,IsTextSelectionEnabled=true}}}.ShowAsync();
+        } catch(Exception ex){Message.Text=ex.Message;}
+    }
     private async void OnLoaded(object sender,RoutedEventArgs e) {
         if(loading!=null)return;loading=LoadAsync();await loading;
     }
@@ -163,12 +174,25 @@ public partial class MainWindow : Window {
         SetValue(ResolutionChoice,$"{format.Width}x{format.Height}");SetValue(FpsChoice,format.NominalFps.ToString());
     }
     private void UpdateCodecControls(string codec) {
+        if(CodecSelection.IsRoyaltyFree(codec)) {
+            EncoderChoice.IsEnabled=DecoderChoice.IsEnabled=EncoderPreset.IsEnabled=MaxBitrate.IsEnabled=VbvBufferSize.IsEnabled=false;
+            EncoderThreads.IsEnabled=DecoderThreads.IsEnabled=GopFrames.IsEnabled=Bitrate.IsEnabled=true;
+            return;
+        }
         bool compressed=codec!="Bgra";EncoderChoice.IsEnabled=compressed;DecoderChoice.IsEnabled=compressed;DecoderThreads.IsEnabled=compressed;EncoderThreads.IsEnabled=compressed && EncoderChoice.SelectedItem is ComboBoxItem item && item.Tag is "libx264" or "libx265";EncoderPreset.IsEnabled=EncoderThreads.IsEnabled;MaxBitrate.IsEnabled=compressed;VbvBufferSize.IsEnabled=compressed;GopFrames.IsEnabled=compressed;Bitrate.IsEnabled=compressed;
     }
     private void CodecChanged(object sender,SelectionChangedEventArgs e) {
         if(!loaded || applying)return;
         applying=true;
-        try {string codec=SelectedText(CodecChoice);SelectPlugin(SendCodecChoice,codec=="Bgra"?"codec.raw":"codec.ffmpeg");SelectPlugin(ReceiveCodecChoice,codec=="Bgra"?"codec.raw":"codec.ffmpeg");if(codec!="Bgra")SelectTag(EncoderChoice,codec=="H265"?"libx265":"libx264");UpdateCodecControls(codec);}
+        try {
+            string codec=SelectedText(CodecChoice);SelectPlugin(SendCodecChoice,CodecSelection.Plugin(codec));SelectPlugin(ReceiveCodecChoice,CodecSelection.Plugin(codec));
+            if(codec!="Bgra")SelectTag(EncoderChoice,CodecSelection.Encoder(codec));
+            if(CodecSelection.IsRoyaltyFree(codec)) {
+                SelectTag(DecoderChoice,"software");MaxBitrate.Text="0";VbvBufferSize.Text="0";
+                SelectPlugin(SendTransportChoice,"transport.udp");SelectPlugin(ReceiveTransportChoice,"transport.udp");
+            }
+            UpdateCodecControls(codec);
+        }
         finally{applying=false;}
     }
     private void EncoderChanged(object sender,SelectionChangedEventArgs e) {
@@ -248,6 +272,8 @@ public partial class MainWindow : Window {
         await StartLoopbackAsync("ループバック中 — 現在の入力・圧縮設定を使用しています");
     });
     private async void StartRtpLoopback(object sender,RoutedEventArgs e)=>await OperateAsync(async()=>{
+        if(CodecSelection.IsRoyaltyFree(SelectedText(CodecChoice)) && AudioOnly.IsChecked!=true)
+            throw new NotSupportedException("AV1/VP8/VP9の比較はUDPと「現在の設定でループバック」を使用してください。RTPはH264/H265専用です。");
         if(!catalog.Entries.Any(p=>p.Info.Id=="transport.rtp2110"))throw new InvalidOperationException("RTPプラグインを配置してください。");
         if(SelectedText(CodecChoice)=="Bgra")SelectText(CodecChoice,"H264");
         SelectPlugin(SendCodecChoice,"codec.ffmpeg");SelectPlugin(ReceiveCodecChoice,"codec.ffmpeg");

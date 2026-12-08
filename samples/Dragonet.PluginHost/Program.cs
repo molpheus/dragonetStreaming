@@ -3,8 +3,8 @@ using Dragonet.Core;
 using Dragonet.Sdk;
 
 // References only the packaged SDK/Core DLLs. No plugin ProjectReference.
-if(args.Length < 2 || args[0] is not ("list" or "audio" or "video")) {
-    Console.Error.WriteLine("Usage: Dragonet.PluginHost [list|audio|video] BUNDLE_ROOT [PORT]");
+if(args.Length < 2 || args[0] is not ("list" or "audio" or "video" or "vp8" or "vp9" or "av1")) {
+    Console.Error.WriteLine("Usage: Dragonet.PluginHost [list|audio|video|vp8|vp9|av1] BUNDLE_ROOT [PORT]");
     return 2;
 }
 string root=Path.GetFullPath(args[1]);
@@ -22,9 +22,11 @@ if(args[0]=="list") {
 }
 T Create<T>(string id) where T:IPlugin => (T)(catalog.Entries.Single(e=>e.Info.Id==id).Create());
 bool audio=args[0]=="audio";
+string codec=args[0] switch{"vp8"=>"Vp8","vp9"=>"Vp9","av1"=>"Av1",_=>"Bgra"};
+string codecPlugin=CodecSelection.Plugin(codec);
 int port=args.Length>2?int.Parse(args[2]):18500;
 var settings=new AppSettings {
-    Width=320,Height=180,Fps=30,Codec="Bgra",CodecId="codec.raw",ReceiveCodecId="codec.raw",
+    Width=320,Height=180,Fps=30,Codec=codec,CodecId=codecPlugin,ReceiveCodecId=codecPlugin,Encoder=CodecSelection.Encoder(codec),
     Destination="127.0.0.1",SendPort=port,ReceivePort=port,
     TransportId=audio?"transport.rtp2110":"transport.udp",ReceiveTransportId=audio?"transport.rtp2110":"transport.udp",
     AudioEnabled=audio,AudioOnly=audio,RtpAudioChannels=8,RtpAudioEncoding="L24",
@@ -33,8 +35,8 @@ var settings=new AppSettings {
 var videoSink=new VideoSink();var audioSink=new AudioSink();
 // Sessions own their plugin instances, including unused video placeholders in audio-only mode.
 // Always create separate transport and codec instances for sender and receiver.
-await using var rx=new ReceiverSession(Create<ITransportPlugin>(settings.ReceiveTransportId),Create<ICodecPlugin>("codec.raw"),videoSink,audio?audioSink:null);
-await using var tx=new SenderSession(Create<IInputPlugin>("input.test"),Create<ICodecPlugin>("codec.raw"),Create<ITransportPlugin>(settings.TransportId),audio?Create<IAudioInputPlugin>("audio.test.tone"):null);
+await using var rx=new ReceiverSession(Create<ITransportPlugin>(settings.ReceiveTransportId),Create<ICodecPlugin>(codecPlugin),videoSink,audio?audioSink:null);
+await using var tx=new SenderSession(Create<IInputPlugin>("input.test"),Create<ICodecPlugin>(codecPlugin),Create<ITransportPlugin>(settings.TransportId),audio?Create<IAudioInputPlugin>("audio.test.tone"):null);
 using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(15));
 await rx.StartAsync(settings);
 await Task.Delay(150,deadline.Token); // Allow the receive worker to bind before transmission.

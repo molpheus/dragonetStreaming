@@ -22,7 +22,7 @@ public readonly record struct PacketHeader(uint StreamId,ulong FrameId,ulong Seq
         var index=BinaryPrimitives.ReadUInt16BigEndian(b[44..]);var count=BinaryPrimitives.ReadUInt16BigEndian(b[46..]);
         var width=BinaryPrimitives.ReadUInt16BigEndian(b[36..]);var height=BinaryPrimitives.ReadUInt16BigEndian(b[38..]);
         if(len==0 || len>MaxFrameLength || count!=(len+PayloadSize-1)/PayloadSize || index>=count || payload!=Math.Min(PayloadSize,len-(uint)index*PayloadSize) || b.Length!=Size+payload)return false;
-        if(width<16 || width>3840 || height<16 || height>2160 || (width&1)!=0 || (height&1)!=0 || b[40]<1 || b[40]>60 || b[41]>2)return false;
+        if(width<16 || width>3840 || height<16 || height>2160 || (width&1)!=0 || (height&1)!=0 || b[40]<1 || b[40]>60 || b[41]>(byte)CodecId.Av1)return false;
         if(b[41]==0 && len!=width*height*4u)return false;
         h=new(BinaryPrimitives.ReadUInt32BigEndian(b[8..]),BinaryPrimitives.ReadUInt64BigEndian(b[12..]),BinaryPrimitives.ReadUInt64BigEndian(b[20..]),BinaryPrimitives.ReadInt64BigEndian(b[28..]),width,height,b[40],(CodecId)b[41],b[5]==1,index,count,len,payload);
         return h.StreamId!=0 && h.FrameId!=0 && h.Sequence!=0;

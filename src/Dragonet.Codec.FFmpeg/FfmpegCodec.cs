@@ -20,6 +20,7 @@ public sealed partial class FfmpegCodec : PluginBase,ICodecPlugin,ICodecProbe,IP
             throw new ArgumentOutOfRangeException("decoderThreads","Decoder threads must be 0 (auto) or 1..64.");
         var requestedTuning=EncoderTuning.FromSettings(settings);
         requestedTuning.Validate(settings.Int("bitrate",8_000_000));
+        if(settings.Format.Codec is not(CodecId.H264 or CodecId.H265))throw new NotSupportedException("FFmpeg codec plugin requires H264 or H265. Select codec.royaltyfree for AV1/VP8/VP9.");
         NativeRuntime.Load(settings.Get("nativePath"));
         tuning=requestedTuning;
         decoderThreads=threads;

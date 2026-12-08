@@ -33,6 +33,8 @@
     "Decoder": {"enum": ["software", "d3d11va", "d3d11va-direct"], "directRequires": "output.winui.d3d11"}
   },
   "constraints": {
+    "dnetVideoCodecs": ["Bgra", "H264", "H265", "Vp8", "Vp9", "Av1"],
+    "royaltyFreeCodec": {"plugin": "codec.royaltyfree", "codecs": ["Vp8", "Vp9", "Av1"], "transport": "transport.udp", "decoder": "software", "nativePathUsed": false, "maxBitrate": 0, "vbvBufferSize": 0, "licenses": "plugins/Dragonet.Codec.RoyaltyFree/licenses/"},
     "rtpAddressFamily": "IPv4", "multicast": "ASM", "legacyDnetAudio": "mono16-only",
     "rtpVideoCodecs": ["H264", "H265"], "videoDimensions": {"min": 16, "maxWidth": 3840, "maxHeight": 2160, "evenOnly": true}, "fps": {"min": 1, "max": 60, "integerSessionValue": true},
     "sourceSwitch": "restart-receiver-for-new-audio-only-endpoint-or-SSRC",
