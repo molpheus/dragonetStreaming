@@ -43,13 +43,18 @@ flowchart LR
 |Dragonet.Input.Windows|MediaFrameReader、機器・形式列挙、容量1の取得キュー、CPU BGRA、QPC取得時刻|
 |Dragonet.Codec.Raw|FFmpeg不要の独立BGRAフレーム、8MiB上限付き診断|
 |Dragonet.Codec.FFmpeg|libavcodec/libswscale、Annex B parser、FFmpeg.AutoGen隔離|
+|Dragonet.Codec.RoyaltyFree|libaom/libvpxの直接呼出し、AV1・VP8・VP9、CPU BGRA/I420変換。DNET/UDP用|
 |Dragonet.Codec.Native|Media Foundationランタイム初期化と利用不可Codecの明示|
-|Dragonet.Output.WinUI|DispatcherQueue上でWinUI WriteableBitmapへCPUコピー|
+|Dragonet.Audio.Wasapi|Windows音声機器の列挙、PCM16/24・1〜8chの収録・再生、モニター出力|
+|Dragonet.Output.WinUI|CPU WriteableBitmap表示とD3D11テクスチャの直接描画|
+|Dragonet.ObsPlugin / Dragonet.ObsBridge|OBS向けnativeソースと、別プロセスで復号した映像・音声を渡す受信ブリッジ|
 |Dragonet.App|WinUI 3設定・独立開始停止・500ms統計更新|
 |Dragonet.Headless|同じCoreで実映像UDP往復と画像チェックサム|
 |Dragonet.NetworkLab|ロス・重複・ジッター・帯域上限を模擬する有限UDPプロキシ|
 
 ## メモリ所有権
+
+コーデックと経路の対応は[README](README.md)を参照してください。AV1/VP8/VP9はDNET/UDPのみで、H264/H265専用のRTPやFFmpegのSRT/RTMP経路へ自動的に流用しません。`codec.native`はMedia Foundationの初期化基盤であり、`codec.royaltyfree`とは別です。
 
 VideoFrameはバッファを独占所有します。生成側は返却またはキュー投入で所有権を移します。最終消費者がDisposeします。CodecとTransport、Outputに渡す引数は呼び出し中の借用です。Codecの返却フレームは呼び出し側が所有します。CPUにはArrayPoolを使用し、二重Disposeは安全です。送信メタデータの差し替えは借用ビューを使い、ペイロードはコピーしません。
 

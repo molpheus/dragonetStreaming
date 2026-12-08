@@ -1,5 +1,7 @@
 # プラグインDLLパッケージ検証
 
+この資料の件数・結果は2026-10-20のパッケージに対する履歴です。その後のRoyaltyFreeプラグイン追加後の検証結果は[royaltyfree/results.json](../royaltyfree/results.json)、現在のパッケージ作成・検証手順は[開発手順](../../../DEVELOPMENT.md)を参照してください。
+
 2026-10-20。`scripts/package-plugins.ps1` でSDK/Core、9プラグインアセンブリ（14プラグインID）、AI向け資料、設定例、DLL参照サンプルをZIP化した。
 
 `scripts/verify-plugin-bundle.ps1` でZIPを新しいフォルダーへ展開して確認した。結果とZIPのSHA-256は [results.json](results.json) に記録している。

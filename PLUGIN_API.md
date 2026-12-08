@@ -18,6 +18,11 @@ plugins/
     Dragonet.Codec.FFmpeg.deps.json
     FFmpeg.AutoGen.dll
     native/  # FFmpeg 8.1のshared DLLと依存DLL
+  Dragonet.Codec.RoyaltyFree/
+    Dragonet.Codec.RoyaltyFree.dll
+    Dragonet.Codec.RoyaltyFree.deps.json
+    native/DragonetRoyaltyFree.dll
+    licenses/  # libaom/libvpxの通知・特許許諾文
 ```
 
 ホストは`plugins`以下の`Dragonet.*.dll`を探索します。外部プラグイン名はこの接頭辞にしてください。非abstract・引数なしコンストラクター・IPlugin実装を検出します。コンストラクターとCapabilitiesは軽量とし、実デバイスを開始しないでください。同じDLLでInputとCodecを実装する複数型を提供できます。SDK DLLはホストと型を共有し、プラグインのSDKのコピーはロードしません。
@@ -34,7 +39,15 @@ AssemblyDependencyResolverでmanaged/native依存を解決し、追加のnative�
 
 PluginInfoにはID・名前・バージョン・API。Capabilitiesは実装済み機能と依存条件・利用不可の説明を返します。LastErrorとMetricBookでエラー・統計を提供します。GPUの有無やFFmpegのビルド設定は初期化・実際のコーデック開始で検証し、GPUからソフトウェアへの暗黙の切り替えをしません。
 
-v1 Codecの返却は1入力につき最大1出力なので、Bフレーム・先読み・複数フレームを含むPacketは未対応です。H.264/H.265 Annex Bアクセスユニットを1フレームとして返してください。エンコードが遅延してEAGAINになった場合は初期実装ではエラーとします。将来のAPIでは非同期多出力・フラッシュとGPU fence契約が必要です。
+v1 Codecの返却は1入力につき最大1出力なので、送信CodecではBフレーム・先読み・複数の表示フレームを含むPacketは未対応です。H.264/H.265はAnnex Bアクセスユニット、VP8/VP9は圧縮フレーム、AV1は1フレーム分のOBU列を返します。VP8/VP9/AV1にIVF等のファイルヘッダーは付けません。FFmpegエンコードが遅延してEAGAINになった場合はエラーとします。メディアファイル入力の復号は別の契約で、元ファイルのBフレームも処理します。
+
+| CodecId | 値 | プラグイン | 現在の映像Transport |
+| --- | ---: | --- | --- |
+| Bgra | 0 | `codec.raw` | DNET/UDP |
+| H264 / H265 | 1 / 2 | `codec.ffmpeg` | DNET/UDP、H264/H265用RTP |
+| Vp8 / Vp9 / Av1 | 3 / 4 / 5 | `codec.royaltyfree` | DNET/UDP |
+
+`codec.royaltyfree`はlibvpx/libaomを直接呼び、FFmpegを使いません。`role=encode/decode`、CPU BGRA入力/出力、software decodeを使用します。encode/decode各スレッド数は既定1、0はCPU数から1〜64に選択します。目標`bitrate`と`gop`を受け付け、先読み0・100msのCBRバッファを使います。`maxBitrate`・`vbvBufferSize`は0のみ、CPUプリセットは調整に使用しません。`NativePath`はFFmpeg用で、このプラグインは自身の`native/`を参照します。詳細は[コーデック資料](docs/ROYALTY_FREE_CODECS.md)を参照してください。
 
 FFmpegプラグインは`PluginSettings.Values["decoderThreads"]`を受け取ります。省略時1、0はFFmpegの自動選択、1〜64はデコード用スレッド数です。範囲外・整数以外は初期化時に拒否します。デコーダー生成・リセット後の再生成時に`AVCodecContext.thread_count`へ適用し、`thread_type=FF_THREAD_SLICE`でフレーム遅延を追加するframe threadingを避けます。CPUエンコードは`PluginSettings.Values["encoderThreads"]`（省略時1、0は自動、1〜64）で指定します。libx264はthread_countとslice threading、libx265はframe-threads=1を維持したままworker pool（1はnone、0は自動、複数は指定数）とWPPを設定します。GPUエンコーダーにはこの設定を適用しません。
 

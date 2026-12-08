@@ -1,0 +1,239 @@
+{
+  "mode": "loopback",
+  "settings": {
+    "Width": 3840,
+    "Height": 2160,
+    "Fps": 30,
+    "Bitrate": 20000000,
+    "Destination": "127.0.0.1",
+    "SendPort": 19706,
+    "ReceivePort": 19706,
+    "PacingBps": 900000000,
+    "JitterMs": 30,
+    "Codec": "H265",
+    "RtpFrameBytes": 131072,
+    "RtpPayloadType": 98,
+    "RtpParameterSets": "",
+    "RtpAudioPayloadType": 97,
+    "RtpAudioEncoding": "L24",
+    "RtpAudioChannels": 1,
+    "AudioMonitorPair": 0,
+    "AudioGainDb": 0,
+    "AudioMute": false,
+    "AudioOnly": false,
+    "AudioChannelOrder": "",
+    "AudioSendPort": 0,
+    "AudioReceivePort": 0,
+    "AudioDestination": "",
+    "ReceiveGroup": "",
+    "AudioReceiveGroup": "",
+    "LocalInterface": "",
+    "AudioInputDevice": "",
+    "AudioOutputDevice": "",
+    "RtpClockMode": "local",
+    "PtpMasterAddress": "",
+    "PtpDomain": 127,
+    "PtpExpectedIdentity": "",
+    "EncoderThreads": 1,
+    "DecoderThreads": 1,
+    "AudioEnabled": false,
+    "AudioBufferMs": 80,
+    "EncoderPreset": "ultrafast",
+    "MaxBitrate": 0,
+    "VbvBufferSize": 0,
+    "GopFrames": 0,
+    "Encoder": "libx265",
+    "Decoder": "software",
+    "InputId": "input.test",
+    "CodecId": "codec.ffmpeg",
+    "ReceiveCodecId": "codec.ffmpeg",
+    "TransportId": "transport.udp",
+    "ReceiveTransportId": "transport.udp",
+    "Device": "",
+    "OutputId": "output.winui",
+    "SourcePath": "",
+    "NativePath": "<external FFmpeg 8.1.2 shared directory>",
+    "CaptureFormatId": ""
+  },
+  "clockStatus": null,
+  "sourceFormat": {
+    "Width": 3840,
+    "Height": 2160,
+    "Fps": 30,
+    "Codec": 2
+  },
+  "audioTxLevels": [],
+  "audioRxLevels": [],
+  "frames": 146,
+  "checksum": 6338169255406103122,
+  "txError": null,
+  "rxError": null,
+  "tx": [
+    {
+      "Seconds": 10.0792337,
+      "Counters": {
+        "input_frames": 300,
+        "sent_frames": 146
+      },
+      "Timings": {
+        "encoded_queue_ms": {
+          "Samples": 146,
+          "Mean": 0.01925342465753425,
+          "Max": 0.3412,
+          "P95": 0.0336,
+          "P99": 0.0684
+        }
+      }
+    },
+    {
+      "Seconds": 10.08458,
+      "Counters": {
+        "input_frames": 300
+      },
+      "Timings": {
+        "input_ms": {
+          "Samples": 300,
+          "Mean": 1.7968996666666672,
+          "Max": 11.488,
+          "P95": 2.0909,
+          "P99": 9.4077
+        }
+      }
+    },
+    {
+      "Seconds": 10.0846242,
+      "Counters": {
+        "encoded_frames": 147
+      },
+      "Timings": {
+        "encode_ms": {
+          "Samples": 147,
+          "Mean": 67.92022857142855,
+          "Max": 341.0279,
+          "P95": 335.5026,
+          "P99": 340.0442
+        }
+      }
+    },
+    {
+      "Seconds": 10.0846417,
+      "Counters": {
+        "sent_packets": 3484,
+        "sent_frames": 146,
+        "sent_bytes": 4109866
+      },
+      "Timings": {}
+    },
+    {
+      "Seconds": 10.0845949,
+      "Counters": {
+        "queue_dropped": 152
+      },
+      "Timings": {
+        "queue_ms": {
+          "Samples": 147,
+          "Mean": 16.61027414965986,
+          "Max": 32.9639,
+          "P95": 32.1672,
+          "P99": 32.8732
+        }
+      }
+    }
+  ],
+  "rx": [
+    {
+      "Seconds": 10.2561158,
+      "Counters": {
+        "received_frames": 146,
+        "presented_frames": 146,
+        "dependency_resets": 1
+      },
+      "Timings": {
+        "receive_to_present_ms": {
+          "Samples": 146,
+          "Mean": 9.751620547945205,
+          "Max": 40.4963,
+          "P95": 39.7698,
+          "P99": 40.409
+        }
+      }
+    },
+    {
+      "Seconds": 10.2571176,
+      "Counters": {
+        "received_frames": 146,
+        "received_bytes": 4109866,
+        "received_packets": 3484
+      },
+      "Timings": {
+        "reassembly_ms": {
+          "Samples": 146,
+          "Mean": 0.4224287671232884,
+          "Max": 5.947999999999411,
+          "P95": 5.697000000000116,
+          "P99": 5.886700000000019
+        }
+      }
+    },
+    {
+      "Seconds": 10.2571115,
+      "Counters": {
+        "cpu_bgra_bytes": 4843929600,
+        "decoded_frames": 146,
+        "decoder_resets": 1
+      },
+      "Timings": {
+        "decode_ms": {
+          "Samples": 146,
+          "Mean": 9.041076712328767,
+          "Max": 39.8629,
+          "P95": 39.0968,
+          "P99": 39.7637
+        }
+      }
+    },
+    {
+      "Seconds": 10.2578128,
+      "Counters": {
+        "displayed_frames": 146
+      },
+      "Timings": {
+        "loopback_capture_to_checksum_ms": {
+          "Samples": 146,
+          "Mean": 96.79477397260274,
+          "Max": 419.7106,
+          "P95": 390.407,
+          "P99": 418.7112
+        }
+      }
+    },
+    {
+      "Seconds": 10.2521704,
+      "Counters": {},
+      "Timings": {
+        "queue_ms": {
+          "Samples": 146,
+          "Mean": 0.013165753424657537,
+          "Max": 0.0791,
+          "P95": 0.0254,
+          "P99": 0.0345
+        }
+      }
+    }
+  ],
+  "display": {
+    "Seconds": 10.2578463,
+    "Counters": {
+      "displayed_frames": 146
+    },
+    "Timings": {
+      "loopback_capture_to_checksum_ms": {
+        "Samples": 146,
+        "Mean": 96.79477397260274,
+        "Max": 419.7106,
+        "P95": 390.407,
+        "P99": 418.7112
+      }
+    }
+  }
+}

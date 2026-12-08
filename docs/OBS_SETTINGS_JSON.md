@@ -1,6 +1,6 @@
 # OBS受信設定JSON 生成仕様
 
-仕様日: 2026-10-22。対象: `Dragonet.ObsBridge` / OBSソース `Dragonet 映像・音声受信`。
+仕様更新日: 2026-12-08。対象: `Dragonet.ObsBridge` / OBSソース `Dragonet 映像・音声受信`。
 
 この仕様は、OBSソースの「受信設定JSON」に指定するファイルを、アプリ・スクリプト・AIなどが生成するためのものです。設定の読込型は`ObsBridgeSettings`（`AppSettings`を継承）です。OBS本体のシーンJSONや、Dragonet送信側の設定とは別のファイルです。
 
@@ -25,6 +25,7 @@
 | Dragonet独自UDP / BGRA | `transport.udp` | `Bgra` | `codec.raw` | `ReceivePort` |
 | Dragonet独自UDP / H.264 | `transport.udp` | `H264` | `codec.ffmpeg` | `ReceivePort` |
 | Dragonet独自UDP / H.265 | `transport.udp` | `H265` | `codec.ffmpeg` | `ReceivePort` |
+| Dragonet独自UDP / VP8・VP9・AV1 | `transport.udp` | `Vp8` / `Vp9` / `Av1` | `codec.royaltyfree` | `ReceivePort`。CPU復号のみ |
 | RTP / H.264またはH.265 | `transport.rtp2110` | `H264` / `H265` | `codec.ffmpeg` | ポート・PT・形式等を送信側と一致させる |
 | RTMP / RTMPS | `transport.ffmpeg` | `H264`のみ | この経路では使用しない | `MediaUrl`と`MediaListen` |
 
@@ -48,7 +49,7 @@ FFmpegを使う構成では`NativePath`と`DecoderThreads`を出力する。RTMP
 | `Width` | integer | `1280` | 偶数、16〜3840 |
 | `Height` | integer | `720` | 偶数、16〜2160 |
 | `Fps` | integer | `30` | 1〜60。`29.97`などの小数は不可 |
-| `Codec` | string | `"H264"` | `Bgra` / `H264` / `H265` |
+| `Codec` | string | `"H264"` | `Bgra` / `H264` / `H265` / `Vp8` / `Vp9` / `Av1`。経路の対応は上表を参照 |
 | `ReceiveCodecId` | string | `"codec.ffmpeg"` | UDP/RTPの復号プラグイン。BGRAは必ず`codec.raw` |
 | `Decoder` | string | `"software"` | `software`推奨。`d3d11va`はWindowsのGPU復号＋CPU読戻し。`d3d11va-direct`はOBSブリッジで使用不可 |
 | `DecoderThreads` | integer | `1` | 0=自動、1〜64=復号ワーカースレッド数。GPU使用率の上限ではない |
@@ -61,6 +62,8 @@ FFmpegを使う構成では`NativePath`と`DecoderThreads`を出力する。RTMP
 UDP/RTPの解像度・FPS・コーデックは送信側と一致させる。RTMPでも初期化に有効な解像度・整数FPSが必要だが、受信映像の寸法と再生時刻はコンテナー情報から取得する。`Width`等で受信映像をリサイズする機能ではない。
 
 FFmpegが必要なのは、UDP/RTPのH.264/H.265、およびRTMP受信。FFmpeg 8.1 x64 sharedを使用する。映像復号はavcodec-62 / avutil-60 / swscale-9、RTMPは追加でavformat-62 / swresample-6と各依存DLLが必要。ffmpeg.exeだけのstaticビルドは不可。
+
+VP8/VP9/AV1のDNET受信は`ReceiveCodecId=codec.royaltyfree`、`Decoder=software`、`MaxBitrate=0`、`VbvBufferSize=0`を使う。`NativePath`は不要で、同プラグインの`native/DragonetRoyaltyFree.dll`を読み込む。`scripts/build-obs.ps1`はこのプラグインと通知を配置する。ただし`test-obs.ps1`の統合試験対象はBGRA/H.264/H.265であり、新3形式のOBS実表示まで確認した記録はない。DNET往復の検証とは区別する。
 
 ## 4. Dragonet UDP / RTPのネットワーク項目
 

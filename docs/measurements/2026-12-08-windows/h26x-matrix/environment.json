@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "measuredUtc": "2026-12-08T03:33:58.5855044Z",
+  "sourceCommit": "8c3ceb4c07b6703b1e30f4af026cffeec1d3a146",
+  "workingTreeDirty": true,
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "architecture": "X64",
+  "processor": "Intel(R) Core(TM) Ultra 7 265K",
+  "logicalProcessors": 20,
+  "dotnetSdk": "10.0.404",
+  "installedNetRuntimes": [
+    "Microsoft.AspNetCore.App 8.0.34",
+    "Microsoft.AspNetCore.App 10.0.15",
+    "Microsoft.NETCore.App 8.0.34",
+    "Microsoft.NETCore.App 10.0.15",
+    "Microsoft.WindowsDesktop.App 8.0.34",
+    "Microsoft.WindowsDesktop.App 10.0.15"
+  ],
+  "ffmpegVersion": "ffmpeg version 8.1.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "binaryHashes": [
+    {
+      "path": "Dragonet.Core.dll",
+      "sha256": "6B4D68DCC20E4B36BB0F8AAE8C534E36E27DAE1A1967BAAB485DDE3EFB8F5D1F"
+    },
+    {
+      "path": "Dragonet.Headless.dll",
+      "sha256": "73919B3EAB42E22E5BBEDCE5E0331B10735B9F70613216E6E871FD23B92A5E80"
+    },
+    {
+      "path": "Dragonet.Sdk.dll",
+      "sha256": "54FD1B0135F22542C8D6E3AFC14DCE2CAA878B37129208B4A832193420E5F344"
+    },
+    {
+      "path": "plugins/Dragonet.Audio.Wasapi/Dragonet.Audio.Wasapi.dll",
+      "sha256": "131BBF16F9DA2287A13ACDE0C03595AEC52435B7AB8053FFF73E39711B67F671"
+    },
+    {
+      "path": "plugins/Dragonet.Codec.FFmpeg/Dragonet.Codec.FFmpeg.dll",
+      "sha256": "C1B28D00C3F07CA290555EF96F40E44F6AC146AFC5150B4CDD85D76711F9F6BE"
+    },
+    {
+      "path": "plugins/Dragonet.Codec.FFmpeg/FFmpeg.AutoGen.dll",
+      "sha256": "291B6283B731418BDD7A7546FD190666A181F3B7AA5C0255DC340D62702EDE36"
+    },
+    {
+      "path": "plugins/Dragonet.Codec.Native/Dragonet.Codec.Native.dll",
+      "sha256": "C8E44470A496551BCC5AC412F8C5BB9756BFFA4447AA28FC2FBB39A1091EA496"
+    },
+    {
+      "path": "plugins/Dragonet.Codec.Raw/Dragonet.Codec.Raw.dll",
+      "sha256": "8FF3C3AF8B25AF59ACE463C724AEC01DA899282F11EE1EF4EF04B3F04EFBD311"
+    },
+    {
+      "path": "plugins/Dragonet.Codec.RoyaltyFree/Dragonet.Codec.RoyaltyFree.dll",
+      "sha256": "404774C446D88C12F3AFD84BA8291B83E5756DA721E3BDA2A52752E07FB4AC53"
+    },
+    {
+      "path": "plugins/Dragonet.Codec.RoyaltyFree/native/DragonetRoyaltyFree.dll",
+      "sha256": "637C20716F724671657D244565CE088F36A71681B690ADEAD7EBC5D3B3CD7017"
+    },
+    {
+      "path": "plugins/Dragonet.Input.Test/Dragonet.Input.Test.dll",
+      "sha256": "07915E202E1484AA100C28E31E5467683AC91210DE0170CBFA2096AD02B3F81D"
+    },
+    {
+      "path": "plugins/Dragonet.Input.Windows/Dragonet.Input.Windows.dll",
+      "sha256": "D463C2D15178120DE73F61230EB8E20857386599D7CA10072D818CCCCB0D4639"
+    },
+    {
+      "path": "plugins/Dragonet.Transport.Rtp/Dragonet.Transport.Rtp.dll",
+      "sha256": "C3FF5D66EB85C3CC7CCACDE4C199FF3B285AB8B7F4FCEA0E62B0874AE3812EB3"
+    },
+    {
+      "path": "plugins/Dragonet.Transport.Udp/Dragonet.Transport.Udp.dll",
+      "sha256": "31C580064DE7DF40697144B19340FADC5DB971A53531019D794A7776E8371849"
+    }
+  ],
+  "ffmpegNativeHashes": [
+    {
+      "name": "avcodec-62.dll",
+      "sha256": "34F5B1BAAC01C4BE3EDF464309C79DB05FFBD4A9C905C94B4A4651CD15370296"
+    },
+    {
+      "name": "avdevice-62.dll",
+      "sha256": "D213D6CAD9F3A526F7664EBB3F93D6882669540DB7164DAECD03F52E0F5288CC"
+    },
+    {
+      "name": "avfilter-11.dll",
+      "sha256": "E318CAC83D648869180D0B57C45F21AAD1E4DB34A467000C157DA2938FF7F63F"
+    },
+    {
+      "name": "avformat-62.dll",
+      "sha256": "C04E6ED2F9F36D42325D4F4DF5BABB5D6CE7C55DBFFEB7EF1007E25E97BCB716"
+    },
+    {
+      "name": "avutil-60.dll",
+      "sha256": "6F172B5D10224FCC3F729C8BAA6FD36A97BB58042BB3B1417078D77D2DA59B87"
+    },
+    {
+      "name": "swresample-6.dll",
+      "sha256": "72E2721672C11FD37D983B05CC2370F612784E4E3218362A0CB4315D08C917FB"
+    },
+    {
+      "name": "swscale-9.dll",
+      "sha256": "3D07972CADA6BA38C492E92B0F6C025A6835607FE00CDF83AFC604C2FBDFE550"
+    }
+  ],
+  "measurement": {
+    "transport": "DNET/UDP",
+    "endpoint": "127.0.0.1",
+    "input": "input.test",
+    "output": "CPU BGRA checksum",
+    "audio": false,
+    "durationSeconds": 10,
+    "threads": 1,
+    "targetBitrate": 20000000,
+    "pacingBps": 900000000,
+    "jitterMs": 30,
+    "gop": "approximately 0.5s",
+    "warmupExcluded": false,
+    "repeats": 1,
+    "cpuUtilizationMeasured": false,
+    "gpuMeasured": false
+  }
+}

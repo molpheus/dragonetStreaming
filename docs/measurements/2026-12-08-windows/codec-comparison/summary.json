@@ -1,0 +1,267 @@
+[
+  {
+    "condition": "Vp8-640x360-30-run1",
+    "codec": "Vp8",
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "repeat": 1,
+    "durationSeconds": 10,
+    "targetFrames": 300,
+    "targetBitrate": 2000000,
+    "threads": 1,
+    "exitCode": 0,
+    "processWallSeconds": 10.3221619,
+    "reportFile": "Vp8-640x360-30-run1.json",
+    "reportAvailable": true,
+    "sentFrames": 300,
+    "checksumFrames": 300,
+    "framesPerRequestedSecond": 30,
+    "encodeMs": {
+      "Samples": 300,
+      "Mean": 1.3656883333333338,
+      "Max": 3.9218,
+      "P95": 3.1296,
+      "P99": 3.2232
+    },
+    "decodeMs": {
+      "Samples": 300,
+      "Mean": 0.895903333333333,
+      "Max": 2.2018,
+      "P95": 1.063,
+      "P99": 1.1303
+    },
+    "receiveToChecksumMs": {
+      "Samples": 300,
+      "Mean": 0.9423646666666675,
+      "Max": 4.9199,
+      "P95": 1.0913,
+      "P99": 2.2436
+    },
+    "captureToChecksumMs": {
+      "Samples": 300,
+      "Mean": 2.5343856666666684,
+      "Max": 24.5325,
+      "P95": 4.4008,
+      "P99": 4.549
+    },
+    "txQueueDropped": 0,
+    "decodeErrors": 0,
+    "sentPayloadBytes": 423648,
+    "payloadMbps": 0.3389184,
+    "txError": null,
+    "rxError": null
+  },
+  {
+    "condition": "Vp9-640x360-30-run1",
+    "codec": "Vp9",
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "repeat": 1,
+    "durationSeconds": 10,
+    "targetFrames": 300,
+    "targetBitrate": 2000000,
+    "threads": 1,
+    "exitCode": 0,
+    "processWallSeconds": 10.3211679,
+    "reportFile": "Vp9-640x360-30-run1.json",
+    "reportAvailable": true,
+    "sentFrames": 300,
+    "checksumFrames": 300,
+    "framesPerRequestedSecond": 30,
+    "encodeMs": {
+      "Samples": 300,
+      "Mean": 1.9625719999999993,
+      "Max": 4.6302,
+      "P95": 3.3914,
+      "P99": 3.8437
+    },
+    "decodeMs": {
+      "Samples": 300,
+      "Mean": 1.319420000000001,
+      "Max": 2.7439,
+      "P95": 1.9895,
+      "P99": 2.2019
+    },
+    "receiveToChecksumMs": {
+      "Samples": 300,
+      "Mean": 1.3676320000000004,
+      "Max": 4.8963,
+      "P95": 2.0176,
+      "P99": 2.7784
+    },
+    "captureToChecksumMs": {
+      "Samples": 300,
+      "Mean": 3.645762333333335,
+      "Max": 25.74,
+      "P95": 5.8836,
+      "P99": 6.6318
+    },
+    "txQueueDropped": 0,
+    "decodeErrors": 0,
+    "sentPayloadBytes": 2317604,
+    "payloadMbps": 1.8540832,
+    "txError": null,
+    "rxError": null
+  },
+  {
+    "condition": "Av1-640x360-30-run1",
+    "codec": "Av1",
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "repeat": 1,
+    "durationSeconds": 10,
+    "targetFrames": 300,
+    "targetBitrate": 2000000,
+    "threads": 1,
+    "exitCode": 0,
+    "processWallSeconds": 10.3153225,
+    "reportFile": "Av1-640x360-30-run1.json",
+    "reportAvailable": true,
+    "sentFrames": 300,
+    "checksumFrames": 300,
+    "framesPerRequestedSecond": 30,
+    "encodeMs": {
+      "Samples": 300,
+      "Mean": 2.8820303333333355,
+      "Max": 6.8853,
+      "P95": 5.8771,
+      "P99": 6.0741
+    },
+    "decodeMs": {
+      "Samples": 300,
+      "Mean": 1.3904556666666659,
+      "Max": 3.8289,
+      "P95": 3.5809,
+      "P99": 3.6842
+    },
+    "receiveToChecksumMs": {
+      "Samples": 300,
+      "Mean": 1.4376843333333333,
+      "Max": 5.1388,
+      "P95": 3.6151,
+      "P99": 3.8447
+    },
+    "captureToChecksumMs": {
+      "Samples": 300,
+      "Mean": 4.590206,
+      "Max": 26.9439,
+      "P95": 9.9073,
+      "P99": 10.5134
+    },
+    "txQueueDropped": 0,
+    "decodeErrors": 0,
+    "sentPayloadBytes": 1021662,
+    "payloadMbps": 0.8173296,
+    "txError": null,
+    "rxError": null
+  },
+  {
+    "condition": "H264-640x360-30-run1",
+    "codec": "H264",
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "repeat": 1,
+    "durationSeconds": 10,
+    "targetFrames": 300,
+    "targetBitrate": 2000000,
+    "threads": 1,
+    "exitCode": 0,
+    "processWallSeconds": 10.3864785,
+    "reportFile": "H264-640x360-30-run1.json",
+    "reportAvailable": true,
+    "sentFrames": 300,
+    "checksumFrames": 300,
+    "framesPerRequestedSecond": 30,
+    "encodeMs": {
+      "Samples": 300,
+      "Mean": 0.6496636666666666,
+      "Max": 5.1548,
+      "P95": 1.1443,
+      "P99": 1.2274
+    },
+    "decodeMs": {
+      "Samples": 300,
+      "Mean": 0.23607333333333333,
+      "Max": 6.2788,
+      "P95": 0.7531,
+      "P99": 0.8361
+    },
+    "receiveToChecksumMs": {
+      "Samples": 300,
+      "Mean": 0.2866153333333332,
+      "Max": 10.4467,
+      "P95": 0.77,
+      "P99": 1.6166
+    },
+    "captureToChecksumMs": {
+      "Samples": 300,
+      "Mean": 1.1918003333333336,
+      "Max": 32.2596,
+      "P95": 2.731,
+      "P99": 3.008
+    },
+    "txQueueDropped": 0,
+    "decodeErrors": 0,
+    "sentPayloadBytes": 1347740,
+    "payloadMbps": 1.078192,
+    "txError": null,
+    "rxError": null
+  },
+  {
+    "condition": "H265-640x360-30-run1",
+    "codec": "H265",
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "repeat": 1,
+    "durationSeconds": 10,
+    "targetFrames": 300,
+    "targetBitrate": 2000000,
+    "threads": 1,
+    "exitCode": 0,
+    "processWallSeconds": 10.3792163,
+    "reportFile": "H265-640x360-30-run1.json",
+    "reportAvailable": true,
+    "sentFrames": 300,
+    "checksumFrames": 300,
+    "framesPerRequestedSecond": 30,
+    "encodeMs": {
+      "Samples": 300,
+      "Mean": 2.912014666666668,
+      "Max": 14.9643,
+      "P95": 9.9104,
+      "P99": 10.0551
+    },
+    "decodeMs": {
+      "Samples": 300,
+      "Mean": 0.4159710000000001,
+      "Max": 6.7503,
+      "P95": 1.2612,
+      "P99": 1.3085
+    },
+    "receiveToChecksumMs": {
+      "Samples": 300,
+      "Mean": 0.48957999999999996,
+      "Max": 11.1123,
+      "P95": 1.2929,
+      "P99": 3.6314
+    },
+    "captureToChecksumMs": {
+      "Samples": 300,
+      "Mean": 3.6417959999999985,
+      "Max": 42.8619,
+      "P95": 11.0127,
+      "P99": 11.2089
+    },
+    "txQueueDropped": 0,
+    "decodeErrors": 0,
+    "sentPayloadBytes": 691269,
+    "payloadMbps": 0.5530151999999999,
+    "txError": null,
+    "rxError": null
+  }
+]

@@ -4,7 +4,7 @@
 
 ## 環境
 
-Windows 11 x64、.NET 10 SDK、PowerShell。WinUI 3とMedia FoundationはWindows専用です。Windowsアプリ一式のビルドにはVisual Studio C++ x64ツール・Windows SDK・CMake 3.28以降が必要です。Visual StudioのGUIを起動せずCLIからビルドできます。global.jsonは10.0.100を基準にlatestFeatureへroll forwardします。FFmpeg 8.1対応の検証環境はWindows x64、SDK 10.0.402、runtime 10.0.13、FFmpeg 8.1.2 sharedです。過去のLinux/7.1.5測定値はPERFORMANCE.mdを参照してください。
+Windows 11 x64、.NET 10 SDK、PowerShell。WinUI 3とMedia FoundationはWindows専用です。Windowsアプリ一式のビルドにはVisual Studio C++ x64ツール・Windows SDK・CMake 3.28以降が必要です。Visual StudioのGUIを起動せずCLIからビルドできます。global.jsonは10.0.100を基準にlatestFeatureへroll forwardします。2026-12-08の性能再測定環境はWindows x64、SDK 10.0.404、runtime 10.0.15、FFmpeg 8.1.2 sharedです。最新の測定条件は[性能測定](PERFORMANCE.md)、過去のLinux/7.1.5測定値は[旧測定資料](docs/measurements/archive/2026-10-14-linux.md)を参照してください。
 
 ```powershell
 # 初回のみ。固定版のlibaom/libvpxを取得・ビルドします。
@@ -87,6 +87,6 @@ GUIはWinUI 3へ移行しました。Windowsで`./scripts/build.ps1`を使って
 
 `docs/ST2110_MIGRATION.md`にPTP follower、SDP import、L16/L24、NIC/group設定の範囲とCLI例を記載。`RtpExtensionTests`はSDP動的PT/音声/マルチキャスト、PCM符号/ダウンミックス、順序変更/欠落、共通参照時計、Wバッファ、PTP往復計算とモックleaderによる実UDP lock/Sync喪失を検証する。PTPテストは標準319/320を使わず専用高位ポートを使う。ソフトウェアの送信観測値を実NIC出口の規格適合と解釈しない。試験結果原本は`work/rtp-phase2/`（機器ID等を含むため非追跡）、公開集計は`docs/verification/rtp-phase2/results.json`。
 
-第3/4段階: build.ps1はVS C++ x64 Build Tools/Windows SDKも必要です。GPU寿命テストはDRAGONET_GPU_TESTS=1で明示有効化し、対応Windows GPUで実行。scripts/test-gpu.ps1で方式判定とCPU/GPU比較を再現できます。通常CIではGPUテストをskipし、実GPU成功に含めません。契約・復旧・測定制限はdocs/GPU_RENDERING.md。
+第3/4段階: build.ps1はVS C++ x64 Build Tools/Windows SDKも必要です。GPU寿命テストはDRAGONET_GPU_TESTS=1で明示有効化し、対応Windows GPUで実行。scripts/test-gpu.ps1で方式判定とCPU/GPU比較を再現できます。明示有効化せずに省略されたGPUテストは実GPU成功に含めません。現在はビルド・テストを自動実行するCIはありません。契約・復旧・測定制限はdocs/GPU_RENDERING.md。
 
 音声試験はdocs/AUDIO_IMPLEMENTATION_PLAN.mdを参照。MultichannelAudioTestsは1〜8ch PCM16/24と音声だけの実UDP、MultichannelFileTestsは音声のみの8ch WAV全バイト一致とstereo24の下位ビット保持を検査する。WASAPIの8ch物理確認は実機が必要で、2ch機器のmonitor pair検証とは別に扱う。
