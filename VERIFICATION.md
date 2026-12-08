@@ -142,7 +142,7 @@ FFmpeg 8.1の必要ライブラリはavcodec 62.28.100以上、avutil 60.26.100�
 
 GUIと出力をWinUI 3へ移行し、FFmpeg不要のBGRA診断とワンクリックのループバック操作を追加しました。移行後の共通22件とFFmpeg5件のテストが成功。Linuxで320×180/15fpsのBGRA映像を実UDPで45フレーム受信しました。ログはdocs/verification/winui-migrationに保存しています。
 
-Windowsのビルド・実画面操作はGitHub ActionsのWindows runnerで検証します。CIが失敗または未実行の場合、起動済みとして扱いません。操作手順・合格条件はWINUI_TESTING.mdに記載しています。
+現在、Windowsのビルド・実画面操作はローカル環境で確認します。GitHub Actionsによる自動ビルド・自動テストは設定していません。過去の検証記録は各記録の日時・版・環境に対応し、現在の全コミットの成功を保証しません。未実行・失敗した確認は成功扱いにしません。操作手順・合格条件は[WINUI_TESTING.md](WINUI_TESTING.md)に記載しています。
 
 以下は移行前のWPF・共通伝送・FFmpegの検証記録です。docs/verification/final-*のログは旧WPF版で採取したもので、WinUIの成功証拠とは区別します。
 

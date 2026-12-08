@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 molpheus
+// Linking with libobs adds GPL obligations when redistributing the combined work.
 #include <obs-module.h>
 #include <util/platform.h>
 #include <windows.h>

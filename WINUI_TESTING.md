@@ -4,7 +4,7 @@
 
 `Dragonet.App`はMicrosoft.UI.Xamlを使用するWinUI 3アプリです。Microsoft.WindowsAppSDK 1.8.260921001を固定し、unpackaged / Windows App SDK self-contained / .NET self-contained / win-x64で発行します。WPFフロントエンドとWPF出力プラグインはWinUI版へ置き換えました。
 
-Windowsで`./scripts/build.ps1`を実行し、ローカルにテストアプリを作成します。ビルド済みアプリはGitHubへアップロードしません。実行には生成フォルダー全体が必要です。EXE単体の移動やsingle-file形式は対応しません。
+初回はWindowsで `./scripts/build-royaltyfree.ps1 -InstallDependencies` を実行し、続いて `./scripts/build.ps1` でローカルにテストアプリを作成します。必要なツールは[開発と検証](DEVELOPMENT.md)を参照してください。ビルド済みアプリはGitHubへアップロードしません。実行には生成フォルダー全体が必要です。EXE単体の移動やsingle-file形式は対応しません。
 
 ## ワンクリック確認（FFmpeg不要）
 
@@ -54,11 +54,17 @@ powershell -File scripts/ui-smoke.ps1
 
 自動試験は実ウィンドウを開き、UI AutomationのInvokePatternで1回目は「BGRA診断を開始」、2回目は「現在の設定でループバック」と、それぞれの「すべて停止」の**実ボタン**を操作します。2回目はペーシングと受信ポートを変更し、設定が保持され送信先だけローカル受信ポートへ切り替わることも確認します。モード表示とWinUI出力の`displayed_frames`を確認し、プレビューのスクリーンショットとJSONを`artifacts/ui-smoke`に保存します。最後にWindowPatternで閉じ、正常終了を確認します。対話デスクトップが必要で、Windows service/session 0での実行は対象外です。
 
-GitHub Actionsの`windows-winui.yml`はWindows hosted runnerでビルド・共通テスト・同じUI試験を実行します。試験結果とスクリーンショットのみをartifactへ保存し、ビルド済みアプリやプラグインDLLはアップロードしません。
+この画面操作試験はローカルの対話デスクトップで実行するものです。`scripts/build.ps1` には含まれないため、ビルド後に上記コマンドで別途実行してください。
 
 1回目の試験では送信だけの停止・再開も操作し、受信状態が「受信中→受信待機→受信中」へ変わることを検査します。`result.json`は開始時に未成功の状態へ更新し、失敗時も失敗結果で上書きします。成功結果はアプリの正常終了確認後にのみ保存します。
 
 最後に「設定を保存」を実操作し、アプリを閉じて再起動し、ペーシングと受信ポートが復元されることを検査します。設定は結果フォルダー配下の`profile`へ分離し、通常のユーザー設定を上書きしません。ファイル選択ダイアログと動画ファイルの再生はこの自動試験の対象外です。
+
+## GitHub Actionsの現状
+
+現在の `.github/workflows/` には、手動で既存のActions成果物を削除する `delete-artifacts.yml` のみがあります。このworkflowはビルドやテストを実行しません。以前の `windows-winui.yml` は削除済みで、push/PRを契機とした自動ビルド・UI検証や `WinUI-verification` artifactの新規生成はありません。
+
+過去のActions実行履歴・成果物は公開準備で削除しました。リポジトリ内の検証記録は、記載された日時・版・環境で実施した確認の記録です。現在の全コミットでCIが成功していることを示すものではありません。
 
 ## 確認範囲
 

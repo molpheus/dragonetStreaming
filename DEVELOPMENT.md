@@ -2,9 +2,11 @@
 
 ## 環境
 
-Windows 11 x64、.NET 10 SDK、PowerShell。WinUI 3とMedia FoundationはWindows専用です。CLIでビルド可能でVisual Studioは必須ではありません。global.jsonは10.0.100を基準にlatestFeatureへroll forwardします。FFmpeg 8.1対応の検証環境はWindows x64、SDK 10.0.402、runtime 10.0.13、FFmpeg 8.1.2 sharedです。過去のLinux/7.1.5測定値はPERFORMANCE.mdを参照してください。
+Windows 11 x64、.NET 10 SDK、PowerShell。WinUI 3とMedia FoundationはWindows専用です。Windowsアプリ一式のビルドにはVisual Studio C++ x64ツール・Windows SDK・CMake 3.28以降が必要です。Visual StudioのGUIを起動せずCLIからビルドできます。global.jsonは10.0.100を基準にlatestFeatureへroll forwardします。FFmpeg 8.1対応の検証環境はWindows x64、SDK 10.0.402、runtime 10.0.13、FFmpeg 8.1.2 sharedです。過去のLinux/7.1.5測定値はPERFORMANCE.mdを参照してください。
 
 ```powershell
+# 初回のみ。固定版のlibaom/libvpxを取得・ビルドします。
+./scripts/build-royaltyfree.ps1 -InstallDependencies
 dotnet build Dragonet.Core.sln -c Release
 dotnet test tests/Dragonet.Tests/Dragonet.Tests.csproj -c Release
 # FFmpegをネイティブDLLフォルダーに指定した映像テスト
@@ -15,7 +17,7 @@ dotnet test tests/Dragonet.MediaTests/Dragonet.MediaTests.csproj -c Release
 dotnet test tests/Dragonet.CaptureTests/Dragonet.CaptureTests.csproj -c Release
 ```
 
-Windows実機がないLinuxでも共通部分のDragonet.Core.slnを検証できます。WinUI XAMLはWindows専用コンパイラーが必要です。通常のSDK/UDPテストはFFmpegのロード不要です。MediaTestsは依存不足なら失敗し、成功した扱いにはしません。
+Windows実機がないLinuxでも共通部分のDragonet.Core.slnをビルドし、通常のSDK/UDPテストを検証できます。WinUI XAMLはWindows専用コンパイラーが必要です。通常のSDK/UDPテストはFFmpegのロード不要です。MediaTestsはFFmpeg、RoyaltyFreeTestsは専用nativeライブラリの準備が必要で、依存不足なら失敗し、成功した扱いにはしません。AV1/VP8/VP9の提供ビルド手順は[Windows x64向け](docs/ROYALTY_FREE_CODECS.md)です。
 
 `Dragonet.Input.Windows`と`Dragonet.CaptureTests`はWindows専用のため、`Dragonet.sln`にのみ含めています。`build.ps1`はWindows入力プラグインとデバイス不要のキャプチャテストをビルド・実行し、WinUI/Headlessの両方へWinRT依存DLLとともに配置します。`-SkipTests`ではテストを省略します。CaptureTestsは偽バックエンドによるライフサイクル・所有権・切断・タイムアウト・再開の検証であり、実カメラの検証とは区別します。
 
@@ -23,9 +25,17 @@ Windows入力の実装資料: [MediaFrameReader](https://learn.microsoft.com/en-
 
 Windowsの`test-media.ps1`は必要なshared DLLの存在を確認し、単一ビルドワーカー・共有コンパイラーなしでビルドしてからテストを実行します。60秒間テストの進行がない場合は打ち切り、結果を`artifacts/media-tests/media.trx`へ保存します。`build.ps1 -FFmpegDirectory ...`でも、`-SkipTests`がなければメディアテストを実行します。制限環境ではテストホストの起動・通信が停止する場合があるため、ビルド成功とテスト成功を分けて確認してください。テストが進まない場合は通常の実行環境で再確認します。
 
+## 検証の実行場所とCI
+
+現在の検証はローカルで実行します。`scripts/build.ps1` は既定でAV1/VP8/VP9・共通・キャプチャのテストを実行し、`-FFmpegDirectory` 指定時はメディアテストも実行します。`-SkipTests` はテストを省略します。実画面の自動操作はビルド後に別途 `scripts/ui-smoke.ps1` をWindows PowerShellから実行してください。
+
+GitHub Actionsには、自動ビルド・自動テストのworkflowはありません。現在置いている `delete-artifacts.yml` は手動の成果物削除用です。ビルド済みDLL・EXE・ZIPをGitHubへ公開する運用ではありません。以前のActions実行履歴・成果物は公開準備で削除済みです。
+
+日付付きの検証記録は、その時点のコードと環境での結果です。現在の全コミットに対するCI合格表示として扱わないでください。画面操作と結果の確認方法は[WINUI_TESTING.md](WINUI_TESTING.md)を参照してください。
+
 ## 技術選定と確認資料
 
-- SDKとCoreは.NET標準ライブラリのみ。System.Net.SocketsはUDPの取消対応APIを使用。WinUI 3はWindows App SDKのNuGetパッケージを使い、Windows XAMLコンパイラーとWindows runnerで検証。
+- SDKとCoreは.NET標準ライブラリのみ。System.Net.SocketsはUDPの取消対応APIを使用。WinUI 3はWindows App SDKのNuGetパッケージを使い、Windows XAMLコンパイラーとローカルWindows環境で検証。
 - [AssemblyLoadContext公式説明](https://github.com/dotnet/docs/blob/main/docs/core/dependency-loading/understanding-assemblyloadcontext.md)を確認。契約SDKをdefault contextと共有し、プラグイン単位でcollectible contextを作成。
 - [FFmpeg.AutoGen公式リポジトリ](https://github.com/Ruslan-B/FFmpeg.AutoGen)を確認。8.1.0の.NET Standard 2.0/2.1 bindingを.NET 10から利用しビルド・実行互換を確認。8.1のABIを固定し、構造体のunsafe呼び出しは当該プラグインに隔離。CLI subprocessの映像処理ではなくlibavcodec/libswscaleを直接呼び出す。
 - [FFmpeg 8.1 avcodec.h](https://github.com/FFmpeg/FFmpeg/blob/n8.1/libavcodec/avcodec.h)と[APIchanges](https://github.com/FFmpeg/FFmpeg/blob/n8.1/doc/APIchanges)を確認。send/receive API、max_pixels、AVPacket/AVFrameの解放を使用。avcodec 62.28.100、avutil 60.26.100、swscale 9.5.100以上かつABI major一致を要求し、8.0や9.xの混入を拒否する。色変換フラグは8.1 bindingのSwsFlagsを使用する。

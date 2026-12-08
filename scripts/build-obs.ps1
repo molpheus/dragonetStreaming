@@ -34,6 +34,8 @@ try {
             Copy-Item docs/licenses/royaltyfree "$dest/licenses" -Recurse -Force
         }
     }
-    Copy-Item docs/obs/receive-*.json,docs/OBS_INPUT.md,docs/OBS_SETTINGS_JSON.md,docs/ST2110_MIGRATION.md,THIRD_PARTY.md $out -Force
+    Copy-Item docs/obs/receive-*.json,docs/OBS_INPUT.md,docs/OBS_SETTINGS_JSON.md,docs/ST2110_MIGRATION.md,THIRD_PARTY.md,LICENSE $out -Force
+    New-Item -ItemType Directory -Force "$out/licenses" | Out-Null
+    Copy-Item docs/licenses/obs "$out/licenses/obs" -Recurse -Force
     Write-Host "OBS plugin files: $out"
 } finally {Pop-Location}

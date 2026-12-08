@@ -87,6 +87,6 @@ Windowsキャプチャ入力はオプション契約`IVideoCaptureInput`で機�
 
 機器エラーと5秒間の無映像は入力の例外としてSenderSessionへ伝わります。停止時はコールバックを無効化してReader停止・イベント解除・MediaCapture破棄・残フレーム解放を行います。旧セッションからの遅いコールバックは新セッションへ混入させません。SDKの取得契約・メモリ所有権は[PLUGIN_API.md](PLUGIN_API.md)を参照してください。
 
-Phase 1/2は実装と自動検証済み。Phase 3/4の共通CPU H.264/H.265往復は検証済み。GUIはWinUI 3へ移行し、Windowsのビルド・起動・実操作をGitHub Actionsで検証する。GPU実機はNVENC/QSV・D3D11VAとWinUI直接描画を検証済み（詳細は検証記録）。Phase 5はNative初期化・切り替え基盤まで。Phase 6は短時間CPU測定・背景再利用・ペーシング改善までで、GPU最適化と60fps維持は未完了です。
+Phase 1/2は実装と自動検証済み。Phase 3/4の共通CPU H.264/H.265往復は検証済み。GUIはWinUI 3へ移行し、Windowsのビルド・起動・実操作はローカルで確認する。現在はGitHub Actionsによる自動ビルド・自動テストを設定していない。GPU実機はNVENC/QSV・D3D11VAとWinUI直接描画を検証済み（詳細は検証記録）。Phase 5はNative初期化・切り替え基盤まで。Phase 6は短時間CPU測定・背景再利用・ペーシング改善までで、GPU最適化と60fps維持は未完了です。
 
 AudioOnlyでは映像取得/Codec/Outputを初期化せず、音声の入出力とRTPだけを開始する。多チャンネルはネットワークと再生バッファで保持し、AudioMonitor.SelectPairはローカル出力にだけ明示適用。AudioControls/AudioMeterは送信音量・ミュートとch別ピークを扱う。詳細docs/AUDIO_IMPLEMENTATION_PLAN.md。

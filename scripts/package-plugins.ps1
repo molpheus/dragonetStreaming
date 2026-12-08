@@ -36,6 +36,7 @@ try {
     }
     if($inventory.Count -ne 10){throw "Expected 10 plugin assemblies, got $($inventory.Count)"}
     Copy-Item docs/PLUGIN_BUNDLE_GUIDE.md "$bundle/README.md"
+    Copy-Item LICENSE "$bundle/LICENSE"
     Copy-Item docs/AI_PLUGIN_USAGE.md "$bundle/AI_README.md"
     Copy-Item docs/plugin-usage.json "$bundle/plugin-usage.json"
     Copy-Item PLUGIN_API.md,ARCHITECTURE.md,THIRD_PARTY.md,MEDIA_TRANSPORT.md "$bundle/docs"
@@ -49,7 +50,7 @@ try {
     New-Item -ItemType Directory -Force "$bundle/docs/verification/royaltyfree" | Out-Null
     Copy-Item docs/verification/royaltyfree/results.json "$bundle/docs/verification/royaltyfree"
     # Root documents are relocated under docs/ in the bundle.
-    $thirdParty=(Get-Content "$bundle/docs/THIRD_PARTY.md" -Raw).Replace('(docs/licenses/','(licenses/')
+    $thirdParty=(Get-Content "$bundle/docs/THIRD_PARTY.md" -Raw).Replace('(docs/licenses/','(licenses/').Replace('(LICENSE)','(../LICENSE)')
     Set-Content "$bundle/docs/THIRD_PARTY.md" $thirdParty -Encoding utf8
     $ffmpegIndex=(Get-Content "$bundle/docs/licenses/ffmpeg/README.md" -Raw).Replace('../../../THIRD_PARTY.md','../../THIRD_PARTY.md')
     Set-Content "$bundle/docs/licenses/ffmpeg/README.md" $ffmpegIndex -Encoding utf8

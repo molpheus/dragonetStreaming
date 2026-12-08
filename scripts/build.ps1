@@ -31,6 +31,7 @@ try {
     dotnet build src/Dragonet.Output.WinUI/Dragonet.Output.WinUI.csproj -c $Configuration -r win-x64 -p:Platform=x64 -o artifacts/plugin-build/Dragonet.Output.WinUI -m:1 -nr:false -p:UseSharedCompilation=false
     if($LASTEXITCODE -ne 0){throw "WinUI output build failed"}
     foreach($hostDir in @("artifacts/Dragonet.WinUI","src/Dragonet.Headless/bin/$Configuration/net10.0")) {
+        Copy-Item LICENSE $hostDir -Force
         $plugins=@("Dragonet.Transport.Udp","Dragonet.Transport.Rtp","Dragonet.Input.Test","Dragonet.Codec.Raw","Dragonet.Codec.FFmpeg","Dragonet.Codec.RoyaltyFree","Dragonet.Codec.Native","Dragonet.Audio.Wasapi","Dragonet.Input.Windows")
         if($hostDir -eq "artifacts/Dragonet.WinUI"){$plugins+= "Dragonet.Output.WinUI"}
         foreach($plugin in $plugins) {

@@ -4,11 +4,19 @@ OBS専用ソース`Dragonet 映像・音声受信`から、Dragonet UDP/RTPま�
 
 JSONをアプリやAIから生成する場合は[受信設定JSON生成仕様](OBS_SETTINGS_JSON.md)を参照してください。キー名・型・既定値・組合せ制約と用途別の完成例を定義しています。
 
+## 公開・ライセンス方針
+
+公開するのはソースコード・資料・ビルド手順です。利用者がOBS開発SDKを別途用意してビルド・利用します。ビルド済みのOBSプラグインDLL・受信EXE・配布ZIP、およびOBS/libobs本体は公開配布しません。
+
+独自ソースはルートのMITライセンスで提供します。libobsと結合した生成物を他者へ再配布する場合は、適用されるGPL条件と対応ソースの提供方法を別途整えてください。個人・同一組織内でビルドして利用するだけで、改変コードをインターネットへ公開する義務が生じるわけではありません。[OBSライセンス説明・原文](licenses/obs/README.md)を参照してください。
+
 ## ビルドと配置
 
 .NET 10 SDK、Visual Studio C++ x64ツール、CMake 3.28以降、およびOBSのlibobs開発SDK（`libobsConfig.cmake`、ヘッダー、インポートライブラリ、その依存パッケージ）を用意します。OBS本体の通常インストールだけでは開発SDKはそろいません。SDKは使用するOBSに対応するものを使います。
 
 ```powershell
+# 初回のみ。AV1/VP8/VP9用の依存ライブラリをビルドします。
+./scripts/build-royaltyfree.ps1 -InstallDependencies
 ./scripts/build-obs.ps1 -ObsSdkDirectory C:\obs-sdk
 ```
 

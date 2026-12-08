@@ -1,10 +1,14 @@
 # Dragonet Streaming — WinUI 3 検証アプリ
 
+本プロジェクトの独自コードは[MIT License](LICENSE)で提供します。著作権者は `molpheus` です。第三者ライブラリにはそれぞれのライセンスが適用されます。OBS/libobsやGPL構成のFFmpegとの結合物の配布は、MITだけで完結するものではありません。[外部ライブラリと再配布](THIRD_PARTY.md)を参照してください。
+
 C# / .NET 10 / WinUI 3で、送受信設定、映像プレビュー、FPS・bitrate・処理時間を操作して確認するWindowsアプリです。SDK/CoreとInput・Codec・Transport・Outputの外部DLLは分離しています。
+
+信頼できるローカルネットワーク内での利用を想定しています。現在のDNET/UDP・RTP経路には送信者認証・暗号化がなく、インターネットへの直接公開には対応していません。認証・暗号化の追加は[Issue #3](https://github.com/molpheus/dragonetStreaming/issues/3)で管理します。
 
 他のアプリやAIから利用する場合は[プラグインDLL利用ガイド](docs/PLUGIN_BUNDLE_GUIDE.md)と[AI向け利用契約](docs/AI_PLUGIN_USAGE.md)を参照してください。`scripts/package-plugins.ps1` で、SDK/Core・10プラグインDLL・機械可読資料・実行サンプルをまとめたZIPを作成できます。
 
-GitHubにはソース・資料・ビルド手順を保存し、ビルド済みDLL・EXE・ZIPはアップロードしません。生成物はローカルの `artifacts/` に作成します。GitHub Actionsでも実行ファイル一式のアップロードは行いません。
+GitHubにはソース・資料・ビルド手順を保存し、利用者が必要なSDK・ライブラリを用意してビルドする運用です。OBSプラグインを含め、ビルド済みDLL・EXE・ZIPは公開配布しません。生成物はローカルの `artifacts/` に作成します。GitHub Actionsでも実行ファイル一式のアップロードは行いません。OBSとの結合・生成物の再配布については[OBSライセンス説明](docs/licenses/obs/README.md)を参照してください。
 
 OBSの映像・音声ソースとして受信するWindows x64用アダプターを追加しました。Dragonet UDP/RTPとFFmpeg経由のRTMP受信に対応します。専用のビルド・配置・設定例と検証範囲は[OBS取り込み手順](docs/OBS_INPUT.md)を参照してください。
 
@@ -22,7 +26,7 @@ GUIには送信・受信を別々に開始／停止するボタンもあり、�
 
 「BGRA診断を開始」はテスト映像・320×180 / 15fps・音声なしの診断設定へ切り替えます。「現在の設定でループバック」は入力・コーデック・解像度・音声などの選択を保持し、送信先IPv4を127.0.0.1、送信先ポートを受信ポートへ変更して開始します。H.264/H.265の設定を確認するときはこちらを使用します。
 
-Windowsのビルドと画面操作試験はGitHub Actionsで実行します。結果とスクリーンショットは **WinUI-verification** artifactに保存します。失敗した実行を起動確認済みとして扱わないでください。詳細は[WINUI_TESTING.md](WINUI_TESTING.md)を参照してください。
+ビルドと試験は利用者のローカル環境で実行します。現在、GitHub Actionsによる自動ビルド・自動テストは設定していません。ローカルの画面操作試験は結果とスクリーンショットを `artifacts/ui-smoke/` に保存します。実行方法・確認範囲は[WINUI_TESTING.md](WINUI_TESTING.md)を参照してください。
 
 ## Windowsでビルドして起動
 

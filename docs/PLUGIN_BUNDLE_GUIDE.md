@@ -12,7 +12,7 @@ GitHubにはソースと資料を保存し、ビルド済みDLL・EXE・ZIPは�
 - H264/H265・メディアファイル入力は別途FFmpeg 8.1 shared DLLが必要です。このパッケージには含めません。`AppSettings.NativePath` に配置先の絶対パスを指定します。AutoGen bindingとそのライセンスは同梱しています。
 - AV1/VP8/VP9は `codec.royaltyfree` と `transport.udp` で利用できます。専用native DLLと `licenses/` を含めて配置してください。テスト映像・Windowsカメラ入力ではFFmpeg不要です。[比較手順](ROYALTY_FREE_CODECS.md)と[表示条件](licenses/royaltyfree/README.md)を参照してください。
 - WinUI出力はWinUI 3ホストと対応するWindows App SDKランタイムが必要です。コンソールサンプルはWinUI出力を読み込みません。元のDragonet GUIビルドには対応ランタイムを含みます。
-- 利用・再配布条件は `docs/THIRD_PARTY.md` と `docs/licenses/` を参照してください。独自コードへの新しいライセンス許諾は本資料で設定していません。
+- 独自コードはMITです。同梱するルートの `LICENSE` を再配布時にも保持してください。第三者ライブラリの利用・再配布条件は `docs/THIRD_PARTY.md` と `docs/licenses/` を参照してください。
 
 ```text
 Dragonet.PluginBundle/
